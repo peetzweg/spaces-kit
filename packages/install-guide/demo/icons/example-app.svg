@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- A neutral example icon: three stacked bars, inside the maskable safe circle. -->
+  <rect width="512" height="512" fill="#000"/>
+  <g fill="#fff">
+    <rect x="156" y="166" width="200" height="40" rx="20"/>
+    <rect x="156" y="236" width="200" height="40" rx="20"/>
+    <rect x="156" y="306" width="120" height="40" rx="20"/>
+  </g>
+</svg>

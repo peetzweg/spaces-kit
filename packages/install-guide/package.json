@@ -1,0 +1,85 @@
+{
+  "name": "@spaces-kit/install-guide",
+  "version": "0.1.0",
+  "description": "Experimental. A short, owned re-animation of \"Add to Home Screen\" for iOS Safari and Android Chrome, as a web component any app can drop in with its own name, icon and colours.",
+  "author": "peetzweg <phil.czek@gmail.com> (https://github.com/peetzweg)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/peetzweg/spaces-kit.git",
+    "directory": "packages/install-guide"
+  },
+  "homepage": "https://github.com/peetzweg/spaces-kit/tree/main/packages/install-guide#readme",
+  "bugs": {
+    "url": "https://github.com/peetzweg/spaces-kit/issues"
+  },
+  "keywords": [
+    "pwa",
+    "add-to-home-screen",
+    "install",
+    "ios",
+    "android",
+    "web-component",
+    "react"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./src/index.ts",
+    "./dist/index.js"
+  ],
+  "files": [
+    "dist",
+    "src",
+    "!src/*.test.ts",
+    "react.d.ts",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./detect": "./src/detect.ts",
+    "./react": {
+      "types": "./react.d.ts"
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./detect": {
+        "types": "./dist/detect.d.ts",
+        "default": "./dist/detect.js"
+      },
+      "./react": {
+        "types": "./react.d.ts"
+      }
+    }
+  },
+  "scripts": {
+    "dev": "vite demo --port 5186 --strictPort",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/*.test.ts",
+    "shots": "tsx scripts/shots.ts",
+    "prepack": "pnpm run build"
+  },
+  "peerDependencies": {
+    "@types/react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.0",
+    "playwright-core": "^1.65.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.6"
+  }
+}

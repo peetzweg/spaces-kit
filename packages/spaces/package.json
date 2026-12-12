@@ -1,0 +1,120 @@
+{
+  "name": "spaces-kit",
+  "version": "1.1.0",
+  "description": "Experimental. Shared, invite-based spaces for local-first PWAs: a Durable Object per space, member keys instead of accounts, and an offline op-log sync client. The API and the protocol may still change.",
+  "author": "peetzweg <phil.czek@gmail.com> (https://github.com/peetzweg)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/peetzweg/spaces-kit.git",
+    "directory": "packages/spaces"
+  },
+  "homepage": "https://peetzweg.github.io/spaces-kit/",
+  "bugs": {
+    "url": "https://github.com/peetzweg/spaces-kit/issues"
+  },
+  "keywords": [
+    "local-first",
+    "offline-first",
+    "pwa",
+    "sync",
+    "realtime",
+    "collaboration",
+    "multiplayer",
+    "websocket",
+    "sqlite",
+    "cloudflare",
+    "cloudflare-workers",
+    "durable-objects",
+    "invite-links",
+    "no-accounts",
+    "react"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./src/testing/*",
+    "./dist/testing/*",
+    "./testing/*"
+  ],
+  "files": [
+    "dist",
+    "src",
+    "testing",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "exports": {
+    "./protocol": "./src/protocol.ts",
+    "./server": "./src/server/index.ts",
+    "./client": "./src/client/index.ts",
+    "./react": "./src/react.ts",
+    "./node": "./src/node.ts",
+    "./handoff": "./src/handoff.ts",
+    "./testing": "./src/testing/index.ts",
+    "./testing/register": "./testing/register.mjs"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "exports": {
+      "./protocol": {
+        "types": "./dist/protocol.d.ts",
+        "default": "./dist/protocol.js"
+      },
+      "./server": {
+        "types": "./dist/server/index.d.ts",
+        "default": "./dist/server/index.js"
+      },
+      "./client": {
+        "types": "./dist/client/index.d.ts",
+        "default": "./dist/client/index.js"
+      },
+      "./react": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "./node": {
+        "types": "./dist/node.d.ts",
+        "default": "./dist/node.js"
+      },
+      "./handoff": {
+        "types": "./dist/handoff.d.ts",
+        "default": "./dist/handoff.js"
+      },
+      "./testing": {
+        "types": "./dist/testing/index.d.ts",
+        "default": "./dist/testing/index.js"
+      },
+      "./testing/register": "./testing/register.mjs"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "pnpm run build",
+    "test": "tsx --import ./testing/register.mjs --test --test-force-exit --test-timeout=60000 test/*.test.ts"
+  },
+  "peerDependencies": {
+    "react": "^18 || ^19"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "idb": "^8.0.4",
+    "partysocket": "^1.3.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261109.1",
+    "@types/react": "^19.3.0",
+    "react": "^19.3.1",
+    "typescript": "^7.0.2",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.23.15"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

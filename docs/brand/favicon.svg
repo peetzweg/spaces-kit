@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>spaces-kit</title>
+  <desc>An open ring is a space. The solid dot is a member; the hollow one is arriving through the opening.</desc>
+  <style>
+    .ring, .joining { fill: none; stroke: #0A0A0A; stroke-linecap: round; }
+    .member { fill: #0A0A0A; }
+    @media (prefers-color-scheme: dark) {
+      .ring, .joining { stroke: #F2F2F2; }
+      .member { fill: #F2F2F2; }
+    }
+  </style>
+  <path class="ring" stroke-width="4" d="M28 16A12 12 0 1 1 16 4"/>
+  <circle class="member" cx="13" cy="19" r="3"/>
+  <circle class="joining" cx="26" cy="6" r="3" stroke-width="2"/>
+</svg>

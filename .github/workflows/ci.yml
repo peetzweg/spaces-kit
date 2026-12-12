@@ -1,0 +1,76 @@
+# Every push to main and every pull request: the typecheck, the unit tests, the end-to-end suites and the todo app's UI
+# suite against the Worker running here (vite dev: the real Durable Objects, in workerd), and the kit from a
+# page on another origin against the built Worker. Every step blocks. Releases are release.yml. (Open Cost
+# Split, the first real app on the kit, has its own repo and CI: github.com/peetzweg/opencostsplit.)
+name: CI
+
+# Pushes to main and every pull request (a branch with an open pull request would otherwise run twice).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Typecheck and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - name: The kit (its server and client in one process)
+        run: pnpm -F spaces-kit test
+      - name: The install guide
+        run: pnpm -F @spaces-kit/install-guide test
+
+  suites:
+    name: End-to-end and UI suites
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start the todo app
+        run: |
+          (cd apps/todo && pnpm exec vite --port 5182 --strictPort > /tmp/todo.log 2>&1 &)
+          for i in $(seq 1 90); do curl -sf -o /dev/null "http://localhost:5182/" && break; sleep 1; done
+          curl -sf -o /dev/null "http://localhost:5182/" || { cat /tmp/todo.log; exit 1; }
+      - name: The kit's protocol, through the todo app
+        run: pnpm -F todo e2e
+        env:
+          BASE: http://localhost:5182
+      - name: The todo app in headless Chrome
+        run: pnpm -F todo ui
+        env:
+          BASE: http://localhost:5182
+      # A page on another origin using the kit's client (CORS). Against the built Worker, not vite dev,
+      # which adds CORS headers of its own to everything and would hide what the Worker sends.
+      - name: The kit from a page on another origin
+        run: |
+          pnpm -F todo build
+          (cd apps/todo && pnpm exec wrangler dev --port 5184 --ip 127.0.0.1 > /tmp/todo-built.log 2>&1 &)
+          for i in $(seq 1 90); do curl -sf -o /dev/null "http://127.0.0.1:5184/" && break; sleep 1; done
+          BASE=http://127.0.0.1:5184 pnpm -F todo e2e:cors
+      - name: Server logs
+        if: failure()
+        run: tail -n 200 /tmp/todo.log /tmp/todo-built.log
+

@@ -1,0 +1,27 @@
+// JSONC, not TOML: celld only reads wrangler.json / wrangler.jsonc.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "spaces-todo",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "not_found_handling": "single-page-application",
+    // Only the API runs the Worker; the app's files are served straight from the asset store (free).
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "SPACE", "class_name": "TodoList" }]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["TodoSpace"] },
+    // 1.0 changed how a space stores its members (ids and keys instead of sessions). There was no real
+    // data yet, so the pre-1.0 class and its test spaces were dropped rather than migrated. Two steps,
+    // because Cloudflare won't delete a class in the same deploy that moves its binding to a new one.
+    { "tag": "v2", "new_sqlite_classes": ["TodoList"] },
+    { "tag": "v3", "deleted_classes": ["TodoSpace"] }
+  ],
+  // Optional: slows down guessing at invite tokens. Per client IP and Cloudflare location, and only
+  // roughly; `period` is 10 or 60 seconds; `namespace_id` is any number not yet used in the account.
+  "ratelimits": [{ "name": "SPACES_ANON_LIMIT", "namespace_id": "4202", "simple": { "limit": 120, "period": 60 } }],
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- A neutral example icon: a ring and a dot, on a warm light ground. -->
+  <rect width="512" height="512" fill="#f6f4ee"/>
+  <circle cx="256" cy="256" r="110" fill="none" stroke="#111" stroke-width="36"/>
+  <circle cx="256" cy="256" r="34" fill="#1f8a5b"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- A coin split down the middle, the halves slid apart. Everything sits inside the maskable safe circle. -->
+  <rect width="512" height="512" fill="#000"/>
+  <g fill="#fff">
+    <path d="M240 126 a130 130 0 0 0 0 260 Z" transform="translate(-10 -16)"/>
+    <path d="M272 126 a130 130 0 0 1 0 260 Z" transform="translate(10 16)"/>
+  </g>
+</svg>

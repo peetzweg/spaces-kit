@@ -1,0 +1,122 @@
+# Publishes a package to npm, with provenance, when its version tag is pushed:
+#   spaces-kit                  git tag v1.2.3 && git push origin v1.2.3                   (packages/spaces)
+#   @spaces-kit/install-guide   git tag install-guide-v0.2.0 && git push origin install-guide-v0.2.0
+# The tag must match the version in that package's package.json.
+#
+# Three jobs, so that the code that runs the repository's scripts never holds what can publish, and nothing that
+# is not in the lockfile runs where the tarball is made:
+#   build    installs from the lockfile, checks and packs with read-only rights and no secrets. `pnpm pack` builds
+#            the package and applies publishConfig (exports point at dist/).
+#   starter  (the kit only) installs a fresh copy of the starter, whose dependencies are not locked, and builds it
+#            against the package. It runs beside the tarball, not before it, and hands nothing on.
+#   publish  runs nothing from the repository: it downloads the tarball and hands it to npm. Only this job has
+#            the repository secret NPM_TOKEN (an npm granular access token that may publish spaces-kit and @spaces-kit packages)
+#            and GitHub's OIDC token, which signs the provenance statement. Provenance needs a public repository.
+#
+# The tag name is only ever read from the environment, never pasted into a script. Actions are pinned to commits.
+name: Release
+
+on:
+  push:
+    tags: ["v*", "install-guide-v*"]
+
+permissions: {}
+
+jobs:
+  build:
+    name: Check and pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - name: Which package
+        id: pkg
+        run: |
+          case "$GITHUB_REF_NAME" in
+            install-guide-v*) dir=packages/install-guide; version=${GITHUB_REF_NAME#install-guide-v} ;;
+            v*) dir=packages/spaces; version=${GITHUB_REF_NAME#v} ;;
+            *) echo "unknown tag $GITHUB_REF_NAME"; exit 1 ;;
+          esac
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
+            echo "not a version: $version"; exit 1
+          fi
+          name=$(DIR="$dir" node -p "require('./' + process.env.DIR + '/package.json').name")
+          { echo "dir=$dir"; echo "name=$name"; echo "version=$version"; } >> "$GITHUB_OUTPUT"
+      - name: The tag matches the package version
+        env:
+          DIR: ${{ steps.pkg.outputs.dir }}
+          VERSION: ${{ steps.pkg.outputs.version }}
+        run: test "$(node -p "require('./' + process.env.DIR + '/package.json').version")" = "$VERSION"
+      - name: Typecheck
+        env:
+          NAME: ${{ steps.pkg.outputs.name }}
+        run: pnpm -F "$NAME" typecheck
+      - name: Unit tests
+        env:
+          NAME: ${{ steps.pkg.outputs.name }}
+        run: pnpm -F "$NAME" test
+      - name: Pack
+        env:
+          DIR: ${{ steps.pkg.outputs.dir }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/pack"
+          (cd "$DIR" && pnpm pack --pack-destination "$RUNNER_TEMP/pack")
+          set -- "$RUNNER_TEMP"/pack/*.tgz
+          test "$#" -eq 1
+          tar -tzf "$1"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: ${{ runner.temp }}/pack/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  starter:
+    name: The packed package works in a fresh copy of the starter
+    if: startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: scripts/check-starter.sh
+
+  publish:
+    name: Publish to npm
+    needs: [build, starter]
+    # The starter job is skipped for the install guide; a skipped job must not skip this one.
+    if: ${{ !cancelled() && needs.build.result == 'success' && (needs.starter.result == 'success' || needs.starter.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+          path: pack
+      - name: Publish
+        run: npm publish pack/*.tgz --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

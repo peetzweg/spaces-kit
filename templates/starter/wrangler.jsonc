@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Rename: this is the Worker's name, and the start of its workers.dev address.
+  "name": "my-spaces-app",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "not_found_handling": "single-page-application",
+    // Only the API runs the Worker; the app's files are served straight from the asset store.
+    "run_worker_first": ["/api/*"]
+  },
+  // One Durable Object per space, with its own SQLite.
+  "durable_objects": {
+    "bindings": [{ "name": "SPACE", "class_name": "NotesSpace" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["NotesSpace"] }],
+  // Optional: slows down guessing at invite tokens. Per client IP and Cloudflare location, and only
+  // roughly; `period` is 10 or 60 seconds; `namespace_id` is any number not yet used in your account.
+  "ratelimits": [{ "name": "SPACES_ANON_LIMIT", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } }],
+  "observability": { "enabled": true }
+}

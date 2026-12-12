@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>install-guide</title>
+    <style>
+      :root { color-scheme: light dark; --bg: #fff; --fg: #000; --dim: #6b6b70; --fill: #f1f1f3; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #000; --fg: #fff; --dim: #98989f; --fill: #1c1c1e; } }
+      html[data-theme="light"] { color-scheme: light; --bg: #fff; --fg: #000; --dim: #6b6b70; --fill: #f1f1f3; }
+      html[data-theme="dark"] { color-scheme: dark; --bg: #000; --fg: #fff; --dim: #98989f; --fill: #1c1c1e; }
+      body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.4 -apple-system, system-ui, sans-serif; }
+      main { max-width: 880px; margin: 0 auto; padding: 32px 20px 80px; }
+      h1 { font-size: clamp(40px, 9vw, 72px); font-weight: 900; letter-spacing: -0.045em; line-height: 0.95; margin: 0 0 28px; }
+      h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 10px; }
+      form { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 28px; }
+      label { display: grid; gap: 4px; font-size: 12px; font-weight: 700; color: var(--dim); }
+      select { font: inherit; font-weight: 600; color: var(--fg); background: var(--fill); border: 0; border-radius: 12px; padding: 10px 12px; }
+      .apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px 20px; }
+      .tray { max-width: 390px; }
+      install-guide { font-weight: 400; }
+      p { color: var(--dim); margin: 8px 0 0; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Add to Home Screen</h1>
+      <form id="controls">
+        <label>Platform<select name="platform"><option value="ios">iOS Safari</option><option value="android">Android Chrome</option><option value="auto">auto (this browser)</option></select></label>
+        <label>Version<select name="version"><option value="">as measured</option><option value="133">Chrome 133</option><option value="152">Chrome 152</option></select></label>
+        <label>Language<select name="lang"><option>en</option><option>de</option><option>es</option></select></label>
+        <label>Theme<select name="theme"><option>auto</option><option>light</option><option>dark</option></select></label>
+        <label>Motion<select name="motion"><option>full</option><option>light</option><option>none</option><option>auto</option></select></label>
+      </form>
+      <div class="apps">
+        <section class="tray">
+          <h2>Open Cost Split</h2>
+          <install-guide name="Open Cost Split" long-name="Open Cost Split · Shared expenses on an open protocol" icon="./icons/costsplit.svg" host="app.opencostsplit.app">Fallback line: this browser has no guide.</install-guide>
+        </section>
+        <section class="tray">
+          <h2>Example App</h2>
+          <install-guide name="Example App" icon="./icons/example-app.svg" host="example.com" style="--install-guide-page-bg: #000; --install-guide-page-fg: #fff">Fallback line: this browser has no guide.</install-guide>
+        </section>
+        <section class="tray">
+          <h2>Your App</h2>
+          <install-guide name="Your App" icon="./icons/your-app.svg" host="your-app.example" style="--install-guide-page-bg: #f6f4ee; --install-guide-page-fg: #111; --install-guide-display: Georgia, serif">Fallback line: this browser has no guide.</install-guide>
+        </section>
+      </div>
+      <p>One element, three apps: only the name, the icon, the address and two colours differ.</p>
+    </main>
+    <script type="module">
+      import "../src/index.ts";
+      const form = document.getElementById("controls");
+      const guides = document.querySelectorAll("install-guide");
+      // ?platform=android&lang=de&theme=dark&motion=none&only=0 sets the controls: for screenshots.
+      const query = new URLSearchParams(location.search);
+      for (const [key, value] of query) if (form.elements[key]) form.elements[key].value = value;
+      if (query.has("only")) document.querySelectorAll(".tray").forEach((tray, i) => (tray.hidden = String(i) !== query.get("only")));
+      const apply = () => {
+        const values = Object.fromEntries(new FormData(form));
+        document.documentElement.dataset.theme = values.theme;
+        for (const guide of guides) for (const [key, value] of Object.entries(values)) value ? guide.setAttribute(key, value) : guide.removeAttribute(key);
+      };
+      form.addEventListener("change", apply);
+      apply();
+    </script>
+  </body>
+</html>

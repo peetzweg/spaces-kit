@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="t d">
+  <title id="t">spaces-kit</title>
+  <desc id="d">Shared spaces for local-first PWAs. Nobody needs an account. An open ring with one member inside and another, drawn hollow, arriving through the opening.</desc>
+  <style>
+    .joining { transform-box: fill-box; transform-origin: center; animation: join 1.2s .5s both cubic-bezier(.2,.7,.2,1); }
+    .member { animation: room .6s 1.05s both ease-out; }
+    .line { animation: rise .7s 1.5s both cubic-bezier(.2,.7,.2,1); }
+    .line.two { animation-delay: 1.75s; }
+    @keyframes join {
+      0% { transform: translate(62px,-62px) scale(.4); opacity: 0; }
+      50% { transform: translate(-5px,5px) scale(1.06); opacity: 1; }
+      72% { transform: translate(2px,-2px) scale(.98); }
+      100% { transform: none; opacity: 1; }
+    }
+    @keyframes room { 35% { transform: translate(-3px,3px); } 100% { transform: none; } }
+    @keyframes rise { 0% { transform: translateY(10px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .joining, .member, .line { animation: none; } }
+  </style>
+  <rect width="1200" height="630" fill="#050505"/>
+  <g transform="translate(-13.7 110.75) scale(.95)">
+  <path d="M271.66 138.52A58 58 0 1 1 213.66 80.53" fill="none" stroke="#F2F2F2" stroke-width="8" stroke-linecap="round"/>
+  <circle class="member" cx="199.17" cy="153.02" r="9" fill="#F2F2F2"/>
+  <circle class="joining" cx="262" cy="90.19" r="9.5" fill="#050505" stroke="#F2F2F2" stroke-width="5"/>
+  <path d="M378.39 127.49A19.5 19.5 0 1 0 363.02 159A19.5 19.5 0 1 1 347.65 190.51M416.84 120V238.95M416.84 159a39 39 0 1 1 78 0a39 39 0 1 1 -78 0M603.26 159a39 39 0 1 1 -78 0a39 39 0 1 1 78 0M603.26 120V198M705.72 131.42A39 39 0 1 0 705.72 186.58M732.24 159H810.24A39 39 0 1 0 800.22 185.1M877.08 127.49A19.5 19.5 0 1 0 861.72 159A19.5 19.5 0 1 1 846.35 190.51M911.64 159h27.3M973.26 79.05V198M1023.96 120L973.26 168.75M991.51 151.2L1028.64 198M1062.96 120V198M1114.44 88.8V198M1094.94 120h46.8" fill="none" stroke="#F2F2F2" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="1062.96" cy="84.12" r="6" fill="#F2F2F2"/>
+  <text class="line" x="146" y="310" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="36" font-weight="400" letter-spacing="-.4" fill="#F2F2F2">Shared spaces for local-first PWAs. Nobody needs an account.</text>
+  <text class="line two" x="146" y="352" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" letter-spacing="1.6" fill="#8F8F8F">JOIN THROUGH A LINK  ·  ON CLOUDFLARE DURABLE OBJECTS  ·  MIT  ·  EXPERIMENTAL</text>
+  </g>
+</svg>

@@ -1,0 +1,20 @@
+{
+  "name": "spaces-kit-monorepo",
+  "private": true,
+  "description": "spaces-kit: invite-based shared spaces for local-first PWAs on Cloudflare Durable Objects. The package, its example app and a starter.",
+  "license": "MIT",
+  "author": "peetzweg <phil.czek@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/peetzweg/spaces-kit.git"
+  },
+  "type": "module",
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "dev": "pnpm -F todo dev",
+    "build": "pnpm -F spaces-kit build",
+    "typecheck": "pnpm -r typecheck",
+    "e2e": "pnpm -F todo e2e",
+    "ui": "pnpm -F todo ui"
+  }
+}
