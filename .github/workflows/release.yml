@@ -117,6 +117,7 @@ jobs:
           name: package
           path: pack
       - name: Publish
-        run: npm publish pack/*.tgz --access public --provenance
+        # With "./": npm reads a bare "pack/x.tgz" as the GitHub repository pack/x.tgz.
+        run: npm publish ./pack/*.tgz --access public --provenance
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
