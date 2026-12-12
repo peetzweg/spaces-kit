@@ -25,8 +25,6 @@ The package is [`spaces-kit`](https://www.npmjs.com/package/spaces-kit) on npm, 
 pnpm add spaces-kit
 ```
 
-![The todo app with a shared list](docs/screens/todo-shared.png)
-
 ## Concepts
 
 **Space.** One Durable Object with its own SQLite database: the members, the invites, and an append-only log of ops. An app needs one Durable Object class and nothing else. No D1, no KV, no secrets.
