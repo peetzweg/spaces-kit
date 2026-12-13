@@ -254,6 +254,18 @@ h3{font-size:24px;line-height:1.15;letter-spacing:-.02em}
 }
 .logo:active,.app:hover .logo:active{transform:scale(.97)}
 
+/* questions */
+.faq{margin-top:clamp(36px,5vw,64px);border-top:1.5px solid var(--hair)}
+.faq details{border-bottom:1.5px solid var(--hair)}
+.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:clamp(20px,2.4vw,28px) 0;font-size:clamp(20px,2.2vw,26px);line-height:1.2;letter-spacing:-.02em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:focus-visible{outline:1.5px solid var(--ink);outline-offset:4px;border-radius:4px}
+/* a plus in a ring that turns into a cross when open */
+.faq summary::after{content:"";flex:none;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--hair);background:linear-gradient(var(--ink),var(--ink)) center/12px 1.5px no-repeat,linear-gradient(var(--ink),var(--ink)) center/1.5px 12px no-repeat;transition:transform .45s var(--spring)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq .a{display:grid;gap:12px;max-width:40em;padding-bottom:clamp(22px,2.6vw,30px)}
+.faq .a p{font-size:17px;line-height:1.5}
+
 /* the goal */
 .goal{background:var(--ink);color:var(--bg);border-radius:var(--r-xl);padding:clamp(28px,6vw,88px)}
 .goal .label{color:inherit;opacity:.6}
@@ -311,6 +323,7 @@ footer{padding-block:clamp(40px,6vw,72px) 48px}
   <nav aria-label="Main">
     <ul>
       <li><a href="docs.html">Docs</a></li>
+      <li class="wide"><a href="#faq">FAQ</a></li>
       <li class="wide"><a href="https://github.com/peetzweg/spaces-kit/blob/main/docs/protocol.md">Protocol</a></li>
       <li class="wide"><a href="https://www.npmjs.com/package/spaces-kit">npm</a></li>
       <li><a href="https://github.com/peetzweg/spaces-kit">GitHub</a></li>
@@ -588,9 +601,77 @@ export default {
     </div>
   </section>
 
+  <section class="wrap" id="faq">
+    <p class="label sec-label"><b>06</b>Questions</p>
+    <h2>Fair questions.</h2>
+    <div class="faq">
+      <details>
+        <summary>Is it local-first if a server orders the ops?</summary>
+        <div class="a">
+          <p>A space starts on one device, in IndexedDB, and reaches the server only when it's first shared. Every write shows at once and is kept on the device, online or not: offline is the same code path. The server adds one thing, the order. It gives each op it accepts a <code>seq</code>, and every device folds the ops in that order, so all of them end up with the same state.</p>
+        </div>
+      </details>
+      <details>
+        <summary>How are conflicts resolved? Is it a CRDT?</summary>
+        <div class="a">
+          <p>No CRDT, and no merge step. Two people who change the same thing offline both send their op. The app's reducer sees both, in <code>seq</code> order, and decides: one that sets a field keeps the later value. The server can also refuse an op in <code>canApply</code>, for example one made without having seen a newer change (<code>op.seen</code>), and the device that sent it is told why.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Anyone with the link can join?</summary>
+        <div class="a">
+          <p>Yes: a link is a pass, so whoever holds it can use it while it works. That's why links are short-lived and counted. A personal link works once, for 7 days; a group link 50 times, for 24 hours; a device link once, for an hour. The token sits after the <code>#</code>, so it never reaches a server log, and the space stores only its hash. Admins see every link that works and can turn any of them off.</p>
+        </div>
+      </details>
+      <details>
+        <summary>No accounts: what if I lose my phone?</summary>
+        <div class="a">
+          <p>Your membership is a key on each of your devices. If you added another device with a device link, that one still works. If not, an admin of the space makes you a claim link: opening it makes your new device you again, and the lost phone is signed out. A space you were alone in, on that one phone, can't be reached again.</p>
+          <p>Accounts may come later, as a synced keyring of member keys. Spaces won't change for it.</p>
+        </div>
+      </details>
+      <details>
+        <summary>What happens when someone is removed?</summary>
+        <div class="a">
+          <p>Their keys stop working and every link they made stops working. One gap is known: with no accounts, a fresh browser is a new person, so they can come back through a group link someone else made, as a new member. Turn such links off when you remove someone.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Is it end-to-end encrypted?</summary>
+        <div class="a">
+          <p>Not yet. The server reads op bodies, which is how <code>canApply</code> can check them. The kit itself never looks inside a body, and tokens already sit in the URL fragment, so encryption fits later. The server would then check less.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Is it tied to Cloudflare?</summary>
+        <div class="a">
+          <p>The server is, today: each space is a Durable Object. Clients aren't. The wire protocol, <a href="https://github.com/peetzweg/spaces-kit/blob/main/docs/protocol.md"><code>spaces.v1</code></a>, is documented on its own, and a client in another language needs none of this package. For tests the server already runs in plain Node, over Node's own SQLite (<code>spaces-kit/testing</code>), but there is no adapter for another host yet.</p>
+        </div>
+      </details>
+      <details>
+        <summary>How is it different from Yjs or Automerge?</summary>
+        <div class="a">
+          <p>Those are CRDT libraries: they merge edits made at the same time, which a shared text editor needs. spaces-kit keeps one ordered log per space instead, and spends its effort on the part around sync: who is in a space, invite links, roles, a second device, all without accounts. For a list, a budget or a trip plan among friends, an ordered log is enough.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Can a CLI or a bot join a space?</summary>
+        <div class="a">
+          <p>Yes. The kit's client runs in Node 22+ as it is and joins with a link, like a browser. <a href="https://github.com/peetzweg/opencostsplit">Open Cost Split</a>&rsquo;s CLI is built that way.</p>
+        </div>
+      </details>
+      <details>
+        <summary>Is it ready to use?</summary>
+        <div class="a">
+          <p>It's experimental, and two apps run on it: <a href="https://opencostsplit.app">Open Cost Split</a> and <a href="https://memorymix.pages.dev">Memory Mix</a>. The API, the wire protocol and the stored schema may still change; a breaking change gets a new major version and a note in the changelog. Pin the version you build on. Spaces already stored are migrated by the kit when they wake.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
   <section class="wrap" id="goal">
     <div class="goal">
-      <p class="label"><b>06</b>&ensp;The goal</p>
+      <p class="label"><b>07</b>&ensp;The goal</p>
       <p class="big">Small apps for friends should not need sign-up, a user database or a backend team.</p>
       <p class="big">One Durable Object class per app, and the people who use it own a link, not an account.</p>
     </div>
@@ -610,6 +691,7 @@ export default {
       <li><a href="https://github.com/peetzweg/spaces-kit">github.com/peetzweg/spaces-kit</a></li>
       <li><a href="https://www.npmjs.com/package/spaces-kit">npm</a></li>
       <li><a href="docs.html">Docs</a></li>
+      <li><a href="#faq">FAQ</a></li>
       <li><a href="https://github.com/peetzweg/spaces-kit/blob/main/docs/protocol.md">Protocol</a></li>
       <li><a href="https://github.com/peetzweg/spaces-kit/blob/main/LICENSE">MIT</a></li>
     </ul>
