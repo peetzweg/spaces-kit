@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://peetzweg.github.io/spaces-kit/">Website</a> · <a href="docs/protocol.md">Wire protocol</a> · <a href="templates/starter">Starter</a> · <a href="packages/spaces/CHANGELOG.md">Changelog</a>
+  <a href="https://peetzweg.github.io/spaces-kit/">Website</a> · <a href="docs/protocol.md">Wire protocol</a> · <a href="templates/starter">Starter</a> · <a href="#faq">FAQ</a> · <a href="packages/spaces/CHANGELOG.md">Changelog</a>
 </p>
 
 Shared spaces for local-first PWAs, on Cloudflare Durable Objects. A space is a todo list, a group that splits costs, a trip being planned: something a few people change together. People join through invite links and pick a name. **Nobody needs an account.**
@@ -437,6 +437,50 @@ The rate per member is kept in memory, for ops and for links, so it starts fresh
 | End-to-end encryption | Op bodies are opaque to the kit and tokens already sit in the URL fragment, so it fits later. `canApply` would then see ciphertext, which changes what the server can check |
 
 Known gap: someone removed from a space can come back from a fresh browser through a group link someone else made, as a new member. With no accounts a fresh browser is a new person, so turn such links off when removing someone (`api.invites`, `api.revokeInvite`). The links the removed person made stop working by themselves.
+
+## FAQ
+
+### Is it local-first if a server orders the ops?
+
+A space starts on one device, in IndexedDB, and reaches the server only when it's first shared. Every write shows at once and is kept on the device, online or not: offline is the same code path. The server adds one thing, the order. It gives each op it accepts a `seq`, and every device folds the ops in that order, so all of them end up with the same state.
+
+### How are conflicts resolved? Is it a CRDT?
+
+No CRDT, and no merge step. Two people who change the same thing offline both send their op. The app's reducer sees both, in `seq` order, and decides: one that sets a field keeps the later value. The server can also refuse an op in `canApply`, for example one made without having seen a newer change (`op.seen`), and the device that sent it is told why.
+
+### Anyone with the link can join?
+
+Yes: a link is a pass, so whoever holds it can use it while it works. That's why links are short-lived and counted. A personal link works once, for 7 days; a group link 50 times, for 24 hours; a device link once, for an hour. The token sits after the `#`, so it never reaches a server log, and the space stores only its hash. Admins see every link that works and can turn any of them off.
+
+### No accounts: what if I lose my phone?
+
+Your membership is a key on each of your devices. If you added another device with a device link, that one still works. If not, an admin of the space makes you a claim link (see "Placeholders and claim links"): opening it makes your new device you again, and the lost phone is signed out. A space you were alone in, on that one phone, can't be reached again.
+
+Accounts may come later, as a synced keyring of member keys. Spaces won't change for it.
+
+### What happens when someone is removed?
+
+Their keys stop working and every link they made stops working. One gap is known: with no accounts, a fresh browser is a new person, so they can come back through a group link someone else made, as a new member. Turn such links off when you remove someone (`api.invites`, `api.revokeInvite`).
+
+### Is it end-to-end encrypted?
+
+Not yet. The server reads op bodies, which is how `canApply` can check them. The kit itself never looks inside a body, and tokens already sit in the URL fragment, so encryption fits later. The server would then check less.
+
+### Is it tied to Cloudflare?
+
+The server is, today: each space is a Durable Object. Clients aren't. The wire protocol, `spaces.v1`, is documented on its own ([`docs/protocol.md`](docs/protocol.md)), and a client in another language needs none of this package. For tests the server already runs in plain Node, over Node's own SQLite (`spaces-kit/testing`), but there is no adapter for another host yet.
+
+### How is it different from Yjs or Automerge?
+
+Those are CRDT libraries: they merge edits made at the same time, which a shared text editor needs. spaces-kit keeps one ordered log per space instead, and spends its effort on the part around sync: who is in a space, invite links, roles, a second device, all without accounts. For a list, a budget or a trip plan among friends, an ordered log is enough.
+
+### Can a CLI or a bot join a space?
+
+Yes. The kit's client runs in Node 22+ as it is and joins with a link, like a browser (see "Other clients"). [Open Cost Split](https://github.com/peetzweg/opencostsplit)'s CLI is built that way.
+
+### Is it ready to use?
+
+It's experimental, and two apps run on it: [Open Cost Split](https://opencostsplit.app) and [Memory Mix](https://memorymix.pages.dev). The API, the wire protocol and the stored schema may still change; a breaking change gets a new major version and a note in the changelog. Pin the version you build on. Spaces already stored are migrated by the kit when they wake.
 
 ## This repo
 
