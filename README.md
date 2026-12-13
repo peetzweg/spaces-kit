@@ -17,13 +17,18 @@
 
 Shared spaces for local-first PWAs, on Cloudflare Durable Objects. A space is a todo list, a group that splits costs, a trip being planned: something a few people change together. People join through invite links and pick a name. **Nobody needs an account.**
 
-> **Experimental.** spaces-kit is young, and one real app ([Open Cost Split](https://opencostsplit.app), [its code](https://github.com/peetzweg/opencostsplit)) runs on it so far; a second, Memory Mix, is being built on it. The API, the wire protocol and the stored schema may still change. A breaking change gets a new major version and a note in the changelog, and majors may come often for a while: pin the version you build on.
+> **Experimental.** spaces-kit is young, and two real apps run on it so far (see [Built with spaces-kit](#built-with-spaces-kit)). The API, the wire protocol and the stored schema may still change. A breaking change gets a new major version and a note in the changelog, and majors may come often for a while: pin the version you build on.
 
 The package is [`spaces-kit`](https://www.npmjs.com/package/spaces-kit) on npm, MIT licensed. This repo also holds its example app (`apps/todo`) and a starter to copy (`templates/starter`). Clients in other languages need only the wire protocol: [`docs/protocol.md`](docs/protocol.md).
 
 ```sh
 pnpm add spaces-kit
 ```
+
+## Built with spaces-kit
+
+- **[Open Cost Split](https://opencostsplit.app)**: splitting costs with friends. Send the group a link, add what you paid, see who owes whom. A web app, a Worker and a CLI; [its code](https://github.com/peetzweg/opencostsplit) is open.
+- **[Memory Mix](https://memorymix.pages.dev)**: a few photos from each friend, made into a slideshow you watch together. It ends on the date you pick.
 
 ## Concepts
 
