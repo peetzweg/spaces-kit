@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 444" role="img" aria-labelledby="t d">
+  <title id="t">Invite links and lifetimes</title>
+  <desc id="d">Invite links place the secret token after the # fragment so it never reaches server logs. Five kinds: personal (1 use, 7 days), claim (1 use, 7 days), group (50 uses, 24 hours), view (unlimited watchers, 30 days), device (1 use, 1 hour).</desc>
+  <rect width="1280" height="444" rx="32" fill="#FAFAFA"/>
+
+  <!-- URL anatomy bar -->
+  <text x="56" y="50" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" letter-spacing="1.6" fill="#6E6E6E">INVITE LINKS · SECRET TOKEN STAYS IN THE URL FRAGMENT</text>
+  <rect x="56" y="68" width="1168" height="58" rx="29" fill="#FFFFFF" stroke="#DCDCDC" stroke-width="1.5"/>
+  <text x="90" y="103" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" fill="#6E6E6E">https://your-app.example/join/</text>
+  <rect x="424" y="79" width="166" height="36" rx="18" fill="#EFEFEF" stroke="#DCDCDC" stroke-width="1"/>
+  <text x="507" y="103" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" fill="#0A0A0A">&lt;spaceId&gt;</text>
+  <text x="606" y="103" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="20" fill="#0A0A0A">#</text>
+  <rect x="628" y="79" width="576" height="36" rx="18" fill="#0A0A0A"/>
+  <text x="916" y="103" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16" fill="#FAFAFA">&lt;token&gt;  ·  never in HTTP logs · stored as SHA-256 hash</text>
+
+  <!-- Table headers -->
+  <text x="56" y="168" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" letter-spacing="1.5" fill="#6E6E6E">KIND</text>
+  <text x="192" y="168" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" letter-spacing="1.5" fill="#6E6E6E">FOR</text>
+  <text x="520" y="168" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" letter-spacing="1.5" fill="#6E6E6E">USES</text>
+  <text x="774" y="168" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" letter-spacing="1.5" fill="#6E6E6E">LIFETIME</text>
+  <text x="1224" y="168" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" letter-spacing="1.5" fill="#6E6E6E">EXPIRES</text>
+  <line x1="56" y1="180" x2="1224" y2="180" stroke="#0A0A0A" stroke-width="1.5"/>
+
+  <text x="56" y="214" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" fill="#0A0A0A">personal</text>
+  <text x="192" y="214" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#6E6E6E">One friend</text>
+  <circle cx="526" cy="209" r="5.5" fill="#0A0A0A"/>
+  <text x="546" y="214" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#0A0A0A">1 use</text>
+  <rect x="774" y="200" width="336" height="16" rx="8" fill="#EFEFEF" stroke="#DCDCDC" stroke-width="1"/>
+  <rect x="774" y="200" width="268" height="16" rx="8" fill="#0A0A0A"/>
+  <text x="1224" y="214" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#0A0A0A">7 days</text>
+  <line x1="56" y1="234" x2="1224" y2="234" stroke="#DCDCDC" stroke-width="1"/>
+  <text x="56" y="262" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" fill="#0A0A0A">claim</text>
+  <text x="192" y="262" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#6E6E6E">personal + memberId · replaces keys</text>
+  <circle cx="526" cy="257" r="5.5" fill="#FAFAFA" stroke="#0A0A0A" stroke-width="2"/>
+  <text x="546" y="262" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#0A0A0A">1 use</text>
+  <rect x="774" y="248" width="336" height="16" rx="8" fill="#EFEFEF" stroke="#DCDCDC" stroke-width="1"/>
+  <rect x="774" y="248" width="268" height="16" rx="8" fill="#0A0A0A"/>
+  <text x="1224" y="262" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#0A0A0A">7 days</text>
+  <line x1="56" y1="282" x2="1224" y2="282" stroke="#DCDCDC" stroke-width="1"/>
+  <text x="56" y="310" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" fill="#0A0A0A">group</text>
+  <text x="192" y="310" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#6E6E6E">Drop into a group chat</text>
+  <circle cx="526" cy="305" r="4.8" fill="#0A0A0A"/><circle cx="540" cy="305" r="4.8" fill="#0A0A0A"/><circle cx="554" cy="305" r="4.8" fill="#0A0A0A"/><circle cx="568" cy="305" r="4.8" fill="#FAFAFA" stroke="#0A0A0A" stroke-width="1.8"/>
+  <text x="586" y="310" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#0A0A0A">up to 50 uses</text>
+  <rect x="774" y="296" width="336" height="16" rx="8" fill="#EFEFEF" stroke="#DCDCDC" stroke-width="1"/>
+  <rect x="774" y="296" width="172" height="16" rx="8" fill="#0A0A0A"/>
+  <text x="1224" y="310" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#0A0A0A">24 hours</text>
+  <line x1="56" y1="330" x2="1224" y2="330" stroke="#DCDCDC" stroke-width="1"/>
+  <text x="56" y="358" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" fill="#0A0A0A">view</text>
+  <text x="192" y="358" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#6E6E6E">Watch live, no member row</text>
+  <circle cx="526" cy="353" r="5.2" fill="#FAFAFA" stroke="#0A0A0A" stroke-width="1.8"/><circle cx="542" cy="353" r="5.2" fill="#FAFAFA" stroke="#0A0A0A" stroke-width="1.8"/>
+  <text x="562" y="358" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#0A0A0A">unlimited watchers</text>
+  <rect x="774" y="344" width="336" height="16" rx="8" fill="#EFEFEF" stroke="#DCDCDC" stroke-width="1"/>
+  <rect x="774" y="344" width="336" height="16" rx="8" fill="#0A0A0A"/>
+  <text x="1224" y="358" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#0A0A0A">30 days</text>
+  <line x1="56" y1="378" x2="1224" y2="378" stroke="#DCDCDC" stroke-width="1"/>
+  <text x="56" y="406" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" fill="#0A0A0A">device</text>
+  <text x="192" y="406" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="17" fill="#6E6E6E">Your own second phone or CLI</text>
+  <circle cx="526" cy="401" r="5.5" fill="#0A0A0A"/>
+  <text x="546" y="406" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#0A0A0A">1 use</text>
+  <rect x="774" y="392" width="336" height="16" rx="8" fill="#EFEFEF" stroke="#DCDCDC" stroke-width="1"/>
+  <rect x="774" y="392" width="68" height="16" rx="8" fill="#0A0A0A"/>
+  <text x="1224" y="406" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#0A0A0A">1 hour</text>
+</svg>

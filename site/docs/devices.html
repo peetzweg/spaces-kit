@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head><!-- docs:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Another device · spaces-kit docs</title>
+<meta name="description" content="No account means a second device starts empty: transfer links, the installed app on iOS, and a lost phone.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://peetzweg.github.io/spaces-kit/docs/devices.html">
+<meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="spaces-kit">
+<meta property="og:title" content="Another device">
+<meta property="og:description" content="No account means a second device starts empty: transfer links, the installed app on iOS, and a lost phone.">
+<meta property="og:url" content="https://peetzweg.github.io/spaces-kit/docs/devices.html">
+<meta property="og:image" content="https://peetzweg.github.io/spaces-kit/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="spaces-kit. Shared spaces for local-first PWAs. Nobody needs an account.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Another device">
+<meta name="twitter:description" content="No account means a second device starts empty: transfer links, the installed app on iOS, and a lost phone.">
+<meta name="twitter:image" content="https://peetzweg.github.io/spaces-kit/og.png">
+<meta name="twitter:image:alt" content="spaces-kit. Shared spaces for local-first PWAs. Nobody needs an account.">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script>(function(){var t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="docs.css">
+<!-- /docs:head --></head>
+<body>
+<!-- docs:header -->
+<header class="nav wrap">
+  <a class="brand" href="../" aria-label="spaces-kit">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M28 16A12 12 0 1 1 16 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="13" cy="19" r="2.25" fill="currentColor"/><circle cx="26" cy="6" r="2.35" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    <svg class="wordmark" viewBox="-2.1 -32.6 208.87 45.2" aria-hidden="true"><path d="M8.94 -18.08A5 5 0 1 0 5 -10A5 5 0 1 1 1.06 -1.92M18.8 -20V10.5M18.8 -10a10 10 0 1 1 20 0a10 10 0 1 1 -20 0M66.6 -10a10 10 0 1 1 -20 0a10 10 0 1 1 20 0M66.6 -20V0M92.87 -17.07A10 10 0 1 0 92.87 -2.93M99.67 -10H119.67A10 10 0 1 0 117.1 -3.31M136.81 -18.08A5 5 0 1 0 132.87 -10A5 5 0 1 1 128.93 -1.92M145.67 -10h7M161.47 -30.5V0M174.47 -20L161.47 -7.5M166.15 -12L175.67 0M184.47 -20V0M197.67 -28V0M192.67 -20h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="184.47" cy="-29.2" r="2.6" fill="currentColor"/></svg>
+  </a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="./" aria-current="page">Docs</a></li>
+      <li class="wide"><a href="protocol.html">Protocol</a></li>
+      <li class="wide"><a href="https://www.npmjs.com/package/spaces-kit">npm</a></li>
+      <li><a href="https://github.com/peetzweg/spaces-kit">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+<!-- /docs:header -->
+<div class="docs wrap">
+<!-- docs:side -->
+  <details class="side" id="side" open>
+    <summary><span class="label"><b>Docs</b> Another device</span><span class="label">Menu</span></summary>
+    <nav aria-label="Docs">
+      <h2>Start</h2>
+      <ul>
+        <li><a href="./">Why spaces-kit</a></li>
+        <li><a href="start.html">Quick start</a></li>
+      </ul>
+      <h2>Concepts</h2>
+      <ul>
+        <li><a href="concepts.html">Spaces, ops and sync</a></li>
+        <li><a href="members.html">Members and roles</a></li>
+        <li><a href="links.html">Invite links</a></li>
+        <li><a href="devices.html" aria-current="page">Another device</a></li>
+      </ul>
+      <h2>Build</h2>
+      <ul>
+        <li><a href="server.html">The server</a></li>
+        <li><a href="client.html">Client and React</a></li>
+        <li><a href="other-clients.html">CLI, bots, other apps</a></li>
+        <li><a href="testing.html">Testing</a></li>
+        <li><a href="changing-ops.html">Changing ops later</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="limits.html">Limits</a></li>
+        <li><a href="protocol.html">Wire protocol</a></li>
+        <li><a href="not-yet.html">Not yet, and known gaps</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="https://github.com/peetzweg/spaces-kit/blob/main/packages/spaces/CHANGELOG.md">Changelog <span class="ext" aria-hidden="true">↗</span></a></li>
+      </ul>
+    </nav>
+  </details>
+<!-- /docs:side -->
+  <article id="top">
+    <p class="label"><b>Concepts</b>&ensp;Another device</p>
+    <h1>Another device</h1>
+    <p class="lead">No account means a second device starts empty: a new phone, a laptop, a CLI, or the installed app on iOS. Transfer links and iOS handoff carry your spaces across without sharing a key.</p>
+
+    <h2 id="why-empty">Why a second device starts empty</h2>
+    <p>There is no central user table and no server-side list of "my spaces". Every device keeps its own IndexedDB holding the spaces it belongs to and a random <strong>member key</strong> per space. The server only stores the hash of each key inside the space's Durable Object.</p>
+    <p>When you open the app on a second phone, a desktop browser, or a <a href="other-clients.html">CLI</a>, that device has no keys yet, so its list is empty. To bring it in as the same member, an existing device hands it a short-lived transfer link. The new device generates a fresh key of its own and registers it with each space — both devices keep working side by side. A member can hold up to 10 device keys at once; an eleventh replaces the oldest.</p>
+
+    <h2 id="transfer-links">Transfer links</h2>
+    <p>A transfer link bundles one single-use, one-hour <code>device</code> link token per shared space into a single URL fragment. No existing member key ever leaves the first device.</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 660 176" role="img" aria-labelledby="xfer-fig-t xfer-fig-d">
+        <title id="xfer-fig-t">Transfer link anatomy</title>
+        <desc id="xfer-fig-d">A transfer link has the shape origin/transfer#spaceId.token,spaceId.token. Each comma-separated pass sits in the URL fragment, never reaches HTTP logs, works once for one hour, and lets the new device register its own key.</desc>
+        <!-- URL pill -->
+        <rect x="0" y="16" width="660" height="46" rx="23" class="sunk"/>
+        <text x="18" y="43" class="m">https://app.example/transfer</text>
+        <text x="243" y="43">#</text>
+        <rect x="256" y="25" width="174" height="28" rx="14" class="bar"/>
+        <text x="343" y="43" text-anchor="middle" class="inv">&lt;spaceId&gt;.&lt;token&gt;</text>
+        <text x="439" y="43" text-anchor="middle">,</text>
+        <rect x="448" y="25" width="174" height="28" rx="14" class="bar"/>
+        <text x="535" y="43" text-anchor="middle" class="inv">&lt;spaceId&gt;.&lt;token&gt;</text>
+        <text x="638" y="43" text-anchor="middle" class="m">,…</text>
+
+        <!-- Left callout -->
+        <line x1="126" y1="68" x2="126" y2="96" class="hair" stroke-width="1.5"/>
+        <circle cx="126" cy="96" r="3.5" class="dot"/>
+        <text x="126" y="118" text-anchor="middle" class="m up">App transfer route</text>
+        <text x="126" y="136" text-anchor="middle" class="m">Same path for 1 or many</text>
+
+        <!-- Right bracket -->
+        <path d="M256 72v8h366v-8" class="ink" stroke-width="1.5"/>
+        <line x1="439" y1="80" x2="439" y2="100" class="ink" stroke-width="1.5"/>
+        <circle cx="439" cy="100" r="4" class="hollow" stroke-width="1.8"/>
+        <text x="439" y="122" text-anchor="middle" class="up">Fragment · never in HTTP logs</text>
+        <text x="439" y="142" text-anchor="middle" class="m">1-hour, single-use device pass per shared space</text>
+        <text x="439" y="160" text-anchor="middle" class="m">New device generates its own key for each space</text>
+      </svg>
+      <figcaption><span class="label">One pass per space</span>Each <code>&lt;spaceId&gt;.&lt;token&gt;</code> is a <code>device</code> link minted for the member who called <code>createTransferLink</code>. Opening it on another device redeems each pass with <code>POST /join</code>.</figcaption>
+    </figure>
+
+    <div class="code">
+      <div class="code-head"><span class="label">Making and redeeming a transfer link</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code>import { createTransferLink, transferFromLocation, acceptTransfer } from "spaces-kit/client";
+
+<span class="c">// On the first device: all shared spaces, or pass { spaceId } for just one.</span>
+const { url, count, skipped } = await createTransferLink();
+
+<span class="c">// On the second device (inside a button click on /transfer):</span>
+const passes = transferFromLocation();
+if (passes) {
+  const { spaces, added, otherMember, failed } = await acceptTransfer(passes);
+}</code></pre>
+    </div>
+
+    <p><code>acceptTransfer</code> only ever adds spaces — it never replaces a membership the device already holds. Both calls report exactly what happened so the UI can explain partial results clearly:</p>
+
+    <div class="table key">
+      <table>
+        <thead><tr><th>Field</th><th>Returned by</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>skipped</code></td><td><code>createTransferLink</code></td><td>Spaces on the first device that were not included — usually local-only spaces that have never been shared, so they exist on no server yet.</td></tr>
+          <tr><td><code>added</code></td><td><code>acceptTransfer</code></td><td>Number of passes that succeeded (their ids are in <code>spaces</code>). A pass of your own for a space this device is already in as you counts here, changes nothing, and stays unused.</td></tr>
+          <tr><td><code>otherMember</code></td><td><code>acceptTransfer</code></td><td>Space ids where this device is already a member as <em>someone else</em>. Those passes are refused (<code>409</code> <code>other-member</code>) and left unused, and this device's existing membership is untouched.</td></tr>
+          <tr><td><code>failed</code></td><td><code>acceptTransfer</code></td><td>Count of passes that did not go through — expired, already used, refused as <code>otherMember</code>, or unreachable.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><code>createTransferLink</code> throws if no pass could be created, keeping the server's own message when it answered (for example a <code>429</code> when links are made too fast), so display <code>e.message</code> directly. Device links are counted separately from invite links (20 per member; a 21st revokes the oldest) and are still created even when a space is full — see <a href="limits.html">Limits</a>.</p>
+
+    <div class="callout">
+      <p class="label">Make it easy to find</p>
+      <p>Put transfer links somewhere visible so people spot them before they switch phones. Both <code>apps/todo</code> and <code>templates/starter</code> show a "Use on another device or CLI" card with the link, a copy button, and a QR code. On the screen that redeems one, word the button plainly — a transfer link carries no preview of whose device made it.</p>
+    </div>
+
+    <h2 id="ios-handoff">The installed app on iOS</h2>
+    <p>The second device nobody expects is the Home Screen icon on an iPhone or iPad. When someone adds a web app to the Home Screen from Safari on iOS, the installed PWA opens with completely separate storage: none of Safari's IndexedDB, <code>localStorage</code>, Cache Storage, or cookies carry over, and links tapped in messages open in Safari rather than in the installed app.</p>
+    <p>What <em>does</em> cross the boundary is the web app manifest's <code>start_url</code>, including its URL fragment. <code>spaces-kit/handoff</code> uses that to carry your spaces over automatically at install time, end-to-end encrypted between the Safari tab and the installed app:</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 660 284" role="img" aria-labelledby="handoff-fig-t handoff-fig-d">
+        <title id="handoff-fig-t">Three-step encrypted iOS Safari to Installed PWA handoff</title>
+        <desc id="handoff-fig-d">Step 1: handoffHeadScript in the Safari head generates a 32-byte secret in localStorage and rewrites the manifest start_url to end with #handoff=secret. Step 2: postHandoff makes a transfer link, encrypts it with AES-GCM derived from the secret, and PUTs the ciphertext to /api/spaces/handoff for one hour. Step 3: the installed PWA opens at start_url, reads #handoff=secret, calls takeHandoff to fetch and decrypt the link once, and runs acceptTransfer.</desc>
+
+        <!-- Step 1 -->
+        <rect x="0" y="14" width="196" height="154" rx="22" class="bg"/>
+        <circle cx="28" cy="42" r="12" class="hollow" stroke-width="1.5"/>
+        <text x="28" y="46" text-anchor="middle">1</text>
+        <text x="50" y="46" class="up">Safari &lt;head&gt;</text>
+        <text x="18" y="80" class="s">handoffHeadScript</text>
+        <text x="18" y="102" class="m">Picks 32-byte secret</text>
+        <text x="18" y="120" class="m">in localStorage and</text>
+        <text x="18" y="138" class="m">rewrites start_url:</text>
+        <text x="18" y="156">#handoff=&lt;secret&gt;</text>
+
+        <!-- Arrow 1 -> 2 -->
+        <line x1="202" y1="91" x2="226" y2="91" class="ink" stroke-width="1.5"/>
+        <path d="M220 85l6 6-6 6" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Step 2 -->
+        <rect x="232" y="14" width="196" height="154" rx="22" class="bg"/>
+        <circle cx="260" cy="42" r="12" class="hollow" stroke-width="1.5"/>
+        <text x="260" y="46" text-anchor="middle">2</text>
+        <text x="282" y="46" class="up">Safari tab</text>
+        <text x="250" y="80" class="s">postHandoff(secret)</text>
+        <text x="250" y="102" class="m">Makes transfer link,</text>
+        <text x="250" y="120" class="m">seals with AES-GCM</text>
+        <text x="250" y="138" class="m">derived from secret.</text>
+        <text x="250" y="156">PUT /handoff · 1 hr</text>
+
+        <!-- Arrow 2 -> 3 (Home Screen install carries start_url) -->
+        <line x1="434" y1="91" x2="458" y2="91" class="ink" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <path d="M452 85l6 6-6 6" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Step 3 -->
+        <rect x="464" y="14" width="196" height="154" rx="22" class="bg"/>
+        <circle cx="492" cy="42" r="12" class="dot"/>
+        <text x="492" y="46" text-anchor="middle" class="inv">3</text>
+        <text x="514" y="46" class="up">Installed PWA</text>
+        <text x="482" y="80" class="s">takeHandoff(secret)</text>
+        <text x="482" y="102" class="m">Reads #handoff from</text>
+        <text x="482" y="120" class="m">start_url, decrypts,</text>
+        <text x="482" y="138" class="m">acceptTransfer(link)</text>
+        <text x="482" y="156">Own keys · Live</text>
+
+        <!-- Vertical connectors to server -->
+        <line x1="330" y1="168" x2="330" y2="202" class="ink" stroke-width="1.5"/>
+        <path d="M324 196l6 6 6-6" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="342" y="191" class="m">PUT blob</text>
+
+        <line x1="562" y1="204" x2="562" y2="170" class="ink" stroke-width="1.5"/>
+        <path d="M556 176l6-6 6 6" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="550" y="191" text-anchor="end" class="m">take once</text>
+
+        <!-- Bottom left note -->
+        <rect x="0" y="206" width="196" height="66" rx="18" class="bg"/>
+        <rect x="0.75" y="206.75" width="194.5" height="64.5" rx="17.25" class="hair" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="18" y="233" class="up">Secret stays local</text>
+        <text x="18" y="253" class="m">After #, never logged</text>
+
+        <!-- Bottom right server box -->
+        <rect x="232" y="206" width="428" height="66" rx="18" class="sunk"/>
+        <circle cx="252" cy="230" r="4" class="dot"/>
+        <text x="264" y="234" class="up">Server · /api/spaces/handoff</text>
+        <text x="642" y="234" text-anchor="end" class="m">TTL 1 hour</text>
+        <text x="250" y="256" class="m">Stores id, hash(proof), ciphertext · unreadable</text>
+      </svg>
+      <figcaption><span class="label">Zero-knowledge relay</span><code>id</code>, <code>proof</code>, and the raw AES-GCM <code>key</code> are derived with SHA-256 from <code>"spaces-kit handoff &lt;label&gt;:&lt;secret&gt;"</code>. The server never sees the secret or the device passes, and hands out the ciphertext once.</figcaption>
+    </figure>
+
+    <ol class="steps">
+      <li><div><strong>Inject the manifest in <code>&lt;head&gt;</code>.</strong> Remove your static <code>&lt;link rel="manifest"&gt;</code> and inline <code>handoffHeadScript({ manifests, href })</code> from <code>spaces-kit/handoff</code> during build or HTML rendering (where <code>manifests</code> maps every manifest <code>href</code> to its JSON object). Safari reads the first manifest link while parsing HTML — a static link is fetched immediately and cannot be swapped later, and a module script runs too late. On iOS/iPadOS Safari tabs, the script adds a <code>blob:</code> manifest whose <code>start_url</code> ends in <code>#handoff=&lt;secret&gt;</code>; everywhere else (already installed, desktop, Android) it inserts the plain link.</div></li>
+      <li><div><strong>Park the encrypted transfer link from Safari.</strong> Once the Safari tab has at least one shared space, call <code>postHandoff(localStorage.getItem(HANDOFF_SECRET_KEY))</code> (and refresh it before the hour expires while the tab stays open). It encrypts a transfer link with AES-GCM (12-byte IV) and stores it on the server for an hour. When it returns <code>{ taken: true }</code>, the installed app has already picked it up.</div></li>
+      <li><div><strong>Redeem on launch in the installed app.</strong> At startup, read <code>handoffSecret(location.hash)</code>, call <code>takeHandoff(secret)</code>, pass the returned link to <code>acceptTransfer(link)</code>, and strip the fragment from the URL. This is the one place a link is redeemed automatically without a button press, and it is safe: <code>acceptTransfer</code> never replaces an existing membership with another member's.</div></li>
+    </ol>
+
+    <div class="code">
+      <div class="code-head"><span class="label">Handoff in the HTML build and app startup</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code><span class="c">// 1. At build time (e.g. a Vite HTML plugin), inline in &lt;head&gt;:</span>
+import { handoffHeadScript } from "spaces-kit/handoff";
+const inlineScript = handoffHeadScript({
+  href: "/manifest.webmanifest",
+  manifests: { "/manifest.webmanifest": manifestJson },
+});
+
+<span class="c">// 2. In the Safari tab, once there is a shared space:</span>
+import { HANDOFF_SECRET_KEY, postHandoff } from "spaces-kit/client";
+const secret = localStorage.getItem(HANDOFF_SECRET_KEY);
+if (secret) {
+  const res = await postHandoff(secret);
+  if ("taken" in res) { <span class="c">/* installed app took it; stop refreshing */</span> }
+}
+
+<span class="c">// 3. In the installed app, at launch:</span>
+import { handoffSecret, takeHandoff, acceptTransfer } from "spaces-kit/client";
+const fromHash = handoffSecret(location.hash);
+if (fromHash) {
+  history.replaceState(null, "", location.pathname + location.search);
+  const link = await takeHandoff(fromHash);
+  if (link) await acceptTransfer(link);
+}</code></pre>
+    </div>
+
+    <p>The secret never leaves the phone (it lives after <code>#</code> and in <code>localStorage</code>), and the parked ciphertext expires in one hour and is handed out at most once. Open Cost Split's <a href="https://github.com/peetzweg/opencostsplit/blob/main/src/platform/handoff.ts"><code>src/platform/handoff.ts</code></a> is a complete production implementation.</p>
+
+    <h2 id="lost-phone">Losing a phone</h2>
+    <p>Without accounts or email resets, recovery follows from who still holds a key to the space. There are three situations to plan for:</p>
+
+    <div class="cards">
+      <div class="card">
+        <span class="label">Path 1</span>
+        <p class="k">A second device</p>
+        <p>If you linked a laptop, tablet, or CLI earlier, that device still holds its own key. Generate a transfer link from it and open it on your new phone.</p>
+      </div>
+      <div class="card">
+        <span class="label">Path 2</span>
+        <p class="k">Admin claim link</p>
+        <p>An admin (or an editor if <code>config.claimRole: "editor"</code> is set, up to their own role) calls <code>createInvite(spaceId, { memberId })</code>. Opening it makes the new phone you again and signs out every previous device (<code>replaced</code>, closing open sockets with <code>4003</code>).</p>
+      </div>
+      <div class="card">
+        <span class="label">Path 3</span>
+        <p class="k">The owner rule</p>
+        <p>Nobody can make a claim link for the <code>owner</code>, and a space you were alone in on one lost phone cannot be reached again. Owners should link a second device or hand ownership over (<code>space.owner</code>) before switching phones.</p>
+      </div>
+    </div>
+
+    <p>Only one claim link per member is active at a time: creating a new one automatically revokes the previous one, so resending is always safe. See <a href="members.html">Members and roles</a> and <a href="links.html">Invite links</a> for full permission rules around claim links.</p>
+
+    <h2 id="storage-persist">Keeping local storage alive</h2>
+    <p>Safari evicts a website's IndexedDB after roughly a week without a visit when the app is not installed, and any ops written offline exist only on that device until they sync. On the first write through <code>client.dispatch</code>, spaces-kit automatically calls <code>navigator.storage.persist()</code> once to ask the browser not to evict the origin's storage.</p>
+    <p>Browsers decide on their own whether to grant persistence (installed PWAs usually get it automatically), so the call fails silently if unsupported or denied and never blocks the write.</p>
+
+    <!-- docs:next -->
+    <a class="next" href="server.html">
+      <span><span class="label">Next</span><strong>The server</strong></span>
+      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14h18M15 6l8 8-8 8"/></svg>
+    </a>
+    <a class="prev" href="links.html">← Invite links</a>
+    <div class="meta"><span class="label">MIT licensed</span><a class="label" href="https://github.com/peetzweg/spaces-kit/blob/main/site/docs/devices.html">Edit this page on GitHub</a></div>
+    <!-- /docs:next -->
+  </article>
+<!-- docs:toc -->
+  <aside class="toc" aria-label="On this page">
+    <p class="label">On this page</p>
+    <ul>
+      <li><a href="#why-empty">Why a second device starts empty</a></li>
+      <li><a href="#transfer-links">Transfer links</a></li>
+      <li><a href="#ios-handoff">The installed app on iOS</a></li>
+      <li><a href="#lost-phone">Losing a phone</a></li>
+      <li><a href="#storage-persist">Keeping local storage alive</a></li>
+    </ul>
+  </aside>
+<!-- /docs:toc -->
+</div>
+<script src="docs.js"></script>
+</body>
+</html>

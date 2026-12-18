@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head><!-- docs:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The server · spaces-kit docs</title>
+<meta name="description" content="SpaceDO and handleSpacesApi: canApply, the app's tables and routes, CORS, and the kit's own ops.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://peetzweg.github.io/spaces-kit/docs/server.html">
+<meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="spaces-kit">
+<meta property="og:title" content="The server">
+<meta property="og:description" content="SpaceDO and handleSpacesApi: canApply, the app's tables and routes, CORS, and the kit's own ops.">
+<meta property="og:url" content="https://peetzweg.github.io/spaces-kit/docs/server.html">
+<meta property="og:image" content="https://peetzweg.github.io/spaces-kit/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="spaces-kit. Shared spaces for local-first PWAs. Nobody needs an account.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The server">
+<meta name="twitter:description" content="SpaceDO and handleSpacesApi: canApply, the app's tables and routes, CORS, and the kit's own ops.">
+<meta name="twitter:image" content="https://peetzweg.github.io/spaces-kit/og.png">
+<meta name="twitter:image:alt" content="spaces-kit. Shared spaces for local-first PWAs. Nobody needs an account.">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script>(function(){var t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="docs.css">
+<!-- /docs:head --></head>
+<body>
+<!-- docs:header -->
+<header class="nav wrap">
+  <a class="brand" href="../" aria-label="spaces-kit">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M28 16A12 12 0 1 1 16 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="13" cy="19" r="2.25" fill="currentColor"/><circle cx="26" cy="6" r="2.35" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    <svg class="wordmark" viewBox="-2.1 -32.6 208.87 45.2" aria-hidden="true"><path d="M8.94 -18.08A5 5 0 1 0 5 -10A5 5 0 1 1 1.06 -1.92M18.8 -20V10.5M18.8 -10a10 10 0 1 1 20 0a10 10 0 1 1 -20 0M66.6 -10a10 10 0 1 1 -20 0a10 10 0 1 1 20 0M66.6 -20V0M92.87 -17.07A10 10 0 1 0 92.87 -2.93M99.67 -10H119.67A10 10 0 1 0 117.1 -3.31M136.81 -18.08A5 5 0 1 0 132.87 -10A5 5 0 1 1 128.93 -1.92M145.67 -10h7M161.47 -30.5V0M174.47 -20L161.47 -7.5M166.15 -12L175.67 0M184.47 -20V0M197.67 -28V0M192.67 -20h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="184.47" cy="-29.2" r="2.6" fill="currentColor"/></svg>
+  </a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="./" aria-current="page">Docs</a></li>
+      <li class="wide"><a href="protocol.html">Protocol</a></li>
+      <li class="wide"><a href="https://www.npmjs.com/package/spaces-kit">npm</a></li>
+      <li><a href="https://github.com/peetzweg/spaces-kit">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+<!-- /docs:header -->
+<div class="docs wrap">
+<!-- docs:side -->
+  <details class="side" id="side" open>
+    <summary><span class="label"><b>Docs</b> The server</span><span class="label">Menu</span></summary>
+    <nav aria-label="Docs">
+      <h2>Start</h2>
+      <ul>
+        <li><a href="./">Why spaces-kit</a></li>
+        <li><a href="start.html">Quick start</a></li>
+      </ul>
+      <h2>Concepts</h2>
+      <ul>
+        <li><a href="concepts.html">Spaces, ops and sync</a></li>
+        <li><a href="members.html">Members and roles</a></li>
+        <li><a href="links.html">Invite links</a></li>
+        <li><a href="devices.html">Another device</a></li>
+      </ul>
+      <h2>Build</h2>
+      <ul>
+        <li><a href="server.html" aria-current="page">The server</a></li>
+        <li><a href="client.html">Client and React</a></li>
+        <li><a href="other-clients.html">CLI, bots, other apps</a></li>
+        <li><a href="testing.html">Testing</a></li>
+        <li><a href="changing-ops.html">Changing ops later</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="limits.html">Limits</a></li>
+        <li><a href="protocol.html">Wire protocol</a></li>
+        <li><a href="not-yet.html">Not yet, and known gaps</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="https://github.com/peetzweg/spaces-kit/blob/main/packages/spaces/CHANGELOG.md">Changelog <span class="ext" aria-hidden="true">↗</span></a></li>
+      </ul>
+    </nav>
+  </details>
+<!-- /docs:side -->
+  <article id="top">
+    <p class="label"><b>Build</b>&ensp;The server</p>
+    <h1>The server</h1>
+    <p class="lead">One Durable Object subclass (<code>SpaceDO</code>) and one router (<code>handleSpacesApi</code>) are the entire backend. No D1, no KV, no session store, and no secrets to configure.</p>
+
+    <h2 id="setup">SpaceDO and handleSpacesApi</h2>
+    <p>Every space runs in its own Durable Object with its own SQLite database. Your Worker hands <code>/api/spaces/*</code> requests to <code>handleSpacesApi</code> and serves your static assets (or any other routes) whenever it returns <code>null</code>.</p>
+
+    <div class="code">
+      <div class="code-head"><span class="label">worker/index.ts</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code>import { handleSpacesApi, SpaceDO, type ApplyContext, type KitEnv } from "spaces-kit/server";
+import type { Op } from "spaces-kit/protocol";
+
+interface Env extends KitEnv {
+  SPACE: DurableObjectNamespace&lt;ExpenseGroup&gt;;
+  ASSETS: Fetcher;
+}
+
+export class ExpenseGroup extends SpaceDO&lt;Env&gt; {
+  protected canApply(op: Op, ctx: ApplyContext) {
+    <span class="c">/* decide whether this app op may enter the log */</span>
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    return (await handleSpacesApi(request, env, env.SPACE)) ?? env.ASSETS.fetch(request);
+  },
+} satisfies ExportedHandler&lt;Env&gt;;</code></pre>
+    </div>
+
+    <figure class="fig">
+      <svg viewBox="0 0 660 272" role="img" aria-labelledby="route-fig-t route-fig-d">
+        <title id="route-fig-t">Request routing through handleSpacesApi</title>
+        <desc id="route-fig-d">Requests enter the Worker fetch handler and go to handleSpacesApi. Paths under /api/spaces/* pass through CORS (OPTIONS returns 204 without waking a Durable Object) and Bearer or View auth into SpaceDO (canApply, onApplied, onRequest, SQLite and WebSockets). Any other path returns null and falls through to env.ASSETS with no CORS headers.</desc>
+
+        <!-- Box 1: Worker / handleSpacesApi -->
+        <rect x="0" y="44" width="152" height="86" rx="20" class="sunk"/>
+        <text x="16" y="72" class="up m">Worker fetch</text>
+        <text x="16" y="94" class="s">handleSpacesApi</text>
+        <text x="16" y="114" class="m">/api/spaces/*</text>
+
+        <!-- Arrow 1 -> 2 -->
+        <line x1="152" y1="87" x2="180" y2="87" class="ink" stroke-width="1.5"/>
+        <path d="M174 81l6 6-6 6" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Box 2: CORS -->
+        <rect x="186" y="44" width="132" height="86" rx="20" class="bg"/>
+        <circle cx="204" cy="68" r="4" class="hollow" stroke-width="1.6"/>
+        <text x="216" y="72" class="up">CORS</text>
+        <text x="200" y="96" class="m">OPTIONS → 204</text>
+        <text x="200" y="114" class="m">wakes no DO</text>
+
+        <!-- Arrow 2 -> 3 -->
+        <line x1="318" y1="87" x2="346" y2="87" class="ink" stroke-width="1.5"/>
+        <path d="M340 81l6 6-6 6" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Box 3: Auth -->
+        <rect x="352" y="44" width="134" height="86" rx="20" class="bg"/>
+        <circle cx="370" cy="68" r="4" class="dot"/>
+        <text x="382" y="72" class="up">Auth</text>
+        <text x="366" y="96" class="m">Bearer id.key</text>
+        <text x="366" y="114" class="m">View &lt;token&gt;</text>
+
+        <!-- Arrow 3 -> 4 -->
+        <line x1="486" y1="87" x2="512" y2="87" class="ink" stroke-width="1.5"/>
+        <path d="M506 81l6 6-6 6" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Box 4: SpaceDO -->
+        <rect x="518" y="14" width="142" height="146" rx="22" class="bg"/>
+        <rect x="518.75" y="14.75" width="140.5" height="144.5" rx="21.25" class="ink" stroke-width="1.5"/>
+        <circle cx="536" cy="38" r="4.5" class="dot"/>
+        <text x="548" y="42" class="s">SpaceDO</text>
+        <text x="532" y="70" class="m">canApply</text>
+        <text x="532" y="90" class="m">onApplied</text>
+        <text x="532" y="110" class="m">onRequest</text>
+        <text x="532" y="130" class="m">SQLite + WS</text>
+        <text x="532" y="148">+ CORS</text>
+
+        <!-- Null branch to env.ASSETS -->
+        <path d="M76 130v96h436" class="hair" stroke-width="1.5"/>
+        <path d="M506 220l6 6-6 6" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="295" y="216" text-anchor="middle" class="m">other paths → returns null</text>
+
+        <!-- Box 5: env.ASSETS -->
+        <rect x="518" y="194" width="142" height="64" rx="18" class="sunk"/>
+        <circle cx="536" cy="218" r="4.5" class="hollow" stroke-width="1.6"/>
+        <text x="548" y="222" class="s">env.ASSETS</text>
+        <text x="532" y="244" class="m">UI · no CORS</text>
+      </svg>
+      <figcaption><span class="label">Routing</span><code>handleSpacesApi</code> owns <code>/api/spaces/*</code> (including <code>PUT</code> create, <code>/preview</code>, <code>/join</code>, and <code>/handoff</code>, which need no Bearer header) and wraps every HTTP response in CORS headers. Everything else returns <code>null</code> so your app serves its pages and files without CORS headers.</figcaption>
+    </figure>
+
+    <h2 id="can-apply"><code>canApply(op, ctx)</code></h2>
+    <p>The one method every subclass must implement. It runs for every pushed op whose <code>kind</code> does not start with <code>space.</code> or <code>member.</code> (those belong to the kit). Return <code>true</code> to accept the op into the log. Return <code>false</code> or a string to reject it — the string is sent back to the author and stored in <code>view.rejected</code> so the UI can show it. If <code>canApply</code> throws, the op is rejected as <code>"invalid op"</code> without affecting the rest of the batch.</p>
+
+    <div class="code">
+      <div class="code-head"><span class="label">Validating app ops</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code>import { RANK, type Op } from "spaces-kit/protocol";
+import type { ApplyContext } from "spaces-kit/server";
+
+protected canApply(op: Op, ctx: ApplyContext) {
+  if ((op.v ?? 1) !== 1) return "unknown op version; update the app";
+  if (RANK[ctx.author.role] &lt; RANK.editor) return false;
+  const b = op.body as { payer: string; total: number; shares: Record&lt;string, number&gt; };
+  switch (op.kind) {
+    case "expense.add": {
+      const everyone = [b.payer, ...Object.keys(b.shares)];
+      if (!everyone.every((id) =&gt; ctx.member(id))) return "someone in this expense isn't in the group";
+      if (Object.values(b.shares).reduce((a, n) =&gt; a + n, 0) !== b.total) {
+        return "the shares don't add up to the total";
+      }
+      return true;
+    }
+    default:
+      return "unknown op kind; update the app";
+  }
+}</code></pre>
+    </div>
+
+    <p>Always refuse unknown kinds and versions in <code>canApply</code> so a client cannot store ops the server does not understand — see <a href="changing-ops.html">Changing ops later</a>. Everything you need to inspect the author, members, and earlier ops is on <code>ctx</code> (<code>ApplyContext</code>), and <code>this.sql</code> lets you query your own tables:</p>
+
+    <div class="table key">
+      <table>
+        <thead><tr><th>Property / method</th><th>Returns</th></tr></thead>
+        <tbody>
+          <tr><td><code>ctx.author</code></td><td>The <code>Member</code> pushing the op, with their current role.</td></tr>
+          <tr><td><code>ctx.member(id)</code>, <code>ctx.members()</code></td><td>Any member (or all members in joining order), tombstones and placeholders included. Use <code>isPresent(m)</code> from <code>spaces-kit/protocol</code> for "still in the space".</td></tr>
+          <tr><td><code>ctx.op(id)</code>, <code>ctx.authorOf(opId)</code></td><td>An earlier op from the space's log, or the member id who authored it.</td></tr>
+          <tr><td><code>op.seen</code></td><td>Optional number: the highest <code>seq</code> the client had seen when it created the op (not stored and not broadcast). The kit's client always sends it. Compare it against the <code>seq</code> of the last edit to an item in your own table to reject stale offline edits — see <a href="protocol.html#conflicts">Conflicts</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="can-apply-system"><code>canApplySystem(op, ctx)</code></h2>
+    <p>Optional. Called for <code>space.*</code> and <code>member.*</code> ops <em>before</em> the kit's own permission and limit checks (which still apply afterwards). Return <code>true</code> to leave the decision to the kit, or <code>false</code> / a string to refuse.</p>
+    <p>Use this for app-level rules over space settings or membership — for example refusing to change the currency in <code>space.info</code> once expenses exist, or blocking <code>member.remove</code> while someone still owes a balance.</p>
+
+    <h2 id="app-tables">App tables: <code>migrations()</code> and <code>onApplied(op, ctx)</code></h2>
+    <p>When <code>canApply</code> needs to check current state ("does this expense still exist?", "was it edited since <code>op.seen</code>?", "is the list full?"), maintain a projection in your own SQLite tables inside the Durable Object.</p>
+
+    <div class="code">
+      <div class="code-head"><span class="label">Migrations and atomic projection</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code>protected override migrations() {
+  <span class="c">// Each entry runs once per space, in order. Append new entries; never edit old ones.</span>
+  return [
+    "CREATE TABLE expenses (id TEXT PRIMARY KEY, payer TEXT NOT NULL, total INTEGER NOT NULL, last_seq INTEGER NOT NULL)",
+  ];
+}
+
+protected override onApplied(op: Op &amp; { seq: number; author: string }, ctx: ApplyContext) {
+  if (op.kind === "expense.add") {
+    const b = op.body as { payer: string; total: number };
+    this.sql.exec(
+      "INSERT INTO expenses (id, payer, total, last_seq) VALUES (?, ?, ?, ?)",
+      op.id, b.payer, b.total, op.seq,
+    );
+  }
+  if (op.kind === "expense.remove") {
+    const b = op.body as { id: string };
+    this.sql.exec("DELETE FROM expenses WHERE id = ?", b.id);
+  }
+}</code></pre>
+    </div>
+
+    <ul>
+      <li><span><strong>One SQLite transaction:</strong> <span class="more"><code>onApplied</code> runs for each accepted app op, in <code>seq</code> order, inside the same transaction that writes the op to <code>kit_ops</code>. If <code>onApplied</code> throws, the transaction rolls back and the op is rejected.</span></span></li>
+      <li><span><strong>Reserved prefix:</strong> <span class="more">table names starting with <code>kit_</code> belong to spaces-kit. Name your own tables anything else.</span></span></li>
+      <li><span><strong>Log stays the source of truth:</strong> <span class="more">clients never see your SQLite tables; they always fold the op log with the app's reducer.</span></span></li>
+    </ul>
+
+    <h2 id="app-routes">App routes: <code>onRequest(request, who, path)</code></h2>
+    <p>Requests to <code>/api/spaces/:id/app/*</code> reach your subclass's <code>onRequest</code> after the kit verifies the space exists and authenticates the caller. <code>who</code> (<code>Requester</code>) is either <code>{ member }</code> or <code>{ viewer: true }</code> (for a view link). <code>path</code> is everything after <code>/app</code>, starting with <code>/</code>.</p>
+
+    <div class="code">
+      <div class="code-head"><span class="label">Custom route on the server and client</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code><span class="c">// In your SpaceDO subclass:</span>
+protected override onRequest(request: Request, who: Requester, path: string) {
+  if (path === "/stats" &amp;&amp; request.method === "GET") {
+    const count = this.sql.exec&lt;{ n: number }&gt;("SELECT count(*) AS n FROM expenses").one().n;
+    return Response.json({ count, viewer: Boolean(who.viewer) });
+  }
+  return new Response("not found", { status: 404 });
+}
+
+<span class="c">// From the client:</span>
+const res = await api.app(spaceId, "/stats");</code></pre>
+    </div>
+
+    <div class="callout open">
+      <p class="label">No cookies or sessions</p>
+      <p>Do not rely on cookies or ambient sessions inside <code>/api/spaces/:id/app/*</code> routes. Because the spaces API answers cross-origin pages by default, authenticate exclusively using the <code>who</code> argument provided by the kit.</p>
+    </div>
+
+    <h2 id="cors">CORS configuration</h2>
+    <p>Because spaces-kit sets no cookies and uses no sessions, there is no CSRF surface: a request only proves membership through the key in <code>Authorization</code> (or the WebSocket subprotocol). Every response under <code>/api/spaces/</code> — errors included — therefore carries <code>Access-Control-Allow-Origin: *</code> and <code>Access-Control-Expose-Headers: Content-Disposition</code> (never <code>Access-Control-Allow-Credentials</code>), and <code>OPTIONS</code> preflights return <code>204</code> without waking a Durable Object.</p>
+    <p>That lets anyone build an <a href="other-clients.html">alternative web frontend</a> on another origin, just as they can a CLI or bot. Pages and assets served outside <code>handleSpacesApi</code> receive no CORS headers. Override the default via the fourth argument to <code>handleSpacesApi</code>:</p>
+
+    <div class="code">
+      <div class="code-head"><span class="label">CORS and create-limit options</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code><span class="c">// Allow only specific origins (adds Vary: Origin):</span>
+await handleSpacesApi(request, env, env.SPACE, {
+  cors: { origins: ["https://example.com"] },
+});
+
+<span class="c">// Disable CORS headers completely (same-origin pages only):</span>
+await handleSpacesApi(request, env, env.SPACE, { cors: false });</code></pre>
+    </div>
+
+    <p>CORS only controls what a browser lets a webpage read; it never blocks CLIs, scripts, or non-browser HTTP clients. You can also configure <code>createLimit</code> in the same options object — see <a href="limits.html">Limits</a>.</p>
+
+    <h2 id="subclass-surface">The rest of the subclass surface</h2>
+    <div class="table key">
+      <table>
+        <thead><tr><th>Member</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>this.sql</code></td><td>The space's <code>SqlStorage</code>. Read anything; write only to your own tables.</td></tr>
+          <tr><td><code>this.member(id)</code>, <code>this.members()</code>, <code>this.space()</code></td><td>Look up one member, every member (tombstones and placeholders included), or the space's <code>{ id, title, info }</code>.</td></tr>
+          <tr><td><code>this.broadcast(data, { viewers })</code></td><td>Send <code>{ t: "app", data }</code> to every currently connected WebSocket (<code>viewers</code> defaults to <code>true</code>). Never stored — offline devices miss it. Clients listen with <code>client.onAppMessage(fn)</code>.</td></tr>
+          <tr><td><code>config</code></td><td>Per-space limits and switches: override <code>protected override readonly config = { ...SPACE_DEFAULTS, maxMembers: 50, inviteRole: "editor" }</code>. See <a href="limits.html">Limits</a> for every field.</td></tr>
+          <tr><td><code>countsAsUse(op)</code></td><td>Override which accepted ops mark a space as used so it is not deleted after <code>config.deleteUnusedAfterMs</code> (30 days by default). Defaults to any non-system op; joining always counts.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout open">
+      <p class="label">Do not override alarm()</p>
+      <p>A Durable Object has a single alarm, and spaces-kit uses it to clean up unused spaces (and will multiplex future wrap-up alarms through it). Do not override <code>alarm()</code> or call <code>this.ctx.storage.setAlarm()</code> in your subclass.</p>
+    </div>
+
+    <h2 id="kit-ops">The kit's own ops</h2>
+    <p>Spaces-kit models title changes, space info, ownership transfer, and membership changes as regular ops pushed with <code>client.dispatch(kind, body)</code>. They enter the log in <code>seq</code> order and count toward <code>maxOps</code> and <code>maxBytes</code> (see <a href="limits.html">Limits</a> for what a full space still accepts).</p>
+
+    <div class="table key">
+      <table>
+        <thead><tr><th>Kind</th><th>Body</th><th>Who may push</th></tr></thead>
+        <tbody>
+          <tr><td><code>space.title</code></td><td><code>{ title }</code></td><td>Admins and owner</td></tr>
+          <tr><td><code>space.info</code></td><td><code>{ info }</code> — app-defined JSON, max 2 KB, shown on invite previews</td><td>Admins and owner</td></tr>
+          <tr><td><code>space.owner</code></td><td><code>{ memberId }</code> — transfer ownership; previous owner becomes <code>admin</code></td><td>Owner only</td></tr>
+          <tr><td><code>member.add</code></td><td><code>{ name, role? }</code> — creates a placeholder; the op's <code>id</code> becomes the member's <code>id</code></td><td>Admins (or <code>config.inviteRole</code> and up)</td></tr>
+          <tr><td><code>member.name</code></td><td><code>{ name, memberId? }</code></td><td>Yourself, up to 20 times/day UTC (<code>SELF_RENAMES_PER_DAY</code>); for placeholders, whoever may add them</td></tr>
+          <tr><td><code>member.role</code></td><td><code>{ memberId, role }</code></td><td>Admins, for roles strictly below their own</td></tr>
+          <tr><td><code>member.remove</code></td><td><code>{ memberId }</code></td><td>Admins (for lower roles); yourself (leaving)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Informational ops written by the space</h3>
+    <p>Two additional ops are written directly by the space during <code>POST /join</code> in the same transaction as the membership change. Clients cannot push them (<code>INFORMATIONAL_KINDS</code> in <code>spaces-kit/protocol</code>):</p>
+
+    <div class="table key">
+      <table>
+        <thead><tr><th>Kind</th><th>Body</th><th>When it is written</th></tr></thead>
+        <tbody>
+          <tr><td><code>member.join</code></td><td><code>{ by, was? }</code></td><td>Someone joined through an invite or group link, claimed a placeholder (<code>was: "placeholder"</code>), or returned after leaving/removal (<code>was: "left" | "removed"</code>). <code>author</code> is the member who joined; <code>by</code> is who made the link.</td></tr>
+          <tr><td><code>member.claim</code></td><td><code>{ by }</code></td><td>An active member continued on a new device via a claim link; their previous devices were signed out (<code>replaced</code>). <code>author</code> is the claimed member; <code>by</code> is who made the link.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Both are purely informational: the authoritative member list arrives in <code>members</code> messages, so reducers can safely ignore them — or render them in an activity feed. Device and transfer links never write either op. Details are in <a href="protocol.html">Wire protocol</a>.</p>
+
+    <!-- docs:next -->
+    <a class="next" href="client.html">
+      <span><span class="label">Next</span><strong>Client and React</strong></span>
+      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14h18M15 6l8 8-8 8"/></svg>
+    </a>
+    <a class="prev" href="devices.html">← Another device</a>
+    <div class="meta"><span class="label">MIT licensed</span><a class="label" href="https://github.com/peetzweg/spaces-kit/blob/main/site/docs/server.html">Edit this page on GitHub</a></div>
+    <!-- /docs:next -->
+  </article>
+<!-- docs:toc -->
+  <aside class="toc" aria-label="On this page">
+    <p class="label">On this page</p>
+    <ul>
+      <li><a href="#setup">SpaceDO and handleSpacesApi</a></li>
+      <li><a href="#can-apply">canApply(op, ctx)</a></li>
+      <li><a href="#can-apply-system">canApplySystem(op, ctx)</a></li>
+      <li><a href="#app-tables">App tables: migrations() and onApplied(op, ctx)</a></li>
+      <li><a href="#app-routes">App routes: onRequest(request, who, path)</a></li>
+      <li><a href="#cors">CORS configuration</a></li>
+      <li><a href="#subclass-surface">The rest of the subclass surface</a></li>
+      <li><a href="#kit-ops">The kit's own ops</a></li>
+    </ul>
+  </aside>
+<!-- /docs:toc -->
+</div>
+<script src="docs.js"></script>
+</body>
+</html>

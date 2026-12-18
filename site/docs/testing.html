@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head><!-- docs:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing · spaces-kit docs</title>
+<meta name="description" content="spaces-kit/testing runs your real Durable Object class and the client in one Node process, without Cloudflare.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://peetzweg.github.io/spaces-kit/docs/testing.html">
+<meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="spaces-kit">
+<meta property="og:title" content="Testing">
+<meta property="og:description" content="spaces-kit/testing runs your real Durable Object class and the client in one Node process, without Cloudflare.">
+<meta property="og:url" content="https://peetzweg.github.io/spaces-kit/docs/testing.html">
+<meta property="og:image" content="https://peetzweg.github.io/spaces-kit/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="spaces-kit. Shared spaces for local-first PWAs. Nobody needs an account.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Testing">
+<meta name="twitter:description" content="spaces-kit/testing runs your real Durable Object class and the client in one Node process, without Cloudflare.">
+<meta name="twitter:image" content="https://peetzweg.github.io/spaces-kit/og.png">
+<meta name="twitter:image:alt" content="spaces-kit. Shared spaces for local-first PWAs. Nobody needs an account.">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script>(function(){var t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="docs.css">
+<!-- /docs:head --></head>
+<body>
+<!-- docs:header -->
+<header class="nav wrap">
+  <a class="brand" href="../" aria-label="spaces-kit">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M28 16A12 12 0 1 1 16 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="13" cy="19" r="2.25" fill="currentColor"/><circle cx="26" cy="6" r="2.35" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    <svg class="wordmark" viewBox="-2.1 -32.6 208.87 45.2" aria-hidden="true"><path d="M8.94 -18.08A5 5 0 1 0 5 -10A5 5 0 1 1 1.06 -1.92M18.8 -20V10.5M18.8 -10a10 10 0 1 1 20 0a10 10 0 1 1 -20 0M66.6 -10a10 10 0 1 1 -20 0a10 10 0 1 1 20 0M66.6 -20V0M92.87 -17.07A10 10 0 1 0 92.87 -2.93M99.67 -10H119.67A10 10 0 1 0 117.1 -3.31M136.81 -18.08A5 5 0 1 0 132.87 -10A5 5 0 1 1 128.93 -1.92M145.67 -10h7M161.47 -30.5V0M174.47 -20L161.47 -7.5M166.15 -12L175.67 0M184.47 -20V0M197.67 -28V0M192.67 -20h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="184.47" cy="-29.2" r="2.6" fill="currentColor"/></svg>
+  </a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="./" aria-current="page">Docs</a></li>
+      <li class="wide"><a href="protocol.html">Protocol</a></li>
+      <li class="wide"><a href="https://www.npmjs.com/package/spaces-kit">npm</a></li>
+      <li><a href="https://github.com/peetzweg/spaces-kit">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+<!-- /docs:header -->
+<div class="docs wrap">
+<!-- docs:side -->
+  <details class="side" id="side" open>
+    <summary><span class="label"><b>Docs</b> Testing</span><span class="label">Menu</span></summary>
+    <nav aria-label="Docs">
+      <h2>Start</h2>
+      <ul>
+        <li><a href="./">Why spaces-kit</a></li>
+        <li><a href="start.html">Quick start</a></li>
+      </ul>
+      <h2>Concepts</h2>
+      <ul>
+        <li><a href="concepts.html">Spaces, ops and sync</a></li>
+        <li><a href="members.html">Members and roles</a></li>
+        <li><a href="links.html">Invite links</a></li>
+        <li><a href="devices.html">Another device</a></li>
+      </ul>
+      <h2>Build</h2>
+      <ul>
+        <li><a href="server.html">The server</a></li>
+        <li><a href="client.html">Client and React</a></li>
+        <li><a href="other-clients.html">CLI, bots, other apps</a></li>
+        <li><a href="testing.html" aria-current="page">Testing</a></li>
+        <li><a href="changing-ops.html">Changing ops later</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="limits.html">Limits</a></li>
+        <li><a href="protocol.html">Wire protocol</a></li>
+        <li><a href="not-yet.html">Not yet, and known gaps</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="https://github.com/peetzweg/spaces-kit/blob/main/packages/spaces/CHANGELOG.md">Changelog <span class="ext" aria-hidden="true">↗</span></a></li>
+      </ul>
+    </nav>
+  </details>
+<!-- /docs:side -->
+  <article id="top">
+    <p class="label"><b>Build</b>&ensp;Testing</p>
+    <h1>Testing</h1>
+    <p class="lead"><code>spaces-kit/testing</code> runs your real <code>SpaceDO</code> subclass and the kit's client together in one Node process, backed by Node's built-in SQLite. No Cloudflare, no Wrangler, no browser.</p>
+
+    <h2 id="how-it-works">Everything in one Node process</h2>
+    <p>Nothing the kit decides on is mocked. Your real <a href="server.html"><code>SpaceDO</code></a> subclass runs its migrations, <code>canApply</code>, and <code>onApplied</code> over Node's built-in <code>node:sqlite</code> (Node 22.13+). HTTP requests hit the real <code>handleSpacesApi</code> in memory, WebSockets connect through paired in-memory ends, and each <code>device()</code> gets a fresh copy of <code>spaces-kit/client</code> with its own temporary storage directory.</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 660 278" role="img" aria-labelledby="test-fig-t test-fig-d">
+        <title id="test-fig-t">spaces-kit/testing architecture inside one Node process</title>
+        <desc id="test-fig-d">Inside one Node 22.13+ process, multiple device() clients and raw req/Sock helpers talk over in-memory fetch and WebSocket (with setOffline and setIntercept hooks) to handleSpacesApi and your real SpaceDO subclass backed by an in-memory node:sqlite database per space.</desc>
+
+        <!-- Process boundary -->
+        <rect x="1" y="1" width="658" height="276" rx="24" class="hair" stroke-width="1.5" stroke-dasharray="5 5"/>
+        <text x="22" y="28" class="m up">One Node 22.13+ process · no Cloudflare, no browser</text>
+
+        <!-- Left: clients -->
+        <rect x="20" y="48" width="174" height="62" rx="16" class="bg"/>
+        <circle cx="38" cy="70" r="4" class="dot"/>
+        <text x="50" y="74" class="s">device() · Anna</text>
+        <text x="38" y="94" class="m">fileStorage(tmp)</text>
+
+        <rect x="20" y="122" width="174" height="62" rx="16" class="bg"/>
+        <circle cx="38" cy="144" r="4" class="dot"/>
+        <text x="50" y="148" class="s">device() · Ben</text>
+        <text x="38" y="168" class="m">fileStorage(tmp)</text>
+
+        <rect x="20" y="196" width="174" height="58" rx="16" class="bg"/>
+        <circle cx="38" cy="217" r="4" class="hollow" stroke-width="1.6"/>
+        <text x="50" y="221" class="s">req / Sock</text>
+        <text x="38" y="240" class="m">plain HTTP &amp; WS</text>
+
+        <!-- Lines from clients to transport -->
+        <path d="M194 79 H214 Q224 79 224 89 V151" class="ink" stroke-width="1.5"/>
+        <line x1="194" y1="151" x2="240" y2="151" class="ink" stroke-width="1.5"/>
+        <path d="M194 225 H214 Q224 225 224 215 V151" class="ink" stroke-width="1.5"/>
+        <path d="M234 145 l6 6 -6 6" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Middle: in-memory transport -->
+        <rect x="244" y="106" width="166" height="90" rx="18" class="sunk"/>
+        <text x="327" y="130" text-anchor="middle" class="m up">In-memory</text>
+        <text x="327" y="151" text-anchor="middle" class="s">fetch + WebSocket</text>
+        <text x="327" y="172" text-anchor="middle" class="m">http://spaces.test</text>
+        <text x="327" y="220" text-anchor="middle" class="m">setOffline · setIntercept</text>
+
+        <!-- Arrow to server -->
+        <line x1="410" y1="151" x2="438" y2="151" class="ink" stroke-width="1.5"/>
+        <path d="M432 145 l6 6 -6 6" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Right: SpaceDO + SQLite -->
+        <rect x="442" y="48" width="196" height="206" rx="18" class="bg"/>
+        <rect x="442" y="48" width="196" height="206" rx="18" class="ink" stroke-width="1.5"/>
+        <text x="460" y="74" class="m up">serve(MySpace)</text>
+        <text x="460" y="96" class="s">Your SpaceDO</text>
+        <text x="460" y="115" class="m">handleSpacesApi</text>
+
+        <rect x="456" y="130" width="168" height="108" rx="14" class="sunk"/>
+        <circle cx="472" cy="152" r="4" class="dot"/>
+        <text x="484" y="156" class="s">node:sqlite</text>
+        <text x="472" y="176" class="m">:memory: per space</text>
+        <line x1="470" y1="190" x2="610" y2="190" class="hair" stroke-width="1"/>
+        <text x="472" y="209" class="m">restart(id)</text>
+        <text x="472" y="226" class="m">db(id) · fireAlarm</text>
+      </svg>
+      <figcaption><span class="label">spaces-kit/testing</span>Each space gets its own in-memory SQLite database that survives <code>restart(id)</code>, just like a Durable Object across hibernation or a deploy.</figcaption>
+    </figure>
+
+    <h2 id="running">Running tests</h2>
+    <p>Load the module hook first with <code>--import spaces-kit/testing/register</code>. It maps <code>cloudflare:workers</code> to a tiny stand-in so Node can import your <code>SpaceDO</code> subclass directly.</p>
+
+    <div class="code">
+      <div class="code-head"><span class="label">Test command</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code>node --import spaces-kit/testing/register --test
+<span class="c"># or tsx, for tests written in TypeScript:</span>
+tsx --import spaces-kit/testing/register --test</code></pre>
+    </div>
+
+    <p>Call <code>serve(YourSpaceClass)</code> to wire the in-memory Worker, create as many independent <code>device()</code> clients as your test needs, and use <code>until</code> to wait for sync:</p>
+
+    <div class="code">
+      <div class="code-head"><span class="label">Multi-device sync test</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code>import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+import { device, serve, until } from "spaces-kit/testing";
+import { NotesSpace } from "../worker/index.ts";
+import { notesReducer } from "../src/notes.ts";
+
+describe("NotesSpace", () =&gt; {
+  it("syncs notes between two devices and rejects viewers", async () =&gt; {
+    serve(NotesSpace);
+    const anna = await device();
+    const ben = await device();
+
+    const local = await anna.createLocalSpace("Groceries", {});
+    const { url } = await anna.shareSpace(local.id, {
+      name: "Anna",
+      role: "editor",
+      kind: "group",
+    });
+    await ben.joinSpace(url, "Ben");
+
+    const a = anna.openSpace(local.id, notesReducer);
+    const b = ben.openSpace(local.id, notesReducer);
+
+    await a.dispatch("note.add", { text: "oat milk" });
+    await until(() =&gt; b.view.state.length === 1);
+    assert.equal(b.view.state[0]?.text, "oat milk");
+
+    <span class="c">// Demote Ben to viewer and verify canApply rejects his next write.</span>
+    await a.dispatch("member.role", { memberId: b.view.space!.me, role: "viewer" });
+    await until(() =&gt; b.view.space?.role === "viewer");
+    await b.dispatch("note.add", { text: "should fail" });
+    await until(() =&gt; b.view.rejected.length === 1);
+
+    a.close();
+    b.close();
+  });
+});</code></pre>
+    </div>
+
+    <h2 id="wire">Low-level protocol helpers</h2>
+    <p>To test <code>canApply</code>, malformed op bodies, custom <code>onRequest</code> routes, or edge cases the way a <a href="other-clients.html">third-party client</a> would, <code>spaces-kit/testing</code> also exports plain HTTP and WebSocket helpers:</p>
+
+    <div class="table key">
+      <table>
+        <thead><tr><th>Helper</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>space(info?)</code></td><td>Creates a space owned by Olivia over <code>PUT /api/spaces/:id</code>. Returns <code>{ id, owner }</code>.</td></tr>
+          <tr><td><code>join(id, by, name, role?)</code></td><td>Makes a fresh personal invite as <code>by</code> and redeems it. Returns <code>{ memberId, key }</code>.</td></tr>
+          <tr><td><code>req(method, path, body?, auth?)</code></td><td>Sends a plain JSON request to <code>BASE + path</code> and returns <code>{ status, data }</code>. Pass <code>auth</code> as <code>{ memberId, key }</code> or <code>{ view: token }</code>.</td></tr>
+          <tr><td><code>Sock.open(id, cred, since?)</code></td><td>Opens a <code>spaces.v1</code> socket with <code>key(auth)</code> (or <code>view.&lt;token&gt;</code>), sends <code>hello</code>, and waits for <code>welcome</code>. Exposes <code>push</code>, <code>send</code>, <code>wait</code>, <code>ops</code>, and <code>close</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code">
+      <div class="code-head"><span class="label">Testing canApply directly on the wire</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code>import assert from "node:assert/strict";
+import { Sock, join, key, req, serve, space } from "spaces-kit/testing";
+import { NotesSpace } from "../worker/index.ts";
+
+serve(NotesSpace);
+const { id, owner } = await space();
+const viewer = await join(id, owner, "Sam", "viewer");
+
+const ws = (await Sock.open(id, key(viewer)))!;
+const res = await ws.push("note.add", { text: "sneaky" });
+assert.equal(res.ok, false);
+
+<span class="c">// Test an unknown op version or a custom /app route the same way.</span>
+const ownerWs = (await Sock.open(id, key(owner)))!;
+const badVersion = await ownerWs.push("note.add", { text: "v2" }, { v: 2 });
+assert.equal(badVersion.ok, false);
+assert.match(badVersion.reason ?? "", /version/i);
+
+const custom = await req("GET", `/api/spaces/${id}/app/stats`, undefined, owner);
+assert.equal(custom.status, 200);
+
+ws.close();
+ownerWs.close();</code></pre>
+    </div>
+
+    <h2 id="faults">Faults, restarts, and SQLite inspection</h2>
+    <p><code>serve(Class)</code> returns the in-memory <code>Namespace</code> so tests can simulate network drops, bad deploys, Durable Object hibernation, and alarms — and inspect the space's SQLite database directly.</p>
+
+    <div class="table key">
+      <table>
+        <thead><tr><th>Control</th><th>What it simulates</th></tr></thead>
+        <tbody>
+          <tr><td><code>setOffline(true)</code></td><td>Airplane mode: every <code>fetch</code> and new WebSocket fails immediately until <code>setOffline(false)</code>.</td></tr>
+          <tr><td><code>setIntercept(fn)</code></td><td>Intercept requests before the Worker. Return a synthetic <code>Response</code> (a <code>502</code>, a firewall HTML page), throw to fail one request, or return <code>undefined</code> to pass through. Reset with <code>setIntercept(undefined)</code>.</td></tr>
+          <tr><td><code>ns.restart(id)</code></td><td>Evicts the <code>SpaceDO</code> instance while keeping its SQLite database and alarm intact — the exact lifecycle of hibernation or a Worker deploy.</td></tr>
+          <tr><td><code>ns.db(id)</code></td><td>Returns the space's <code>node:sqlite</code> <code>DatabaseSync</code> handle to assert on stored rows or seed data shaped like an older version.</td></tr>
+          <tr><td><code>ns.fireAlarm(id)</code></td><td>Runs the Durable Object's scheduled <code>alarm()</code> immediately (alongside <code>alarmAt(id)</code>, <code>clearAlarm(id)</code>, and <code>sockets(id)</code>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code">
+      <div class="code-head"><span class="label">Offline writes, restarts, and bad responses</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code>const ns = serve(NotesSpace);
+<span class="c">// … create space and open client `a` …</span>
+
+<span class="c">// Write offline, then reconnect after the Durable Object has restarted.</span>
+setOffline(true);
+await a.dispatch("note.add", { text: "written on the train" });
+ns.restart(spaceId);
+setOffline(false);
+
+assert.equal(await a.whenSynced(), true);
+const rows = ns.db(spaceId).prepare("SELECT COUNT(*) AS n FROM kit_ops").get() as { n: number };
+assert.ok(rows.n &gt;= 1);
+
+<span class="c">// Simulate a firewall or proxy answering 502 without dropping local data.</span>
+setIntercept(() =&gt; new Response("bad gateway", { status: 502 }));
+<span class="c">// … assert client stays offline instead of marking the space denied …</span>
+setIntercept(undefined);</code></pre>
+    </div>
+
+    <h2 id="caveats">Tests only</h2>
+    <div class="callout open">
+      <p class="label">Patches globals · zero runtime dependencies</p>
+      <p><strong>Only import <code>spaces-kit/testing</code> in test files.</strong> Importing it replaces <code>globalThis.Response</code> (so <code>101</code> WebSocket upgrade responses work in Node) and defines <code>globalThis.WebSocketPair</code>; calling <code>serve()</code> replaces <code>globalThis.fetch</code> for requests to <code>BASE</code> (forwarding other URLs to the real <code>fetch</code>) and replaces <code>globalThis.WebSocket</code>.</p>
+      <p>Nothing else in <code>spaces-kit</code> imports it, and it relies only on Node's built-in <code>node:sqlite</code> and <code>node:module</code>, so it adds zero dependencies to your install. Inside <code>serve()</code>, the per-IP space creation limit is turned off (<code>createLimit: false</code>) so test suites never trip it.</p>
+    </div>
+
+    <!-- docs:next -->
+    <a class="next" href="changing-ops.html">
+      <span><span class="label">Next</span><strong>Changing ops later</strong></span>
+      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14h18M15 6l8 8-8 8"/></svg>
+    </a>
+    <a class="prev" href="other-clients.html">← CLI, bots, other apps</a>
+    <div class="meta"><span class="label">MIT licensed</span><a class="label" href="https://github.com/peetzweg/spaces-kit/blob/main/site/docs/testing.html">Edit this page on GitHub</a></div>
+    <!-- /docs:next -->
+  </article>
+<!-- docs:toc -->
+  <aside class="toc" aria-label="On this page">
+    <p class="label">On this page</p>
+    <ul>
+      <li><a href="#how-it-works">Everything in one Node process</a></li>
+      <li><a href="#running">Running tests</a></li>
+      <li><a href="#wire">Low-level protocol helpers</a></li>
+      <li><a href="#faults">Faults, restarts, and SQLite inspection</a></li>
+      <li><a href="#caveats">Tests only</a></li>
+    </ul>
+  </aside>
+<!-- /docs:toc -->
+</div>
+<script src="docs.js"></script>
+</body>
+</html>

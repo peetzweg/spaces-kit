@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 430" role="img" aria-labelledby="t d">
+  <title id="t">spaces-kit architecture</title>
+  <desc id="d">Each shared space is one Cloudflare Durable Object with its own SQLite database for members, invites, and an append-only log of ops. Devices keep a local copy in IndexedDB or files, authenticate with a random member key, and fold ops in seq order.</desc>
+  <rect width="1280" height="430" rx="32" fill="#050505"/>
+
+  <!-- Header label -->
+  <text x="56" y="54" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" letter-spacing="1.6" fill="#8F8F8F">HOW A SPACE WORKS</text>
+  <text x="1224" y="54" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" letter-spacing="1.4" fill="#8F8F8F">NO ACCOUNTS · NO D1 · NO KV</text>
+
+  <!-- Left: Device A (Active) -->
+  <rect x="56" y="84" width="310" height="140" rx="22" fill="#111111" stroke="#2A2A2A" stroke-width="1.5"/>
+  <circle cx="86" cy="116" r="6" fill="#F2F2F2"/>
+  <text x="104" y="121" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" letter-spacing="1.3" fill="#8F8F8F">DEVICE A · ONLINE OR OFFLINE</text>
+  <text x="80" y="158" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" fill="#F2F2F2">Browser PWA</text>
+  <text x="80" y="186" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="#8F8F8F">IndexedDB · reducer(ops)</text>
+  <text x="80" y="208" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#F2F2F2">holds memberId + key A</text>
+
+  <!-- Left: Device B (Joining / CLI) -->
+  <rect x="56" y="248" width="310" height="140" rx="22" fill="#111111" stroke="#2A2A2A" stroke-width="1.5"/>
+  <circle cx="86" cy="280" r="6" fill="#111111" stroke="#F2F2F2" stroke-width="2.2"/>
+  <text x="104" y="285" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" letter-spacing="1.3" fill="#8F8F8F">DEVICE B · JOINED BY LINK</text>
+  <text x="80" y="322" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" fill="#F2F2F2">Phone, laptop, or CLI</text>
+  <text x="80" y="350" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="#8F8F8F">IndexedDB or fileStorage(dir)</text>
+  <text x="80" y="372" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#F2F2F2">holds memberId + key B</text>
+
+  <!-- Middle connectors -->
+  <path d="M366 154 H472 C502 154 502 218 538 218 H620" fill="none" stroke="#F2F2F2" stroke-width="2" stroke-linecap="round"/>
+  <path d="M610 210 L622 218 L610 226" fill="none" stroke="#F2F2F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M366 318 H472 C502 318 502 254 538 254 H620" fill="none" stroke="#F2F2F2" stroke-width="2" stroke-linecap="round"/>
+  <path d="M378 310 L366 318 L378 326" fill="none" stroke="#F2F2F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Middle protocol pills -->
+  <rect x="404" y="102" width="192" height="32" rx="16" fill="#000000" stroke="#2A2A2A" stroke-width="1"/>
+  <text x="500" y="123" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#F2F2F2">push ops + Bearer</text>
+  <rect x="404" y="338" width="192" height="32" rx="16" fill="#000000" stroke="#2A2A2A" stroke-width="1"/>
+  <text x="500" y="359" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#F2F2F2">ops in seq order</text>
+
+  <!-- Right: One Space Durable Object -->
+  <rect x="632" y="84" width="592" height="304" rx="28" fill="#111111" stroke="#F2F2F2" stroke-width="2"/>
+  <circle cx="666" cy="122" r="7" fill="#F2F2F2"/>
+  <text x="686" y="127" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" letter-spacing="1.5" fill="#8F8F8F">CLOUDFLARE DURABLE OBJECT · ONE PER SPACE</text>
+  <text x="660" y="164" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" fill="#F2F2F2">Your SpaceDO subclass + SQLite</text>
+
+  <!-- Inner boxes inside SpaceDO -->
+  <!-- Gate: canApply -->
+  <rect x="660" y="186" width="244" height="174" rx="18" fill="#050505" stroke="#2A2A2A" stroke-width="1.5"/>
+  <text x="680" y="214" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" letter-spacing="1.4" fill="#8F8F8F">SERVER CHECKS</text>
+  <text x="680" y="246" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#F2F2F2">1. SHA-256(key)</text>
+  <text x="680" y="274" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#F2F2F2">2. role &amp; limits</text>
+  <text x="680" y="302" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" fill="#F2F2F2">3. canApply(op, ctx)</text>
+  <text x="680" y="334" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#8F8F8F">assigns seq → broadcasts</text>
+
+  <!-- Storage: SQLite tables -->
+  <rect x="922" y="186" width="274" height="174" rx="18" fill="#050505" stroke="#2A2A2A" stroke-width="1.5"/>
+  <text x="942" y="214" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" letter-spacing="1.4" fill="#8F8F8F">SQLITE IN THIS SPACE</text>
+  <rect x="942" y="228" width="234" height="28" rx="9" fill="#000000" stroke="#2A2A2A" stroke-width="1"/>
+  <text x="956" y="247" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" fill="#F2F2F2">kit_members · key hashes</text>
+  <rect x="942" y="264" width="234" height="28" rx="9" fill="#000000" stroke="#2A2A2A" stroke-width="1"/>
+  <text x="956" y="283" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" fill="#F2F2F2">kit_invites · token hashes</text>
+  <rect x="942" y="300" width="234" height="28" rx="9" fill="#F2F2F2"/>
+  <text x="956" y="319" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12.5" fill="#050505">kit_ops · seq 1, 2, 3…</text>
+  <text x="942" y="349" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#8F8F8F">+ optional app tables</text>
+</svg>

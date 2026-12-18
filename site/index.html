@@ -322,9 +322,9 @@ footer{padding-block:clamp(40px,6vw,72px) 48px}
   </a>
   <nav aria-label="Main">
     <ul>
-      <li><a href="docs.html">Docs</a></li>
+      <li><a href="docs/">Docs</a></li>
       <li class="wide"><a href="#faq">FAQ</a></li>
-      <li class="wide"><a href="https://github.com/peetzweg/spaces-kit/blob/main/docs/protocol.md">Protocol</a></li>
+      <li class="wide"><a href="docs/protocol.html">Protocol</a></li>
       <li class="wide"><a href="https://www.npmjs.com/package/spaces-kit">npm</a></li>
       <li><a href="https://github.com/peetzweg/spaces-kit">GitHub</a></li>
     </ul>
@@ -339,7 +339,7 @@ footer{padding-block:clamp(40px,6vw,72px) 48px}
       <p class="lead">spaces-kit gives a small app shared spaces on Cloudflare Durable Objects. A space is a todo list, a group that splits costs, a trip being planned: something a few people change together. People join through an invite link and pick a name.</p>
       <div class="cta">
         <div class="cmd"><span class="p">$</span><code>pnpm add spaces-kit</code><button class="copy" data-copy="pnpm add spaces-kit">Copy</button></div>
-        <a class="btn" href="docs.html">Read the docs</a>
+        <a class="btn" href="docs/">Read the docs</a>
       </div>
     </div>
 
@@ -645,7 +645,7 @@ export default {
       <details>
         <summary>Is it tied to Cloudflare?</summary>
         <div class="a">
-          <p>The server is, today: each space is a Durable Object. Clients aren't. The wire protocol, <a href="https://github.com/peetzweg/spaces-kit/blob/main/docs/protocol.md"><code>spaces.v1</code></a>, is documented on its own, and a client in another language needs none of this package. For tests the server already runs in plain Node, over Node's own SQLite (<code>spaces-kit/testing</code>), but there is no adapter for another host yet.</p>
+          <p>The server is, today: each space is a Durable Object. Clients aren't. The wire protocol, <a href="docs/protocol.html"><code>spaces.v1</code></a>, is documented on its own, and a client in another language needs none of this package. For tests the server already runs in plain Node, over Node's own SQLite (<code>spaces-kit/testing</code>), but there is no adapter for another host yet.</p>
         </div>
       </details>
       <details>
@@ -690,9 +690,9 @@ export default {
     <ul>
       <li><a href="https://github.com/peetzweg/spaces-kit">github.com/peetzweg/spaces-kit</a></li>
       <li><a href="https://www.npmjs.com/package/spaces-kit">npm</a></li>
-      <li><a href="docs.html">Docs</a></li>
+      <li><a href="docs/">Docs</a></li>
       <li><a href="#faq">FAQ</a></li>
-      <li><a href="https://github.com/peetzweg/spaces-kit/blob/main/docs/protocol.md">Protocol</a></li>
+      <li><a href="docs/protocol.html">Protocol</a></li>
       <li><a href="https://github.com/peetzweg/spaces-kit/blob/main/LICENSE">MIT</a></li>
     </ul>
   </div>

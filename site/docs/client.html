@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head><!-- docs:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client and React · spaces-kit docs</title>
+<meta name="description" content="Creating, opening, sharing and joining spaces from the browser: the client, its view, and the React hooks.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://peetzweg.github.io/spaces-kit/docs/client.html">
+<meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="spaces-kit">
+<meta property="og:title" content="Client and React">
+<meta property="og:description" content="Creating, opening, sharing and joining spaces from the browser: the client, its view, and the React hooks.">
+<meta property="og:url" content="https://peetzweg.github.io/spaces-kit/docs/client.html">
+<meta property="og:image" content="https://peetzweg.github.io/spaces-kit/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="spaces-kit. Shared spaces for local-first PWAs. Nobody needs an account.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Client and React">
+<meta name="twitter:description" content="Creating, opening, sharing and joining spaces from the browser: the client, its view, and the React hooks.">
+<meta name="twitter:image" content="https://peetzweg.github.io/spaces-kit/og.png">
+<meta name="twitter:image:alt" content="spaces-kit. Shared spaces for local-first PWAs. Nobody needs an account.">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script>(function(){var t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="docs.css">
+<!-- /docs:head --></head>
+<body>
+<!-- docs:header -->
+<header class="nav wrap">
+  <a class="brand" href="../" aria-label="spaces-kit">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M28 16A12 12 0 1 1 16 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="13" cy="19" r="2.25" fill="currentColor"/><circle cx="26" cy="6" r="2.35" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    <svg class="wordmark" viewBox="-2.1 -32.6 208.87 45.2" aria-hidden="true"><path d="M8.94 -18.08A5 5 0 1 0 5 -10A5 5 0 1 1 1.06 -1.92M18.8 -20V10.5M18.8 -10a10 10 0 1 1 20 0a10 10 0 1 1 -20 0M66.6 -10a10 10 0 1 1 -20 0a10 10 0 1 1 20 0M66.6 -20V0M92.87 -17.07A10 10 0 1 0 92.87 -2.93M99.67 -10H119.67A10 10 0 1 0 117.1 -3.31M136.81 -18.08A5 5 0 1 0 132.87 -10A5 5 0 1 1 128.93 -1.92M145.67 -10h7M161.47 -30.5V0M174.47 -20L161.47 -7.5M166.15 -12L175.67 0M184.47 -20V0M197.67 -28V0M192.67 -20h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="184.47" cy="-29.2" r="2.6" fill="currentColor"/></svg>
+  </a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="./" aria-current="page">Docs</a></li>
+      <li class="wide"><a href="protocol.html">Protocol</a></li>
+      <li class="wide"><a href="https://www.npmjs.com/package/spaces-kit">npm</a></li>
+      <li><a href="https://github.com/peetzweg/spaces-kit">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+<!-- /docs:header -->
+<div class="docs wrap">
+<!-- docs:side -->
+  <details class="side" id="side" open>
+    <summary><span class="label"><b>Docs</b> Client and React</span><span class="label">Menu</span></summary>
+    <nav aria-label="Docs">
+      <h2>Start</h2>
+      <ul>
+        <li><a href="./">Why spaces-kit</a></li>
+        <li><a href="start.html">Quick start</a></li>
+      </ul>
+      <h2>Concepts</h2>
+      <ul>
+        <li><a href="concepts.html">Spaces, ops and sync</a></li>
+        <li><a href="members.html">Members and roles</a></li>
+        <li><a href="links.html">Invite links</a></li>
+        <li><a href="devices.html">Another device</a></li>
+      </ul>
+      <h2>Build</h2>
+      <ul>
+        <li><a href="server.html">The server</a></li>
+        <li><a href="client.html" aria-current="page">Client and React</a></li>
+        <li><a href="other-clients.html">CLI, bots, other apps</a></li>
+        <li><a href="testing.html">Testing</a></li>
+        <li><a href="changing-ops.html">Changing ops later</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="limits.html">Limits</a></li>
+        <li><a href="protocol.html">Wire protocol</a></li>
+        <li><a href="not-yet.html">Not yet, and known gaps</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="https://github.com/peetzweg/spaces-kit/blob/main/packages/spaces/CHANGELOG.md">Changelog <span class="ext" aria-hidden="true">↗</span></a></li>
+      </ul>
+    </nav>
+  </details>
+<!-- /docs:side -->
+  <article id="top">
+    <p class="label"><b>Build</b>&ensp;Client and React</p>
+    <h1>Client and React</h1>
+    <p class="lead">Create a space in IndexedDB, dispatch ops that appear immediately, share it when you are ready, and subscribe to the live view from React — or any other UI.</p>
+
+    <h2 id="basics">Create, open, dispatch, share</h2>
+    <p>Every space starts locally on one device. <code>createLocalSpace</code> generates your member id and key and writes a row to IndexedDB without touching the network. <code>openSpace</code> returns the single <code>SpaceClient</code> instance for that space on the page, folding its ops through your reducer. Writes via <code>client.dispatch</code> are stored locally first and shown at once; once you call <code>shareSpace</code>, the space is published to the server and begins syncing live.</p>
+
+    <div class="code">
+      <div class="code-head"><span class="label">Local space to shared space</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code>import { createLocalSpace, openSpace, shareSpace, type Reducer } from "spaces-kit/client";
+
+const reducer: Reducer&lt;{ expenses: Expense[] }&gt; = {
+  initial: { expenses: [] },
+  apply(state, op) {
+    <span class="c">/* fold one op; return state unchanged for kinds and versions you don't know */</span>
+    return state;
+  },
+};
+
+const space = await createLocalSpace("Lisbon trip", { info: { currency: "EUR" } });
+const client = openSpace(space.id, reducer);
+
+<span class="c">// Stored in IndexedDB, folded into client.view.state at once, synced when online.</span>
+const id = await client.dispatch("expense.add", { payer: space.me, total: 4200, shares: { [space.me!]: 4200 } });
+
+<span class="c">// Publishes to the server (you become owner) and mints an invite link in one call.</span>
+const { url } = await shareSpace(space.id, { name: "Phil", role: "editor", kind: "group" });</code></pre>
+    </div>
+
+    <p>A <code>Reducer&lt;S&gt;</code> may also define an optional <code>applyAll(state, ops)</code> method that produces the same result as <code>ops.reduce(apply, state)</code> in a single pass. If your <code>apply</code> copies arrays or maps on every op, <code>applyAll</code> keeps initial loads and large catch-up batches linear instead of quadratic.</p>
+
+    <h2 id="status">Client status lifecycle</h2>
+    <p><code>client.view.status</code> tracks where a space is in its local-to-live lifecycle. Every transition is driven by local storage, WebSocket events, browser network events, and server verdicts:</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 660 232" role="img" aria-labelledby="status-fig-t status-fig-d">
+        <title id="status-fig-t">Client status lifecycle</title>
+        <desc id="status-fig-d">A SpaceClient starts in loading while reading IndexedDB. Unshared spaces move to local and then to connecting on shareSpace or publishSpace; already-shared spaces move straight from loading to connecting. Receiving welcome enters live. Network loss or socket drops move to offline, which reconnects back through connecting to live. A final server verdict (close code 4003 or 4004, or a GET /ws verdict) enters denied.</desc>
+
+        <!-- Bypass arc: loading -> connecting (already shared) -->
+        <path d="M48 66V32Q48 24 56 24H315Q323 24 323 32V64" class="ink" stroke-width="1.5"/>
+        <path d="M317 58l6 6 6-6" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="185" y="16" text-anchor="middle" class="m">already shared</text>
+
+        <!-- Pill 1: loading -->
+        <rect x="0" y="66" width="96" height="46" rx="23" class="bg"/>
+        <rect x="0.75" y="66.75" width="94.5" height="44.5" rx="22.25" class="hair" stroke-width="1.5"/>
+        <circle cx="17" cy="89" r="4" class="hollow" stroke-width="1.6"/>
+        <text x="29" y="93">loading</text>
+
+        <!-- Arrow: loading -> local -->
+        <line x1="98" y1="89" x2="134" y2="89" class="ink" stroke-width="1.5"/>
+        <path d="M128 83l6 6-6 6" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Pill 2: local -->
+        <rect x="138" y="66" width="82" height="46" rx="23" class="bg"/>
+        <rect x="138.75" y="66.75" width="80.5" height="44.5" rx="22.25" class="hair" stroke-width="1.5"/>
+        <circle cx="155" cy="89" r="4" class="hollow" stroke-width="1.6"/>
+        <text x="167" y="93">local</text>
+        <text x="179" y="132" text-anchor="middle" class="m">on device only</text>
+
+        <!-- Arrow: local -> connecting -->
+        <line x1="222" y1="89" x2="260" y2="89" class="ink" stroke-width="1.5"/>
+        <path d="M254 83l6 6-6 6" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="242" y="56" text-anchor="middle" class="m">shareSpace</text>
+
+        <!-- Pill 3: connecting -->
+        <rect x="264" y="66" width="118" height="46" rx="23" class="bg"/>
+        <rect x="264.75" y="66.75" width="116.5" height="44.5" rx="22.25" class="hair" stroke-width="1.5"/>
+        <circle cx="281" cy="89" r="4" class="hollow" stroke-width="1.6"/>
+        <text x="293" y="93">connecting</text>
+
+        <!-- Arrow: connecting -> live -->
+        <line x1="384" y1="89" x2="424" y2="89" class="ink" stroke-width="1.5"/>
+        <path d="M418 83l6 6-6 6" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="404" y="56" text-anchor="middle" class="m">welcome</text>
+
+        <!-- Pill 4: live (active / settled) -->
+        <rect x="428" y="66" width="86" height="46" rx="23" class="bar"/>
+        <circle cx="448" cy="89" r="4" class="bg"/>
+        <text x="460" y="93" class="inv">live</text>
+
+        <!-- Arrow: live -> denied -->
+        <line x1="516" y1="89" x2="560" y2="89" class="ink" stroke-width="1.5"/>
+        <path d="M554 83l6 6-6 6" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="539" y="56" text-anchor="middle" class="m">4003 / 4004</text>
+
+        <!-- Pill 5: denied -->
+        <rect x="564" y="66" width="96" height="46" rx="23" class="bg"/>
+        <rect x="564.75" y="66.75" width="94.5" height="44.5" rx="22.25" class="ink" stroke-width="1.5"/>
+        <circle cx="582" cy="89" r="4" class="dot"/>
+        <text x="594" y="93">denied</text>
+
+        <!-- Bidirectional live <-> offline -->
+        <line x1="484" y1="114" x2="484" y2="168" class="ink" stroke-width="1.5"/>
+        <path d="M478 162l6 6 6-6" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="495" y="145" class="m">lost network</text>
+
+        <line x1="458" y1="168" x2="458" y2="114" class="ink" stroke-width="1.5"/>
+        <path d="M452 120l6-6 6 6" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Pill 6: offline -->
+        <rect x="418" y="170" width="106" height="46" rx="23" class="bg"/>
+        <rect x="418.75" y="170.75" width="104.5" height="44.5" rx="22.25" class="hair" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <circle cx="436" cy="193" r="4" class="hollow" stroke-width="1.6"/>
+        <text x="448" y="197">offline</text>
+
+        <!-- Return elbow: offline -> connecting -->
+        <path d="M416 193H331Q323 193 323 185V114" class="ink" stroke-width="1.5"/>
+        <path d="M317 120l6-6 6 6" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="312" y="156" text-anchor="end" class="m">online / retry</text>
+
+        <!-- Verdict elbow: offline -> denied -->
+        <path d="M526 193H604Q612 193 612 185V114" class="ink" stroke-width="1.5"/>
+        <path d="M606 120l6-6 6 6" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="572" y="214" text-anchor="middle" class="m">GET /ws verdict</text>
+      </svg>
+      <figcaption><span class="label">Status transitions</span>In a browser, the client follows <code>online</code> / <code>offline</code> events so status flips immediately when a phone loses signal, and checks <code>visibilitychange</code> after returning from the background on iOS. Only an explicit verdict from the space moves a client to <code>denied</code> — transient network or gateway errors stay <code>offline</code> and retry.</figcaption>
+    </figure>
+
+    <p>When <code>status</code> is <code>"denied"</code>, <code>space.denied</code> says why: <code>"removed"</code> (removed, left, or view link revoked), <code>"replaced"</code> (a claim link signed this device out), <code>"deleted"</code> (deleted by the owner), or <code>"unused"</code> (deleted itself after 30 unused days). If an unused space deleted itself while its owner's device still holds unsent app ops, the client automatically revives the space under the same id and uploads those ops.</p>
+
+    <h2 id="view"><code>client.view</code> properties</h2>
+    <p><code>client.view</code> (and the return value of <code>useSpace</code> in React) is an immutable snapshot updated whenever storage, ops, members, or connection state change:</p>
+
+    <div class="table key">
+      <table>
+        <thead><tr><th>Property</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>state</code></td><td>The reducer's fold of every confirmed op in server <code>seq</code> order, with this device's unconfirmed ops applied on top.</td></tr>
+          <tr><td><code>members</code></td><td>The space's member list (active, placeholders, and <code>left</code> / <code>removed</code> tombstones) with unconfirmed member ops applied on top. For a local-only space: you as owner plus any placeholders you added.</td></tr>
+          <tr><td><code>space</code></td><td>The <code>LocalSpace</code> row: <code>id</code>, <code>title</code>, <code>info</code>, <code>shared</code>, <code>role</code>, <code>me</code> (your member id), <code>name</code> (yours here), <code>denied</code>, <code>viewToken</code> (set when watching through a view link), <code>expiresAt</code> (while unused on the server), and <code>createdAt</code>. Local title and info edits show immediately. <code>role</code> is unset until shared — treat a local space as yours.</td></tr>
+          <tr><td><code>status</code></td><td><code>"loading"</code>, <code>"local"</code>, <code>"connecting"</code>, <code>"live"</code>, <code>"offline"</code>, or <code>"denied"</code>.</td></tr>
+          <tr><td><code>pending</code></td><td>Number of ops on this device that have not yet been confirmed by the server.</td></tr>
+          <tr><td><code>rejected</code></td><td>Array of <code>RejectedOp</code> (<code>id</code>, <code>kind</code>, <code>v?</code>, <code>body</code>, <code>reason</code>, <code>at</code>) refused by the server. Persists across reloads until cleared with <code>client.dismissRejected(opId)</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="functions">Functions in <code>spaces-kit/client</code></h2>
+    <div class="table key">
+      <table>
+        <thead><tr><th>Export</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>createLocalSpace(title, { info?, name? })</code></td><td>Creates a space on this device only. Your member id (<code>space.me</code>) exists immediately so op bodies can reference it before sharing.</td></tr>
+          <tr><td><code>openSpace(id, reducer)</code></td><td>Returns the single <code>SpaceClient</code> for a space on this page, opening IndexedDB and connecting if shared. Stays open until the page unloads or the space is forgotten.</td></tr>
+          <tr><td><code>peekSpace(id, reducer)</code></td><td>Returns <code>{ space, state, members, pending }</code> folded from local storage without opening a WebSocket — built for a list of spaces that shows a summary per row.</td></tr>
+          <tr><td><code>client.dispatch(kind, body, { v?, id? })</code></td><td>Stores an op locally, updates <code>view</code> at once, and queues it for sync. Returns the op's id (which is the new member id for <code>member.add</code>). Pass <code>id</code> (from <code>uid()</code>) only when the body references its own op id.</td></tr>
+          <tr><td><code>client.dismissRejected(opId)</code></td><td>Removes a refused op from <code>view.rejected</code> and local storage.</td></tr>
+          <tr><td><code>client.onAppMessage(fn)</code></td><td>Subscribes to ephemeral messages sent by the server's <code>this.broadcast(data)</code>. Returns an unsubscribe function.</td></tr>
+          <tr><td><code>client.whenSynced(timeoutMs?)</code></td><td>Resolves <code>true</code> once connected, caught up to the server's head, and with zero pending ops (<code>false</code> on timeout or denial). Built for scripts and CLIs; a UI watches <code>view</code> instead.</td></tr>
+          <tr><td><code>publishSpace(id, name?)</code></td><td>Uploads a local space to the server; this device becomes its <code>owner</code>. No-op if already shared.</td></tr>
+          <tr><td><code>createInvite(id, { role?, kind?, forName?, note?, memberId? })</code></td><td>Creates an invite link (<code>personal</code>, <code>group</code>, or <code>view</code>). With <code>memberId</code>, creates a claim link for that member. See <a href="links.html">Invite links</a>.</td></tr>
+          <tr><td><code>shareSpace(id, { name?, … })</code></td><td>Calls <code>publishSpace</code> and then <code>createInvite</code> — what a "Share" button wires up.</td></tr>
+          <tr><td><code>inviteFromLocation()</code>, <code>joinSpace(link, name?, { as?, switchMember? })</code>, <code>openViewLink(link, title?)</code></td><td>The join side. <code>link</code> is either the URL string or <code>{ spaceId, token }</code>. <code>useInvite</code> wraps these for React.</td></tr>
+          <tr><td><code>isOtherMember(error)</code>, <code>isCreateLimit(error)</code></td><td>Type guards for two actionable errors: a link meant for another member of a space this device is already in (<code>error.member</code> says who you are), and the per-IP new-space rate limit (returns <code>{ minutes }</code>).</td></tr>
+          <tr><td><code>parseLink(url)</code>, <code>inspectLink(url)</code>, <code>acceptLink(url, name?)</code></td><td>Helpers for pasted or scanned URLs: parse offline without network calls, ask the space what kind of link it is, or accept any link kind in one step.</td></tr>
+          <tr><td><code>configure({ baseUrl?, storage? })</code></td><td>Sets the server origin and storage backend. Not needed in a page served by the app's own Worker; used by CLIs, bots, and cross-origin frontends — see <a href="other-clients.html">CLI, bots, other apps</a>.</td></tr>
+          <tr><td><code>leaveSpace(id)</code>, <code>deleteSpace(id)</code>, <code>forgetSpace(id)</code></td><td>Leave a space (non-owner); delete it for everyone (owner, or local-only); drop it from this device only without telling the server.</td></tr>
+          <tr><td><code>exportSpace(id)</code></td><td>Downloads everything the server stores for a space as a JSON <code>Blob</code> (<code>SpaceExport</code>). Admins and owner only.</td></tr>
+          <tr><td><code>createTransferLink({ spaceId? })</code>, <code>transferFromLocation()</code>, <code>acceptTransfer(link)</code></td><td>Carry shared spaces to a second device or CLI. See <a href="devices.html">Another device</a>.</td></tr>
+          <tr><td><code>postHandoff(secret, { extra? })</code>, <code>takeHandoff(secret)</code>, <code>handoffSecret(hash)</code></td><td>Encrypted Safari-to-installed-PWA handoff on iOS (paired with <code>handoffHeadScript</code> from <code>spaces-kit/handoff</code>). See <a href="devices.html#ios-handoff">iOS handoff</a>.</td></tr>
+          <tr><td><code>api</code></td><td>Low-level HTTP route wrappers matching the wire protocol one to one: <code>api.create</code>, <code>api.preview</code>, <code>api.join</code>, <code>api.invite</code>, <code>api.invites</code>, <code>api.revokeInvite</code>, <code>api.leave</code>, <code>api.destroy</code>, <code>api.export</code>, and <code>api.app</code>.</td></tr>
+          <tr><td><code>store</code>, <code>onSpacesChanged(fn)</code>, <code>lastName</code></td><td>Direct access to the active <code>SpaceStorage</code>, a listener fired whenever the device's space list changes, and a small helper storing the last display name used on this device.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="react">React hooks (<code>spaces-kit/react</code>)</h2>
+    <p><code>react</code> (18 or 19) is an optional peer dependency. <code>spaces-kit/react</code> exports three hooks that cover an entire app:</p>
+
+    <div class="table key">
+      <table>
+        <thead><tr><th>Hook</th><th>Returns</th></tr></thead>
+        <tbody>
+          <tr><td><code>useSpace(id, reducer)</code></td><td><code>{ state, members, status, pending, rejected, space, client }</code> — backed by <code>useSyncExternalStore</code>. Returns the exact same object reference while the view has not changed, so it is safe in <code>useMemo</code> dependencies and memoised children.</td></tr>
+          <tr><td><code>useSpaces()</code></td><td><code>{ spaces, refresh }</code> — every <code>LocalSpace</code> on this device sorted newest first (<code>undefined</code> while loading), updated automatically via <code>onSpacesChanged</code>.</td></tr>
+          <tr><td><code>useInvite(spaceId, token)</code></td><td><code>{ preview, loading, error, accept }</code> — fetches the invite preview without consuming a use. Call <code>accept(name?, { as?, switchMember? })</code> from a button click to join or start watching a view link.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code">
+      <div class="code-head"><span class="label">Using all three React hooks</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code>import { useInvite, useSpace, useSpaces } from "spaces-kit/react";
+
+function SpaceList({ onOpen }: { onOpen: (id: string) =&gt; void }) {
+  const { spaces } = useSpaces();
+  if (!spaces) return &lt;p&gt;Loading…&lt;/p&gt;;
+  return (
+    &lt;ul&gt;
+      {spaces.map((s) =&gt; (
+        &lt;li key={s.id}&gt;&lt;button onClick={() =&gt; onOpen(s.id)}&gt;{s.title}&lt;/button&gt;&lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}
+
+function SpacePage({ id }: { id: string }) {
+  const { state, members, status, pending, rejected, space, client } = useSpace(id, reducer);
+  <span class="c">// Dispatch ops directly through client.dispatch(kind, body)</span>
+  return &lt;main&gt;&lt;h1&gt;{space?.title}&lt;/h1&gt;&lt;p&gt;{status} · {pending} pending&lt;/p&gt;&lt;/main&gt;;
+}
+
+function JoinPage({ spaceId, token }: { spaceId: string; token: string }) {
+  const { preview, loading, error, accept } = useInvite(spaceId, token);
+  <span class="c">// Preview first; call accept(name) only from a button press.</span>
+  return loading ? &lt;p&gt;Checking…&lt;/p&gt; : &lt;button onClick={() =&gt; accept("Anna")}&gt;Join&lt;/button&gt;;
+}</code></pre>
+    </div>
+
+    <h2 id="no-ui">The kit draws nothing</h2>
+    <div class="callout">
+      <p class="label">Zero UI components</p>
+      <p>spaces-kit ships no buttons, no modals, no stylesheets, and no opinion about routing or design. Your app owns every screen and every sentence shown to the user.</p>
+      <p>To see every screen wired up once in plain React — space list, open space, share dialog, people &amp; placeholders, join screen (including <code>isOtherMember</code> and <code>switchMember</code>), and device transfer — read <a href="https://github.com/peetzweg/spaces-kit/blob/main/apps/todo/src/App.tsx"><code>apps/todo/src/App.tsx</code></a>, or copy <code>templates/starter</code> in <a href="start.html">Quick start</a>.</p>
+    </div>
+
+    <!-- docs:next -->
+    <a class="next" href="other-clients.html">
+      <span><span class="label">Next</span><strong>CLI, bots, other apps</strong></span>
+      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14h18M15 6l8 8-8 8"/></svg>
+    </a>
+    <a class="prev" href="server.html">← The server</a>
+    <div class="meta"><span class="label">MIT licensed</span><a class="label" href="https://github.com/peetzweg/spaces-kit/blob/main/site/docs/client.html">Edit this page on GitHub</a></div>
+    <!-- /docs:next -->
+  </article>
+<!-- docs:toc -->
+  <aside class="toc" aria-label="On this page">
+    <p class="label">On this page</p>
+    <ul>
+      <li><a href="#basics">Create, open, dispatch, share</a></li>
+      <li><a href="#status">Client status lifecycle</a></li>
+      <li><a href="#view">client.view properties</a></li>
+      <li><a href="#functions">Functions in spaces-kit/client</a></li>
+      <li><a href="#react">React hooks (spaces-kit/react)</a></li>
+      <li><a href="#no-ui">The kit draws nothing</a></li>
+    </ul>
+  </aside>
+<!-- /docs:toc -->
+</div>
+<script src="docs.js"></script>
+</body>
+</html>
