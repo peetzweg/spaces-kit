@@ -218,6 +218,19 @@ protected canApply(op: Op, ctx: ApplyContext) {
       </table>
     </div>
 
+    <!-- Supplementary animated walkthrough for human readers; SpaceDO isolation, roles, and canApply are documented in full on this page and Members & roles. -->
+    <figure class="fig anim" data-supplementary-visual="human" aria-label="Animated walkthrough of isolated Durable Object spaces, the four built-in roles, and canApply validation">
+      <div class="anim-frame">
+        <video controls muted playsinline loop preload="metadata" poster="media/04-spaces-and-roles.png" width="1280" height="720">
+          <source src="media/04-spaces-and-roles.mp4" type="video/mp4">
+        </video>
+      </div>
+      <figcaption>
+        <span class="label">Animated walkthrough <span class="badge">Visual aid for humans</span></span>
+        Silent 37-second walkthrough: one isolated SQLite Durable Object per space, the four built-in roles, and <code>canApply(op, ctx)</code> accepting or rejecting incoming ops before they enter the log.
+      </figcaption>
+    </figure>
+
     <h2 id="can-apply-system"><code>canApplySystem(op, ctx)</code></h2>
     <p>Optional. Called for <code>space.*</code> and <code>member.*</code> ops <em>before</em> the kit's own permission and limit checks (which still apply afterwards). Return <code>true</code> to leave the decision to the kit, or <code>false</code> / a string to refuse.</p>
     <p>Use this for app-level rules over space settings or membership — for example refusing to change the currency in <code>space.info</code> once expenses exist, or blocking <code>member.remove</code> while someone still owes a balance.</p>
