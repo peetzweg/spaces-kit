@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" role="img" aria-labelledby="t d">
+  <title id="t">Local-first space lifecycle</title>
+  <desc id="d">A space starts locally in IndexedDB, publishes to a Durable Object on first share, and syncs live or offline by folding confirmed ops in seq order with local unconfirmed ops on top.</desc>
+  <rect width="1280" height="320" rx="32" fill="#FAFAFA"/>
+  <text x="56" y="52" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" letter-spacing="1.6" fill="#6E6E6E">LOCAL-FIRST LIFECYCLE</text>
+  <text x="1224" y="52" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" letter-spacing="1.4" fill="#6E6E6E">OFFLINE IS THE SAME CODE PATH</text>
+
+  <!-- Step 1 -->
+  <rect x="56" y="80" width="356" height="196" rx="24" fill="#FFFFFF" stroke="#DCDCDC" stroke-width="1.5"/>
+  <circle cx="94" cy="118" r="14" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.8"/>
+  <text x="94" y="123" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#0A0A0A">1</text>
+  <text x="120" y="123" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" letter-spacing="1.4" fill="#6E6E6E">LOCAL ONLY</text>
+  <text x="80" y="166" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" fill="#0A0A0A">Start on one device</text>
+  <text x="80" y="198" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="#6E6E6E">createLocalSpace()</text>
+  <text x="80" y="224" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#6E6E6E">Lives in IndexedDB. Zero server calls.</text>
+  <text x="80" y="248" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#6E6E6E">Writes show at once.</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="422" y1="178" x2="452" y2="178" stroke="#0A0A0A" stroke-width="2" stroke-linecap="round"/>
+  <path d="M443 170 L453 178 L443 186" fill="none" stroke="#0A0A0A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Step 2 -->
+  <rect x="462" y="80" width="356" height="196" rx="24" fill="#FFFFFF" stroke="#DCDCDC" stroke-width="1.5"/>
+  <circle cx="500" cy="118" r="14" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.8"/>
+  <text x="500" y="123" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#0A0A0A">2</text>
+  <text x="526" y="123" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" letter-spacing="1.4" fill="#6E6E6E">FIRST SHARE</text>
+  <text x="486" y="166" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" fill="#0A0A0A">Publish &amp; send a link</text>
+  <text x="486" y="198" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="#6E6E6E">shareSpace(id, { kind })</text>
+  <text x="486" y="224" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#6E6E6E">Creates one Durable Object for this</text>
+  <text x="486" y="248" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#6E6E6E">space and mints a link.</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="828" y1="178" x2="858" y2="178" stroke="#0A0A0A" stroke-width="2" stroke-linecap="round"/>
+  <path d="M849 170 L859 178 L849 186" fill="none" stroke="#0A0A0A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Step 3 -->
+  <rect x="868" y="80" width="356" height="196" rx="24" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="2"/>
+  <circle cx="906" cy="118" r="14" fill="#0A0A0A"/>
+  <text x="906" y="123" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#FAFAFA">3</text>
+  <text x="932" y="123" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" letter-spacing="1.4" fill="#0A0A0A">LIVE &amp; OFFLINE SYNC</text>
+  <text x="892" y="166" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="24" fill="#0A0A0A">Fold the ordered log</text>
+  <text x="892" y="198" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="#6E6E6E">confirmed (seq) + pending</text>
+  <text x="892" y="224" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#6E6E6E">Offline ops queue locally and flush</text>
+  <text x="892" y="248" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#6E6E6E">when the socket reconnects.</text>
+</svg>

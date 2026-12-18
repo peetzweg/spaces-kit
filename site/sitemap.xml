@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://peetzweg.github.io/spaces-kit/</loc></url>
-  <url><loc>https://peetzweg.github.io/spaces-kit/docs.html</loc></url>
+  <url><loc>https://peetzweg.github.io/spaces-kit/docs/</loc></url>
+  <url><loc>https://peetzweg.github.io/spaces-kit/docs/start.html</loc></url>
+  <url><loc>https://peetzweg.github.io/spaces-kit/docs/concepts.html</loc></url>
+  <url><loc>https://peetzweg.github.io/spaces-kit/docs/members.html</loc></url>
+  <url><loc>https://peetzweg.github.io/spaces-kit/docs/links.html</loc></url>
+  <url><loc>https://peetzweg.github.io/spaces-kit/docs/devices.html</loc></url>
+  <url><loc>https://peetzweg.github.io/spaces-kit/docs/server.html</loc></url>
+  <url><loc>https://peetzweg.github.io/spaces-kit/docs/client.html</loc></url>
+  <url><loc>https://peetzweg.github.io/spaces-kit/docs/other-clients.html</loc></url>
+  <url><loc>https://peetzweg.github.io/spaces-kit/docs/testing.html</loc></url>
+  <url><loc>https://peetzweg.github.io/spaces-kit/docs/changing-ops.html</loc></url>
+  <url><loc>https://peetzweg.github.io/spaces-kit/docs/limits.html</loc></url>
+  <url><loc>https://peetzweg.github.io/spaces-kit/docs/protocol.html</loc></url>
+  <url><loc>https://peetzweg.github.io/spaces-kit/docs/not-yet.html</loc></url>
+  <url><loc>https://peetzweg.github.io/spaces-kit/docs/faq.html</loc></url>
 </urlset>

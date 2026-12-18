@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en">
+<head><!-- docs:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wire protocol · spaces-kit docs</title>
+<meta name="description" content="spaces.v1: identity, the HTTP endpoints, the socket, ops, conflicts and the limits a client meets. For a client in any language.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://peetzweg.github.io/spaces-kit/docs/protocol.html">
+<meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="spaces-kit">
+<meta property="og:title" content="Wire protocol">
+<meta property="og:description" content="spaces.v1: identity, the HTTP endpoints, the socket, ops, conflicts and the limits a client meets. For a client in any language.">
+<meta property="og:url" content="https://peetzweg.github.io/spaces-kit/docs/protocol.html">
+<meta property="og:image" content="https://peetzweg.github.io/spaces-kit/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="spaces-kit. Shared spaces for local-first PWAs. Nobody needs an account.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Wire protocol">
+<meta name="twitter:description" content="spaces.v1: identity, the HTTP endpoints, the socket, ops, conflicts and the limits a client meets. For a client in any language.">
+<meta name="twitter:image" content="https://peetzweg.github.io/spaces-kit/og.png">
+<meta name="twitter:image:alt" content="spaces-kit. Shared spaces for local-first PWAs. Nobody needs an account.">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script>(function(){var t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="docs.css">
+<!-- /docs:head --></head>
+<body>
+<!-- docs:header -->
+<header class="nav wrap">
+  <a class="brand" href="../" aria-label="spaces-kit">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M28 16A12 12 0 1 1 16 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="13" cy="19" r="2.25" fill="currentColor"/><circle cx="26" cy="6" r="2.35" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    <svg class="wordmark" viewBox="-2.1 -32.6 208.87 45.2" aria-hidden="true"><path d="M8.94 -18.08A5 5 0 1 0 5 -10A5 5 0 1 1 1.06 -1.92M18.8 -20V10.5M18.8 -10a10 10 0 1 1 20 0a10 10 0 1 1 -20 0M66.6 -10a10 10 0 1 1 -20 0a10 10 0 1 1 20 0M66.6 -20V0M92.87 -17.07A10 10 0 1 0 92.87 -2.93M99.67 -10H119.67A10 10 0 1 0 117.1 -3.31M136.81 -18.08A5 5 0 1 0 132.87 -10A5 5 0 1 1 128.93 -1.92M145.67 -10h7M161.47 -30.5V0M174.47 -20L161.47 -7.5M166.15 -12L175.67 0M184.47 -20V0M197.67 -28V0M192.67 -20h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="184.47" cy="-29.2" r="2.6" fill="currentColor"/></svg>
+  </a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="./">Docs</a></li>
+      <li class="wide"><a href="protocol.html" aria-current="page">Protocol</a></li>
+      <li class="wide"><a href="https://www.npmjs.com/package/spaces-kit">npm</a></li>
+      <li><a href="https://github.com/peetzweg/spaces-kit">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+<!-- /docs:header -->
+<div class="docs wrap">
+<!-- docs:side -->
+  <details class="side" id="side" open>
+    <summary><span class="label"><b>Docs</b> Wire protocol</span><span class="label">Menu</span></summary>
+    <nav aria-label="Docs">
+      <h2>Start</h2>
+      <ul>
+        <li><a href="./">Why spaces-kit</a></li>
+        <li><a href="start.html">Quick start</a></li>
+      </ul>
+      <h2>Concepts</h2>
+      <ul>
+        <li><a href="concepts.html">Spaces, ops and sync</a></li>
+        <li><a href="members.html">Members and roles</a></li>
+        <li><a href="links.html">Invite links</a></li>
+        <li><a href="devices.html">Another device</a></li>
+      </ul>
+      <h2>Build</h2>
+      <ul>
+        <li><a href="server.html">The server</a></li>
+        <li><a href="client.html">Client and React</a></li>
+        <li><a href="other-clients.html">CLI, bots, other apps</a></li>
+        <li><a href="testing.html">Testing</a></li>
+        <li><a href="changing-ops.html">Changing ops later</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="limits.html">Limits</a></li>
+        <li><a href="protocol.html" aria-current="page">Wire protocol</a></li>
+        <li><a href="not-yet.html">Not yet, and known gaps</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="https://github.com/peetzweg/spaces-kit/blob/main/packages/spaces/CHANGELOG.md">Changelog <span class="ext" aria-hidden="true">↗</span></a></li>
+      </ul>
+    </nav>
+  </details>
+<!-- /docs:side -->
+  <article id="top">
+    <p class="label"><b>Reference</b>&ensp;Wire protocol</p>
+    <h1>Wire protocol (<code>spaces.v1</code>)</h1>
+    <p class="lead">Everything you need to write a client in any language. A space speaks JSON over HTTPS and one WebSocket per space on the app's origin, with no cookies and no sessions.</p>
+
+    <div class="callout open">
+      <p class="label">Experimental</p>
+      <p><code>spaces.v1</code> may still change. A breaking change will get a new subprotocol version and a note in the changelog. The TypeScript client in <code>packages/spaces/src/client</code> implements this spec, the types live in <code>packages/spaces/src/protocol.ts</code>, and <code>apps/todo/scripts/e2e.ts</code> exercises all of it with plain <code>fetch</code> and <code>WebSocket</code>.</p>
+    </div>
+
+    <p>The API can be called from a web page on any origin (see <a href="#cors">Calling from a web page</a>), so a frontend of your own doesn't have to be served by the app. See also <a href="other-clients.html">CLI, bots, other apps</a>.</p>
+
+    <h2 id="identity">Identity and authentication</h2>
+    <ul>
+      <li><span><strong>Space id:</strong> <span class="more">chosen by whoever creates the space: 8–64 characters of <code>A-Z a-z 0-9 _ -</code>. The kit's client uses 32 hex characters.</span></span></li>
+      <li><span><strong>Member id &amp; key:</strong> <span class="more">a member id has the same shape; a member key is 32–128 characters of the same alphabet (use at least 32 random bytes, base64url).</span></span></li>
+      <li><span><strong>Client-made, idempotent:</strong> <span class="more">the client generates both before the request that registers them (create or join) and keeps them. The space stores only <code>SHA-256(key)</code>. If a create or join response is lost, retry with the same id and key: it answers the same and uses nothing twice. For a join, that holds while the space remembers the link (see <a href="#links">Link counts</a>). Once forgotten, a retry gets <code>403</code> even though the key works — after a <code>403</code> on a retried join, probe <code>GET /ws</code> with that id and key before giving up.</span></span></li>
+      <li><span><strong>Up to 10 keys per member:</strong> <span class="more">one per device. A device link adds a key; an eleventh takes the oldest away (that device gets <code>replaced</code> on its next request). An already-open socket is not closed by eviction and keeps running until it drops. To sign every device of a member out at once, sockets included, use a claim link.</span></span></li>
+    </ul>
+
+    <div class="code">
+      <div class="code-head"><span class="label">Proving membership</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code><span class="c"># HTTP header (member)</span>
+Authorization: Bearer &lt;memberId&gt;.&lt;key&gt;
+
+<span class="c"># HTTP header (view link)</span>
+Authorization: View &lt;token&gt;
+
+<span class="c"># WebSocket subprotocols (browsers can't set headers; URLs get logged)</span>
+new WebSocket(url, ["spaces.v1", "key.&lt;memberId&gt;.&lt;key&gt;"])
+new WebSocket(url, ["spaces.v1", "view.&lt;token&gt;"])</code></pre>
+    </div>
+
+    <h2 id="http">HTTP endpoints</h2>
+    <p>All paths start with <code>/api/spaces/&lt;spaceId&gt;</code>. Success is <code>200</code> with <code>{ "ok": true, … }</code>. Failure is a status code with <code>{ "error": "a sentence for the user" }</code> (and an optional <code>code</code>).</p>
+
+    <div class="table key">
+      <table>
+        <thead><tr><th>Request</th><th>Auth</th><th>Body</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>PUT</code></td>
+            <td>none</td>
+            <td><code>{ title, name, info?, memberId, key }</code></td>
+            <td><code>{ created, expiresAt? }</code>. Creates the space with that member as owner. <code>created: false</code> on repeat by the same owner. <code>expiresAt</code>: when it self-deletes if unused. <code>409</code> if the id is taken (including deleted spaces, except by its own owner after self-deletion as unused). <code>429</code> over the create limit, with <code>Retry-After</code> and <code>retryAfter</code> (seconds).</td>
+          </tr>
+          <tr>
+            <td><code>POST /preview</code></td>
+            <td>optional</td>
+            <td><code>{ token }</code></td>
+            <td><code>{ preview }</code> (shape below). <code>404</code> for an unknown token or space.</td>
+          </tr>
+          <tr>
+            <td><code>POST /join</code></td>
+            <td>optional</td>
+            <td><code>{ token, name?, memberId, key, as?, switchMember? }</code></td>
+            <td><code>{ memberId, role, title, already? }</code>. The returned <code>memberId</code> is who you are (for a claim/device link or <code>as</code>, the existing member, not the id you offered). <code>already: true</code>: already in; nothing used and offered key <strong>not</strong> registered — keep your existing key. <code>name</code> is required for a new member. <code>as</code> joins as an unclaimed placeholder (<code>name</code>, if sent, renames them). <code>switchMember: true</code> (boolean only): see <a href="#other-member">A link for another member</a>. <code>403</code> unknown token, <code>as</code> above invite role, <code>"this space is full"</code> (link stays unused), or <code>switchMember</code> from owner; <code>410</code> used / revoked / expired; <code>409</code> with <code>code: "other-member"</code> if already in as someone else; <code>409</code> without <code>code</code> if member id is taken or <code>as</code> is not a placeholder; <code>400</code> view link or missing name.</td>
+          </tr>
+          <tr>
+            <td><code>POST /invites</code></td>
+            <td>member</td>
+            <td><code>{ role?, kind?, forName?, note?, memberId? }</code></td>
+            <td><code>{ token, invite }</code>. <code>kind</code>: <code>personal</code> (default), <code>group</code>, <code>view</code>, <code>device</code> (anything else <code>400</code>). Admins (or <code>inviteRole</code>+, up to own role), except <code>device</code> which any member makes for themselves (stores no <code>forName</code> or <code>note</code>). <code>memberId</code> with <code>personal</code> creates a claim link and revokes any unused claim link for that member (never for owner or yourself). <code>409</code> at working-link cap; <code>403</code> <code>"this space is full"</code> for invite/view at size cap (device and claim still allowed); <code>429</code> with <code>Retry-After</code> / <code>retryAfter</code> over link rate.</td>
+          </tr>
+          <tr>
+            <td><code>GET /invites</code></td>
+            <td>inviters</td>
+            <td>—</td>
+            <td><code>{ invites }</code>: working links, excluding device links. Admins see everyone's; others see their own. Each item: <code>{ id, kind, role, memberId?, forName?, createdBy, createdAt, expiresAt, usesLeft }</code>.</td>
+          </tr>
+          <tr>
+            <td><code>DELETE /invites/&lt;inviteId&gt;</code></td>
+            <td>maker or admin</td>
+            <td>—</td>
+            <td>Revokes the link. Closes open view-link sockets on it. Admins may revoke others' links for roles below their own.</td>
+          </tr>
+          <tr>
+            <td><code>POST /leave</code></td>
+            <td>member</td>
+            <td>—</td>
+            <td>Leaves the space. The owner cannot leave (<code>403</code>). A device already out gets <code>403</code> with a <code>code</code>.</td>
+          </tr>
+          <tr>
+            <td><code>DELETE</code></td>
+            <td>owner</td>
+            <td>—</td>
+            <td>Deletes the space and all its data. Idempotent when retried.</td>
+          </tr>
+          <tr>
+            <td><code>GET /export</code></td>
+            <td>admin</td>
+            <td>—</td>
+            <td>JSON document: <code>{ format: "spaces-kit/export@1", space, members, ops }</code>.</td>
+          </tr>
+          <tr>
+            <td><code>GET /ws</code></td>
+            <td>member or view</td>
+            <td>—</td>
+            <td>Upgrades to WebSocket. Without an <code>Upgrade</code> header it acts as a probe: <code>426</code> you'd get in; <code>403</code> or <code>404</code> you wouldn't (final only with a <code>code</code>).</td>
+          </tr>
+          <tr>
+            <td><code>any /app/…</code></td>
+            <td>member or view</td>
+            <td>app-defined</td>
+            <td>Forwarded to the subclass's <code>onRequest</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Sending <code>Authorization</code> with <code>/preview</code> and <code>/join</code> tells the space this device is already a member: the preview includes <code>member</code>, an ordinary invite becomes a no-op returning the existing membership, and a link for another member is refused. A client that holds a membership of the space <strong>MUST</strong> send <code>Authorization</code> with <code>/join</code>.</p>
+
+    <p><strong>Preview object:</strong> <code>{ status: "ok" | "used" | "revoked" | "expired", member?, space?: { title, info, members }, invite?: { role, kind, invitedBy?, forName?, memberId?, note?, expiresAt }, placeholders?: [{ id, name }] }</code>. <code>space</code> and <code>invite</code> are present when the link works (or you're a member). <code>invite.memberId</code> marks a claim or device link; <code>placeholders</code> lists unclaimed names at or below the invite's role on working ordinary invites.</p>
+
+    <h2 id="other-member">A link for another member</h2>
+    <p>A device or claim link continues as the member it was made for. Without a guard, any member — even a viewer — could send a device link to the owner and overwrite the owner's key. Since 2026-12-11:</p>
+    <ul>
+      <li><span><strong>The space refuses.</strong> <span class="more">When <code>POST /join</code> carries active <code>Authorization</code> and the link is for another member, the space answers <code>409</code> with <code>{ error, code: "other-member" }</code>. No key is registered and the link stays unused.</span></span></li>
+      <li><span><strong>A device link is never an exception.</strong> <span class="more">It only adds a device to the member who made it.</span></span></li>
+      <li><span><strong>A claim link crosses only with <code>switchMember: true</code>.</strong> <span class="more">Used when someone was added by name and joined as a second person by mistake. Without valid <code>Authorization</code>, a claim link works as usual.</span></span></li>
+      <li><span><strong>Never the owner.</strong> <span class="more"><code>switchMember</code> from the owner is refused with <code>403</code> (<code>"you are this space's owner: hand the space over first, then switch"</code>), nothing registered, link unused. Hand over via <code>space.owner</code> first, then switch as an admin.</span></span></li>
+      <li><span><strong>Client rules.</strong> <span class="more">A client <strong>MUST NOT</strong> replace a held membership with another member's unless the user asked for it, and <strong>MUST NOT</strong> send <code>switchMember</code> for a device link or as the owner — nor act on the answer as if it had (protecting against pre-2026-12-11 servers). The preview shows both <code>member</code> and <code>invite.memberId</code> beforehand; warn the user clearly before switching.</span></span></li>
+    </ul>
+
+    <h2 id="refusals">Refusals: what's final</h2>
+    <p>An error body is JSON: <code>{ error, code? }</code>. A <code>code</code> is the space's own verdict on the credentials sent, and only then is a refusal final:</p>
+
+    <div class="table key">
+      <table>
+        <thead><tr><th>Status</th><th><code>code</code></th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>403</code></td><td><code>removed</code></td><td>This member left or was removed.</td></tr>
+          <tr><td><code>403</code></td><td><code>replaced</code></td><td>This device's key was taken back: the member was claimed on another device (or exceeded 10 keys).</td></tr>
+          <tr><td><code>403</code></td><td><code>revoked</code></td><td>The view link was revoked or expired, or its maker can no longer stand behind it.</td></tr>
+          <tr><td><code>404</code></td><td><code>deleted</code></td><td>The owner deleted the space. With <code>why: "unused"</code>: the space deleted itself because nobody used it.</td></tr>
+          <tr><td><code>409</code></td><td><code>other-member</code></td><td><code>POST /join</code> only. The link is for another member than who this device is. Final for this link on this device — don't retry it — but says nothing against the device's existing membership. Keep the key and change nothing stored.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>The newest 20 taken-back keys per member are remembered so evicted devices receive a verdict (covering all 10 keys a claim or removal could sign out). An older key gets <code>403</code> without a <code>code</code> (or <code>removed</code> if the member is out).</p>
+    <p>A <code>403</code> or <code>404</code> without a <code>code</code>, an HTML page, a <code>5xx</code>, or a network error is <strong>not</strong> a verdict: stay offline, keep the data, and retry later with backoff. Re-check spaces previously marked out of reach when opened. On an accepted socket, close codes <code>4003</code> and <code>4004</code> are verdicts too.</p>
+
+    <h2 id="links">Links and iOS handoff</h2>
+    <div class="table key">
+      <table>
+        <thead><tr><th>Link</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>&lt;origin&gt;/join/&lt;spaceId&gt;#&lt;token&gt;</code></td><td>An invite, claim, device, or view link. The preview's <code>invite.kind</code> and <code>invite.memberId</code> tell you which.</td></tr>
+          <tr><td><code>&lt;origin&gt;/transfer#&lt;spaceId&gt;.&lt;token&gt;,…</code></td><td>One device-link token per space. Redeem each with <code>POST /join</code> (no <code>name</code>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Tokens live in the URL fragment (<code>#</code>), so browsers never send them to servers. To accept a view link, don't call <code>POST /join</code>: connect the socket directly with the view token. Lifetimes: <code>personal</code> 1 use / 7 days; <code>group</code> 50 uses / 24 hours; <code>view</code> unlimited watchers / 30 days; <code>device</code> 1 use / 1 hour. Every link is checked live on use: whoever made it must still be in the space and still permitted to grant what it gives, or it reads as <code>revoked</code>.</p>
+
+    <h3>The installed app's first address (iOS handoff)</h3>
+    <p>On iOS, a PWA added to the Home Screen has separate storage from Safari, and links open in Safari. What carries over is the manifest's <code>start_url</code>. A Safari tab points it at <code>&lt;start_url&gt;#handoff=&lt;secret&gt;</code> (where <code>&lt;secret&gt;</code> is 32 random bytes, base64url) and stores an encrypted transfer link on the server for one hour:</p>
+
+    <div class="table key">
+      <table>
+        <thead><tr><th>Request</th><th>Auth</th><th>Body</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>PUT /api/spaces/handoff</code></td>
+            <td>none</td>
+            <td><code>{ id, proof, blob }</code></td>
+            <td><code>{ expiresAt }</code>. Kept 1 hour from this write, replacing any prior write. <code>403</code> if <code>id</code> exists with a different <code>proof</code>; <code>410</code> with <code>code: "taken"</code> once taken; <code>429</code> over 60 writes/hour per IP.</td>
+          </tr>
+          <tr>
+            <td><code>POST /api/spaces/handoff/take</code></td>
+            <td>none</td>
+            <td><code>{ id }</code></td>
+            <td><code>{ blob }</code>, once. <code>404</code> none there or expired; <code>410</code> already taken.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="code">
+      <div class="code-head"><span class="label">Handoff key derivation &amp; blob format</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code><span class="c">// Derive id, proof (base64url, unpadded) and AES-GCM key (raw 32 bytes) from secret:</span>
+id    = base64url(SHA-256("spaces-kit handoff id:"    + secret))
+proof = base64url(SHA-256("spaces-kit handoff proof:" + secret))
+key   =           SHA-256("spaces-kit handoff key:"   + secret)
+
+<span class="c">// Encrypt the transfer link ("&lt;origin&gt;/transfer#…"):</span>
+blob  = base64url(iv_12_bytes || AES-GCM-Encrypt(key, iv, transferLink))</code></pre>
+    </div>
+
+    <p>The server stores only the hash of <code>proof</code>, never the secret, and cannot read the link. The installed app reads <code>secret</code> from its own URL fragment, takes <code>blob</code>, decrypts, and redeems the transfer link like any other. See <a href="devices.html">Another device</a> for the browser helpers.</p>
+
+    <h3>Link counts</h3>
+    <p>Working invite, claim, and view links are capped at 20 per member and 200 per space (<code>409</code>). Device links are counted apart at 20 per member (a 21st revokes the oldest) and are never refused for count or space size. Link creation of any kind is rate-limited per member (120/min, burst 600, in-memory; <code>429</code> with <code>Retry-After</code>). At <code>maxBytes</code>, invites and view links return <code>403</code> <code>"this space is full"</code>, while device and claim links remain available. Dead links are remembered 30 days past expiry (1 day for device links; newest 100 per member), after which they behave as unknown (<code>403</code> on join, <code>404</code> on preview). Full breakdown in <a href="limits.html#links">Limits</a>.</p>
+
+    <h2 id="socket">The socket</h2>
+    <p>Connect to <code>GET /api/spaces/&lt;spaceId&gt;/ws</code> with subprotocols <code>spaces.v1</code> and your credentials (<code>key.&lt;memberId&gt;.&lt;key&gt;</code> or <code>view.&lt;token&gt;</code>). The server replies with <code>Sec-WebSocket-Protocol: spaces.v1</code>. Every frame is a JSON object with a <code>t</code> field; ignore unknown values of <code>t</code>.</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 660 426" role="img" aria-labelledby="ws-fig-t ws-fig-d">
+        <title id="ws-fig-t">WebSocket handshake, catch-up loop, and op push</title>
+        <desc id="ws-fig-d">Sequence diagram between Client and Space DO: upgrade with spaces.v1 and key subprotocol, hello with since, welcome with seq, catch-up ops and more loop while more is true, push ops, followed by broadcast ops and ack, reject, or busy.</desc>
+
+        <!-- Actor headers -->
+        <rect x="24" y="8" width="168" height="34" rx="17" class="hollow" stroke-width="1.5"/>
+        <text x="108" y="29" text-anchor="middle" class="up">Client</text>
+
+        <rect x="468" y="8" width="168" height="34" rx="17" class="bar"/>
+        <text x="552" y="29" text-anchor="middle" class="inv up">Space DO</text>
+
+        <!-- Catch-up loop frame (behind lifelines) -->
+        <rect x="74" y="156" width="512" height="84" rx="14" class="sunk"/>
+        <rect x="74" y="156" width="512" height="84" rx="14" class="hair" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="88" y="172" class="m up">Catch-up loop · while more: true</text>
+
+        <!-- Lifelines -->
+        <line x1="108" y1="42" x2="108" y2="412" class="hair" stroke-width="1.5"/>
+        <line x1="552" y1="42" x2="552" y2="412" class="hair" stroke-width="1.5"/>
+
+        <!-- 1. Upgrade -->
+        <line x1="114" y1="68" x2="544" y2="68" class="mute" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <path d="M538 63l6 5-6 5" class="mute" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="330" y="61" text-anchor="middle" class="m">GET /ws  ·  spaces.v1, key.&lt;id&gt;.&lt;key&gt;</text>
+
+        <!-- 2. hello -->
+        <circle cx="108" cy="104" r="4" class="hollow" stroke-width="1.8"/>
+        <line x1="114" y1="104" x2="544" y2="104" class="ink" stroke-width="1.5"/>
+        <path d="M538 99l6 5-6 5" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="330" y="96" text-anchor="middle">{ t: "hello", since }</text>
+
+        <!-- 3. welcome -->
+        <circle cx="552" cy="138" r="4" class="dot"/>
+        <line x1="546" y1="138" x2="116" y2="138" class="ink" stroke-width="1.5"/>
+        <path d="M122 133l-6 5 6 5" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="330" y="130" text-anchor="middle">{ t: "welcome", me, role, members, seq }</text>
+
+        <!-- 4. ops (page) -->
+        <circle cx="552" cy="196" r="4" class="dot"/>
+        <line x1="546" y1="196" x2="116" y2="196" class="ink" stroke-width="1.5"/>
+        <path d="M122 191l-6 5 6 5" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="330" y="188" text-anchor="middle">{ t: "ops", ops, prev, more: true }</text>
+
+        <!-- 5. more -->
+        <circle cx="108" cy="226" r="4" class="hollow" stroke-width="1.8"/>
+        <line x1="114" y1="226" x2="544" y2="226" class="ink" stroke-width="1.5"/>
+        <path d="M538 221l6 5-6 5" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="330" y="218" text-anchor="middle">{ t: "more", since }</text>
+
+        <!-- 6. push -->
+        <circle cx="108" cy="272" r="4" class="hollow" stroke-width="1.8"/>
+        <line x1="114" y1="272" x2="544" y2="272" class="ink" stroke-width="1.5"/>
+        <path d="M538 267l6 5-6 5" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="330" y="264" text-anchor="middle">{ t: "push", ops: [op, …] }</text>
+
+        <!-- 7. ops broadcast -->
+        <circle cx="552" cy="308" r="4" class="dot"/>
+        <line x1="546" y1="308" x2="116" y2="308" class="ink" stroke-width="1.5"/>
+        <path d="M122 303l-6 5 6 5" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="330" y="300" text-anchor="middle">{ t: "ops", ops, prev }  (to everyone)</text>
+
+        <!-- 8. ack -->
+        <circle cx="552" cy="342" r="4" class="dot"/>
+        <circle cx="108" cy="342" r="4" class="dot"/>
+        <line x1="546" y1="342" x2="116" y2="342" class="ink" stroke-width="1.5"/>
+        <path d="M122 337l-6 5 6 5" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="330" y="334" text-anchor="middle">{ t: "ack", ids }  (confirmed)</text>
+
+        <!-- 9. reject / busy -->
+        <line x1="546" y1="376" x2="116" y2="376" class="mute" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <path d="M122 371l-6 5 6 5" class="mute" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="330" y="368" text-anchor="middle" class="m">{ t: "reject", id, reason }  (drop)</text>
+
+        <line x1="546" y1="406" x2="116" y2="406" class="mute" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <path d="M122 401l-6 5 6 5" class="mute" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="330" y="398" text-anchor="middle" class="m">{ t: "busy", ids, retryAfterMs }  (retry)</text>
+      </svg>
+      <figcaption><span class="label">spaces.v1 socket flow</span>Solid dots mark confirmed server state; hollow dots mark client requests. If an incoming <code>ops</code> frame has <code>prev</code> higher than your last <code>seq</code>, discard it and send <code>hello</code> again.</figcaption>
+    </figure>
+
+    <h3>Client to server</h3>
+    <div class="table key">
+      <table>
+        <thead><tr><th>Message</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>{ t: "hello", since }</code></td><td>Sent first on every connection and again to resync. <code>since</code> is the highest <code>seq</code> you have (<code>0</code> for none).</td></tr>
+          <tr><td><code>{ t: "more", since }</code></td><td>Request the next catch-up page of ops after <code>since</code>.</td></tr>
+          <tr><td><code>{ t: "push", ops: [op, …] }</code></td><td>Push up to 100 ops; anything beyond 100 comes back as <code>busy</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Server to client</h3>
+    <div class="table key">
+      <table>
+        <thead><tr><th>Message</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>{ t: "welcome", me, role, title, info, members, seq, expiresAt? }</code></td><td>Answer to <code>hello</code>. <code>me</code> is your member id (<code>""</code> on a view link). <code>seq</code> is the latest seq in the log. <code>members</code> is empty for view links unless <code>viewersSeeMembers</code> is true. <code>expiresAt</code> (members only): unused-space deletion date while unused.</td></tr>
+          <tr><td><code>{ t: "ops", ops, prev, more? }</code></td><td>Ops in <code>seq</code> order. <code>prev</code> is the seq just before the first op: if <code>prev</code> is higher than your last seq, you missed something — discard the frame and send <code>hello</code> again. If <code>more</code> is true, send <code>more</code> with your new last seq. View links without member visibility receive <code>member.add</code> and <code>member.name</code> with an empty body.</td></tr>
+          <tr><td><code>{ t: "ack", ids }</code></td><td>These op ids are in the log. The ops themselves arrive (to everyone, you included) in an <code>ops</code> message sent just before.</td></tr>
+          <tr><td><code>{ t: "reject", id, reason }</code></td><td>Refused for good. Drop the op and show <code>reason</code> to the user.</td></tr>
+          <tr><td><code>{ t: "busy", ids, retryAfterMs }</code></td><td>Rate-limited or over 100 ops in one push. Nothing is wrong with these ops: push them again after the wait.</td></tr>
+          <tr><td><code>{ t: "members", members }</code></td><td>The member list changed. Sent before the <code>ops</code> frame carrying the op that caused it.</td></tr>
+          <tr><td><code>{ t: "app", data }</code></td><td>Sent by the app's server code (<code>this.broadcast</code>); never stored.</td></tr>
+          <tr><td><code>{ t: "expiry", expiresAt: null }</code></td><td>The space has just been used and will no longer be deleted for being unused. Members only.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Close codes</h3>
+    <p><code>4003</code> means removed, never a member, key replaced, or the view link stopped working. <code>4004</code> means the space was deleted (probe <code>GET /ws</code> to see if <code>why: "unused"</code>). Do not reconnect after either. After <code>4003</code>, probe <code>GET /ws</code> with the same credentials to learn the exact <code>code</code> (see <a href="#refusals">Refusals</a>): <code>replaced</code> means a claim link was opened on another device. On any other close code, reconnect, send <code>hello</code> with your last <code>seq</code>, and re-push anything not yet acked.</p>
+
+    <h2 id="ops">Ops, full spaces, and join records</h2>
+    <div class="code">
+      <div class="code-head"><span class="label">Op pushed by a client</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code>{ "id": "3f0c…", "kind": "todo.add", "v": 1, "body": { "text": "milk" }, "at": 1795680000000, "seen": 42 }</code></pre>
+    </div>
+
+    <ul>
+      <li><span><code>id</code>: <span class="more">8–64 characters, unique, client-made (a UUID). Pushing the same id twice stores it once and acks it both times, so retrying is always safe.</span></span></li>
+      <li><span><code>kind</code>: <span class="more">a letter, then up to 63 of <code>a-z A-Z 0-9 _ . -</code>. Kinds starting with <code>space.</code> or <code>member.</code> belong to the kit; the rest belong to the app.</span></span></li>
+      <li><span><code>v</code>: <span class="more">body version, an integer from 1. Leave it out for 1.</span></span></li>
+      <li><span><code>body</code>: <span class="more">any JSON, at most 16 KB encoded (in bytes).</span></span></li>
+      <li><span><code>at</code>: <span class="more">client clock in milliseconds, for display only. Ordering is by <code>seq</code>.</span></span></li>
+      <li><span><code>seen</code> (optional): <span class="more">highest <code>seq</code> this client had when making the op. Never stored or sent back; used by <code>canApply</code> for conflict checks.</span></span></li>
+    </ul>
+
+    <p>Ops coming back in <code>ops</code> messages add <code>author</code> (the member id, set by the server) and <code>seq</code> (server order, starting from 1). State is a fold over confirmed ops in <code>seq</code> order, with this device's unconfirmed ops applied on top in creation order. Skip unknown kinds and versions, but keep them stored.</p>
+
+    <div class="callout">
+      <p class="label">Never skip your own app's ops silently</p>
+      <p>When a fold skips a confirmed op outside <code>space.</code> and <code>member.</code> because it does not know the kind or version or cannot read the body, the server accepted something this build cannot fold — its state may be wrong. A client <strong>MUST</strong> check for a newer version of itself right away and switch when it won't interrupt the user, or else show a quiet notice where the space is displayed (<em>"A few entries need a newer version"</em>). Never count informational kit ops (<code>INFORMATIONAL_KINDS</code>) or any <code>space.</code> / <code>member.</code> kind.</p>
+    </div>
+
+    <p>Kit ops (<code>space.title</code>, <code>space.info</code>, <code>space.owner</code>, <code>member.add</code>, <code>member.name</code>, <code>member.role</code>, <code>member.remove</code>) are stored with only the fields the kit knows and cleaned names; their effect on membership arrives in a <code>members</code> frame just before the <code>ops</code> frame.</p>
+
+    <h3>A full space and self-renames</h3>
+    <p>Once a space hits 100 000 ops or 100 MB (all ops counted, including the kit's own), app ops, <code>member.add</code>, and self-renames are rejected with <code>"this space is full"</code>. Admin/owner settings (<code>space.title</code>, <code>space.info</code>, <code>member.role</code>, placeholder renames) draw from the fixed reserve of 1000 ops and 1 MB; <code>member.remove</code> and <code>space.owner</code> are always accepted. New joins get <code>403</code> <code>"this space is full"</code> while claim links, device links, and <code>as</code> still work; at the byte cap, <code>POST /invites</code> refuses invite and view links (<code>403</code>) while still creating device and claim links. See <a href="limits.html#full-space">Limits</a> for the full table.</p>
+    <p><code>member.name</code> for yourself is accepted up to 20 times per member per UTC day in a non-full space; one more returns <code>reject</code> with <code>"you can change your name 20 times a day; try again tomorrow"</code>. The count is stored with the space.</p>
+
+    <h3>Joins and claims in the log</h3>
+    <p>Since 2026-11-28, joining through a link also writes an informational op into the log in the same transaction as the membership change:</p>
+
+    <div class="table key">
+      <table>
+        <thead><tr><th>Kind</th><th>Body</th><th>When</th></tr></thead>
+        <tbody>
+          <tr><td><code>member.join</code></td><td><code>{ by }</code></td><td>Someone new joined through an invite or group link.</td></tr>
+          <tr><td><code>member.join</code></td><td><code>{ by, was: "placeholder" }</code></td><td>Someone took over a placeholder via a claim link or <code>as</code>.</td></tr>
+          <tr><td><code>member.join</code></td><td><code>{ by, was: "left" | "removed" }</code></td><td>Someone who had left or been removed came back via a claim link.</td></tr>
+          <tr><td><code>member.claim</code></td><td><code>{ by }</code></td><td>An active member continued on a new device via a claim link; old devices are signed out (<code>4003</code> / <code>replaced</code>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><code>author</code> is the member it is about; <code>by</code> is who made the link; <code>at</code> is server time; <code>v</code> is <code>1</code>; <code>id</code> is a server-generated UUID. Device links, retries, and no-op joins write nothing. Clients cannot push either kind (<code>"only the space writes this"</code>). Both are listed in <code>INFORMATIONAL_KINDS</code>: reducers can ignore them and clients must not count them as unreadable ops.</p>
+
+    <h2 id="conflicts">Conflicts and members</h2>
+    <p>Because the log has one order (<code>seq</code>), every client folds to the same state. To catch stale offline edits, ops carry <code>seen</code> (the highest <code>seq</code> the device held when making the op). The server's <code>canApply</code> enforces the app's rule — the smallest sound one (used by Open Cost Split):</p>
+
+    <div class="callout">
+      <p class="label">The seen rule</p>
+      <p>An edit of an item is refused when the item was changed after the edit's <code>seen</code> by someone else. The author's own earlier changes don't count (a run of offline edits goes through), and an edit without <code>seen</code> falls back to last-writer-wins in <code>seq</code> order. Deletes are not checked this way.</p>
+    </div>
+
+    <p>A refused edit comes back as <code>reject</code> with a human-readable reason; the client keeps it in <code>rejected</code> and shows it while the newer state stays.</p>
+    <p><strong>Members</strong> have the shape <code>{ id, name, role, status, joinedAt }</code>, where <code>role</code> is <code>owner</code>, <code>admin</code>, <code>editor</code>, or <code>viewer</code>, and <code>status</code> is <code>active</code>, <code>placeholder</code>, <code>left</code>, or <code>removed</code>. Tombstones stay so names in old ops still resolve.</p>
+
+    <h2 id="limits">Limits a client will meet</h2>
+    <p>Kit defaults; an app can override the per-space ones on its <code>SpaceDO</code> subclass (full details on <a href="limits.html">Limits</a>):</p>
+
+    <div class="table key">
+      <table>
+        <thead><tr><th>Limit</th><th>Default &amp; response</th></tr></thead>
+        <tbody>
+          <tr><td>Ops per push</td><td>100 (extras return <code>busy</code>)</td></tr>
+          <tr><td>Op body</td><td>16 KB of JSON (<code>reject</code>)</td></tr>
+          <tr><td>Op rate per member</td><td>120 / min, burst 600 (<code>busy</code>)</td></tr>
+          <tr><td>Catch-up page</td><td>500 ops or ~1 MB, then <code>more</code></td></tr>
+          <tr><td>Log cap</td><td>100 000 ops or 100 MB, all ops counted (<code>"this space is full"</code>)</td></tr>
+          <tr><td>Full-space reserve</td><td>1000 ops and 1 MB above caps for admin settings/roles; <code>member.remove</code> &amp; <code>space.owner</code> uncapped</td></tr>
+          <tr><td>Self-renames</td><td>20 / day (UTC) per member (<code>reject</code>)</td></tr>
+          <tr><td>Members</td><td>200 active + placeholders (<code>"this space is full"</code>); tombstones don't count</td></tr>
+          <tr><td>Working links</td><td>20 invite/claim/view per member, 200 per space (<code>409</code>); 20 device links per member (revokes oldest)</td></tr>
+          <tr><td>Link rate per member</td><td>120 / min, burst 600, separate from ops (<code>429</code> + <code>Retry-After</code>)</td></tr>
+          <tr><td>Links in a full space</td><td>No invite or view link at byte cap (<code>403</code>); device and claim links still work</td></tr>
+          <tr><td>Dead links remembered</td><td>30 days past expiry (1 day for device links), newest 100 per member</td></tr>
+          <tr><td>Taken-back keys remembered</td><td>Newest 20 per member; older keys get <code>403</code> without <code>code</code></td></tr>
+          <tr><td>New spaces</td><td>3 per IP (IPv6 <code>/64</code>) per rolling hour (<code>429</code> + <code>Retry-After</code>); daily log alert at 2000</td></tr>
+          <tr><td>Unused spaces</td><td>Deleted 30 days after creation on the server (see below)</td></tr>
+          <tr><td>Display names</td><td>40 characters after <code>cleanName</code></td></tr>
+          <tr><td>Space info</td><td>2 KB of JSON</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="unused">Unused spaces</h2>
+    <div class="callout">
+      <p class="label">The 30-day rule</p>
+      <p>A space is deleted 30 days after it was created on the server if, by then, nobody but its creator has ever joined it and no entry was ever added to it. A space that someone put real data in is never deleted for this.</p>
+    </div>
+
+    <ul>
+      <li><span><strong>What counts:</strong> <span class="more">anyone else joining through a personal, group, or claim link (including as a placeholder, even if they leave later), or any op of the app's own (by default, any kind outside <code>space.</code> and <code>member.</code>). Your own other device does not count.</span></span></li>
+      <li><span><strong>What doesn't count:</strong> <span class="more">setting up <code>space.title</code>, <code>space.info</code>, <code>member.add</code>, <code>member.name</code>, roles, removing a name, creating or revoking links, view-link watchers, and rejected ops.</span></span></li>
+      <li><span><strong>Timeline &amp; signals:</strong> <span class="more"><code>expiresAt</code> (<code>created + 30 days</code>) arrives in <code>PUT</code> and <code>welcome</code>. Once used, it disappears and connected members receive <code>{ t: "expiry", expiresAt: null }</code>. Spaces created before 2026-12-01 start their 30-day clock from the first request after deploy.</span></span></li>
+      <li><span><strong>After deletion:</strong> <span class="more">every request returns <code>404</code> with <code>{ code: "deleted", why: "unused" }</code> and open sockets close with <code>4004</code>. The id stays taken except for the creator's own <code>memberId</code> and <code>key</code>, which may <code>PUT</code> again to revive an empty space and re-push unsynced local ops.</span></span></li>
+    </ul>
+
+    <p>Apps can configure <code>deleteUnusedAfterMs</code> (or <code>false</code>) and <code>countsAsUse(op)</code> on the server. A client <strong>SHOULD</strong> mention the 30-day rule where a space is created, show <code>expiresAt</code> while unused, and explain clearly when a space ends with <code>why: "unused"</code>.</p>
+
+    <h2 id="cors">Calling from a web page (CORS)</h2>
+    <p>The API answers pages on any origin by default so anyone can build an alternative web frontend, just like a CLI or a bot:</p>
+    <ul>
+      <li><span><strong>Responses:</strong> <span class="more">every answer under <code>/api/spaces/</code> (errors included) sets <code>Access-Control-Allow-Origin: *</code> and <code>Access-Control-Expose-Headers: Content-Disposition</code>. It never sends <code>Access-Control-Allow-Credentials</code>.</span></span></li>
+      <li><span><strong>Preflights:</strong> <span class="more"><code>OPTIONS</code> under <code>/api/spaces/</code> returns <code>204</code> with <code>Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE</code>, <code>Access-Control-Allow-Headers: Authorization, Content-Type</code>, and <code>Access-Control-Max-Age: 86400</code>, without waking any Durable Object.</span></span></li>
+      <li><span><strong>WebSockets &amp; static assets:</strong> <span class="more">browsers don't apply CORS to WebSockets and the server doesn't check <code>Origin</code>. The app's own HTML, JS, and service worker never go through <code>handleSpacesApi</code> and get no CORS headers.</span></span></li>
+    </ul>
+    <p>An app may restrict origins or disable CORS via <code>handleSpacesApi(…, { cors })</code>. That only changes what a browser lets a page read; it keeps out nothing that isn't a browser.</p>
+
+    <h2 id="security">Security notes</h2>
+    <ul>
+      <li><span><strong>Nothing is ambient.</strong> <span class="more">Membership is proved only by the key carried on the request (<code>Authorization</code> or WebSocket subprotocol). The server sets and reads no cookies, so opening the API to every origin carries no CSRF risk. Never add cookies or sessions under <code>/api/spaces/</code>.</span></span></li>
+      <li><span><strong>A frontend holds your keys.</strong> <span class="more">Any client — web page, CLI, or bot — holds the keys for the spaces you open in it. Different origins do not share storage.</span></span></li>
+      <li><span><strong>A link doesn't change who a device is.</strong> <span class="more">The space refuses to bind a link for another member when active <code>Authorization</code> is sent (<code>other-member</code>), except on a claim link with explicit <code>switchMember: true</code> (and never for the owner). This relies on clients always sending <code>Authorization</code> with <code>/join</code>.</span></span></li>
+      <li><span><strong>Storage bounds and residual growth.</strong> <span class="more">Caps and counts hold ops, links, keys, and renames; in-memory rates only slow traffic and reset on hibernation. Room under the caps is shared, past members stay in the member list until <code>maxOps</code>, and cleanup ops plus claim records still write slowly above the caps. See <a href="limits.html#unbounded">What the limits don't bound</a>.</span></span></li>
+      <li><span><strong>Cross-origin traffic from other sites.</strong> <span class="more">Another site can ask its visitors' browsers to call unauthenticated routes (create, preview, join, handoff), counted against each visitor's IP (3 spaces/hr, optional <code>SPACES_ANON_LIMIT</code>, 60 handoffs/hr). A flood spread across many visitors leaves unused spaces that self-delete after 30 days. Proof-of-work or challenges for space creation are not built yet.</span></span></li>
+    </ul>
+
+    <h2 id="minimal-client">A minimal client</h2>
+    <p>Seven steps are enough to build a working <code>spaces.v1</code> client in any language:</p>
+    <ol class="steps">
+      <li><span>Parse the invite link into <code>spaceId</code> and <code>token</code> (from after <code>#</code>).</span></li>
+      <li><span>Call <code>POST /api/spaces/&lt;spaceId&gt;/preview</code> with <code>{ token }</code> to show the user what the link is for.</span></li>
+      <li><span>Generate a random <code>memberId</code> and <code>key</code>, persist them locally, call <code>POST /join</code> with a display name, and store the returned <code>memberId</code> alongside your key.</span></li>
+      <li><span>Open the WebSocket to <code>GET /ws</code> with subprotocols <code>["spaces.v1", "key.&lt;memberId&gt;.&lt;key&gt;"]</code>, then send <code>{ t: "hello", since: 0 }</code>.</span></li>
+      <li><span>Fold ops as <code>ops</code> frames arrive; send <code>{ t: "more", since }</code> whenever <code>more</code> is true.</span></li>
+      <li><span>To write a change, create an op with a fresh UUID <code>id</code> and <code>seen</code> set to your last <code>seq</code>, display it optimistically, send <code>push</code>, and keep it pending until <code>ack</code> or <code>reject</code>.</span></li>
+      <li><span>If the socket is refused or closes with <code>4003</code> / <code>4004</code>, probe <code>GET /ws</code> over HTTP and give up on the space only when the response carries a final <code>code</code> (see <a href="#refusals">Refusals</a>).</span></li>
+    </ol>
+
+    <!-- docs:next -->
+    <a class="next" href="not-yet.html">
+      <span><span class="label">Next</span><strong>Not yet, and known gaps</strong></span>
+      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14h18M15 6l8 8-8 8"/></svg>
+    </a>
+    <a class="prev" href="limits.html">← Limits</a>
+    <div class="meta"><span class="label">MIT licensed</span><a class="label" href="https://github.com/peetzweg/spaces-kit/blob/main/site/docs/protocol.html">Edit this page on GitHub</a></div>
+    <!-- /docs:next -->
+  </article>
+<!-- docs:toc -->
+  <aside class="toc" aria-label="On this page">
+    <p class="label">On this page</p>
+    <ul>
+      <li><a href="#identity">Identity and authentication</a></li>
+      <li><a href="#http">HTTP endpoints</a></li>
+      <li><a href="#other-member">A link for another member</a></li>
+      <li><a href="#refusals">Refusals: what's final</a></li>
+      <li><a href="#links">Links and iOS handoff</a></li>
+      <li><a href="#socket">The socket</a></li>
+      <li><a href="#ops">Ops, full spaces, and join records</a></li>
+      <li><a href="#conflicts">Conflicts and members</a></li>
+      <li><a href="#limits">Limits a client will meet</a></li>
+      <li><a href="#unused">Unused spaces</a></li>
+      <li><a href="#cors">Calling from a web page (CORS)</a></li>
+      <li><a href="#security">Security notes</a></li>
+      <li><a href="#minimal-client">A minimal client</a></li>
+    </ul>
+  </aside>
+<!-- /docs:toc -->
+</div>
+<script src="docs.js"></script>
+</body>
+</html>

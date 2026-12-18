@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head><!-- docs:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invite links · spaces-kit docs</title>
+<meta name="description" content="Personal, group, view, claim and device links: who they are for, how long they work, how many people can use them, and the join flow.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://peetzweg.github.io/spaces-kit/docs/links.html">
+<meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="spaces-kit">
+<meta property="og:title" content="Invite links">
+<meta property="og:description" content="Personal, group, view, claim and device links: who they are for, how long they work, how many people can use them, and the join flow.">
+<meta property="og:url" content="https://peetzweg.github.io/spaces-kit/docs/links.html">
+<meta property="og:image" content="https://peetzweg.github.io/spaces-kit/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="spaces-kit. Shared spaces for local-first PWAs. Nobody needs an account.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Invite links">
+<meta name="twitter:description" content="Personal, group, view, claim and device links: who they are for, how long they work, how many people can use them, and the join flow.">
+<meta name="twitter:image" content="https://peetzweg.github.io/spaces-kit/og.png">
+<meta name="twitter:image:alt" content="spaces-kit. Shared spaces for local-first PWAs. Nobody needs an account.">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script>(function(){var t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="docs.css">
+<!-- /docs:head --></head>
+<body>
+<!-- docs:header -->
+<header class="nav wrap">
+  <a class="brand" href="../" aria-label="spaces-kit">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M28 16A12 12 0 1 1 16 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="13" cy="19" r="2.25" fill="currentColor"/><circle cx="26" cy="6" r="2.35" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    <svg class="wordmark" viewBox="-2.1 -32.6 208.87 45.2" aria-hidden="true"><path d="M8.94 -18.08A5 5 0 1 0 5 -10A5 5 0 1 1 1.06 -1.92M18.8 -20V10.5M18.8 -10a10 10 0 1 1 20 0a10 10 0 1 1 -20 0M66.6 -10a10 10 0 1 1 -20 0a10 10 0 1 1 20 0M66.6 -20V0M92.87 -17.07A10 10 0 1 0 92.87 -2.93M99.67 -10H119.67A10 10 0 1 0 117.1 -3.31M136.81 -18.08A5 5 0 1 0 132.87 -10A5 5 0 1 1 128.93 -1.92M145.67 -10h7M161.47 -30.5V0M174.47 -20L161.47 -7.5M166.15 -12L175.67 0M184.47 -20V0M197.67 -28V0M192.67 -20h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="184.47" cy="-29.2" r="2.6" fill="currentColor"/></svg>
+  </a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="./" aria-current="page">Docs</a></li>
+      <li class="wide"><a href="protocol.html">Protocol</a></li>
+      <li class="wide"><a href="https://www.npmjs.com/package/spaces-kit">npm</a></li>
+      <li><a href="https://github.com/peetzweg/spaces-kit">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+<!-- /docs:header -->
+<div class="docs wrap">
+<!-- docs:side -->
+  <details class="side" id="side" open>
+    <summary><span class="label"><b>Docs</b> Invite links</span><span class="label">Menu</span></summary>
+    <nav aria-label="Docs">
+      <h2>Start</h2>
+      <ul>
+        <li><a href="./">Why spaces-kit</a></li>
+        <li><a href="start.html">Quick start</a></li>
+      </ul>
+      <h2>Concepts</h2>
+      <ul>
+        <li><a href="concepts.html">Spaces, ops and sync</a></li>
+        <li><a href="members.html">Members and roles</a></li>
+        <li><a href="links.html" aria-current="page">Invite links</a></li>
+        <li><a href="devices.html">Another device</a></li>
+      </ul>
+      <h2>Build</h2>
+      <ul>
+        <li><a href="server.html">The server</a></li>
+        <li><a href="client.html">Client and React</a></li>
+        <li><a href="other-clients.html">CLI, bots, other apps</a></li>
+        <li><a href="testing.html">Testing</a></li>
+        <li><a href="changing-ops.html">Changing ops later</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="limits.html">Limits</a></li>
+        <li><a href="protocol.html">Wire protocol</a></li>
+        <li><a href="not-yet.html">Not yet, and known gaps</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="https://github.com/peetzweg/spaces-kit/blob/main/packages/spaces/CHANGELOG.md">Changelog <span class="ext" aria-hidden="true">↗</span></a></li>
+      </ul>
+    </nav>
+  </details>
+<!-- /docs:side -->
+  <article id="top">
+    <p class="label"><b>Concepts</b>&ensp;Invite links</p>
+    <h1>Invite links</h1>
+    <p class="lead">Links replace sign-up. There are five kinds, each with its own lifetime and use count: one for a single friend, one for a group chat, one for watching without joining, one for reclaiming a member, and one for your own second device.</p>
+
+    <h2 id="kinds">The five kinds of links</h2>
+    <p>Every link starts with the same shape and goes through the same join route, except a transfer link which bundles several device links together. Choosing the right <code>kind</code> decides whether one person or a whole chat can use it, and how long it stays alive.</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 660 286" role="img" aria-labelledby="links-fig-t links-fig-d">
+        <title id="links-fig-t">The five invite link kinds compared by uses and lifetime</title>
+        <desc id="links-fig-d">Personal: 1 use, 7 days. Claim (personal with memberId): 1 use, 7 days. Group: 50 uses, 24 hours. View: unlimited watchers, 30 days. Device: 1 use, 1 hour.</desc>
+        <!-- Header row -->
+        <text x="0" y="16" class="m up">Kind</text>
+        <text x="150" y="16" class="m up">Uses</text>
+        <text x="348" y="16" class="m up">Lifetime (log scale)</text>
+        <text x="660" y="16" text-anchor="end" class="m up">Expires</text>
+        <line x1="0" y1="28" x2="660" y2="28" class="hair" stroke-width="1"/>
+
+        <!-- Row 1: personal -->
+        <text x="0" y="62" class="s">personal</text>
+        <text x="0" y="79" class="m">One person</text>
+        <circle cx="158" cy="61" r="5" class="dot"/>
+        <text x="174" y="65" class="m">1 use</text>
+        <rect x="348" y="53" width="218" height="14" rx="7" class="sunk"/>
+        <rect x="348" y="53" width="174" height="14" rx="7" class="bar"/>
+        <text x="660" y="65" text-anchor="end">7 days</text>
+        <line x1="0" y1="92" x2="660" y2="92" class="hair" stroke-width="1"/>
+
+        <!-- Row 2: claim -->
+        <text x="0" y="118" class="s">claim</text>
+        <text x="0" y="135" class="m">personal + memberId</text>
+        <circle cx="158" cy="117" r="5" class="hollow" stroke-width="1.8"/>
+        <text x="174" y="121" class="m">1 use · replaces keys</text>
+        <rect x="348" y="109" width="218" height="14" rx="7" class="sunk"/>
+        <rect x="348" y="109" width="174" height="14" rx="7" class="bar"/>
+        <text x="660" y="121" text-anchor="end">7 days</text>
+        <line x1="0" y1="148" x2="660" y2="148" class="hair" stroke-width="1"/>
+
+        <!-- Row 3: group -->
+        <text x="0" y="174" class="s">group</text>
+        <text x="0" y="191" class="m">A group chat</text>
+        <circle cx="158" cy="173" r="4.5" class="dot"/>
+        <circle cx="171" cy="173" r="4.5" class="dot"/>
+        <circle cx="184" cy="173" r="4.5" class="dot"/>
+        <circle cx="197" cy="173" r="4.5" class="hollow" stroke-width="1.6"/>
+        <text x="212" y="177" class="m">up to 50</text>
+        <rect x="348" y="165" width="218" height="14" rx="7" class="sunk"/>
+        <rect x="348" y="165" width="112" height="14" rx="7" class="bar"/>
+        <text x="660" y="177" text-anchor="end">24 hours</text>
+        <line x1="0" y1="204" x2="660" y2="204" class="hair" stroke-width="1"/>
+
+        <!-- Row 4: view -->
+        <text x="0" y="230" class="s">view</text>
+        <text x="0" y="247" class="m">Watch live, no join</text>
+        <circle cx="158" cy="229" r="5" class="hollow" stroke-width="1.6"/>
+        <circle cx="172" cy="229" r="5" class="hollow" stroke-width="1.6"/>
+        <text x="188" y="233" class="m">unlimited watchers</text>
+        <rect x="348" y="221" width="218" height="14" rx="7" class="sunk"/>
+        <rect x="348" y="221" width="218" height="14" rx="7" class="bar"/>
+        <text x="660" y="233" text-anchor="end">30 days</text>
+        <line x1="0" y1="260" x2="660" y2="260" class="hair" stroke-width="1"/>
+
+        <!-- Row 5: device -->
+        <text x="0" y="280" class="s">device</text>
+        <circle cx="158" cy="276" r="5" class="dot"/>
+        <text x="174" y="280" class="m">1 use · your own</text>
+        <rect x="348" y="268" width="218" height="14" rx="7" class="sunk"/>
+        <rect x="348" y="268" width="44" height="14" rx="7" class="bar"/>
+        <text x="660" y="280" text-anchor="end">1 hour</text>
+      </svg>
+      <figcaption><span class="label">INVITE_DEFAULTS</span>Each kind balances reach against risk. A group link lets a whole chat join at once, so it expires after 24 hours; a personal link stays valid for 7 days, so it only works once.</figcaption>
+    </figure>
+
+    <div class="table key">
+      <table>
+        <thead><tr><th>Kind</th><th>For</th><th>Lifetime &amp; uses</th></tr></thead>
+        <tbody>
+          <tr><td><code>personal</code></td><td>One specific friend, sent in a direct message.</td><td>1 use, 7 days</td></tr>
+          <tr><td><code>personal</code> + <code>memberId</code></td><td>A <strong>claim link</strong> for an existing member: a placeholder joining, or someone who lost their phone. Old device keys for that member are signed out.</td><td>1 use, 7 days</td></tr>
+          <tr><td><code>group</code></td><td>Dropping into a group chat so everyone can join from the same link.</td><td>50 uses, 24 hours</td></tr>
+          <tr><td><code>view</code></td><td>Anyone watching live without joining. No member row, no display name, read-only.</td><td>Unlimited watchers, 30 days</td></tr>
+          <tr><td><code>device</code></td><td>Yourself, to bring in a second phone, laptop, or CLI. See <a href="devices.html">Another device</a>.</td><td>1 use, 1 hour</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout open">
+      <p class="label">Fixed per kind today</p>
+      <p>Lifetimes and use counts come from <code>INVITE_DEFAULTS</code> in <code>spaces-kit/protocol</code> and are not configurable per link yet. If you drop a link into a group chat, pass <code>kind: "group"</code> (24 hours, up to 50 people) instead of the default <code>"personal"</code> (1 use). You cannot yet create a link capped at, say, 5 uses or a custom duration — revoke a group link from <code>api.invites</code> once everyone is in if you want to close it early.</p>
+    </div>
+
+    <h2 id="anatomy">Anatomy of a link</h2>
+    <p>Every link has the same URL shape. The secret token sits after the <code>#</code> (the URL fragment). Browsers never send the fragment over HTTP, so the token never appears in proxy logs, Worker logs, or <code>Referer</code> headers. The client reads it in JavaScript and posts it in the JSON body; the space only ever stores <code>SHA-256(token)</code>.</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 660 156" role="img" aria-labelledby="url-fig-t url-fig-d">
+        <title id="url-fig-t">URL fragment anatomy</title>
+        <desc id="url-fig-d">In https://app.example/join/a1b2c3d4#secretToken, the origin and space id reach the server, while the token after the hash stays in the browser until POST /preview or POST /join.</desc>
+        <!-- URL pill -->
+        <rect x="0" y="16" width="660" height="46" rx="23" class="sunk"/>
+        <text x="18" y="44" class="m">https://app.example/join/</text>
+        <rect x="218" y="25" width="106" height="28" rx="14" class="bg"/>
+        <text x="271" y="44" text-anchor="middle">&lt;spaceId&gt;</text>
+        <text x="335" y="44">#</text>
+        <rect x="350" y="25" width="294" height="28" rx="14" class="bar"/>
+        <text x="497" y="44" text-anchor="middle" class="inv">&lt;token&gt; · never in HTTP logs</text>
+
+        <!-- Brackets & notes -->
+        <line x1="271" y1="68" x2="271" y2="96" class="hair" stroke-width="1.5"/>
+        <circle cx="271" cy="96" r="3.5" class="dot"/>
+        <text x="242" y="118" text-anchor="middle" class="m up">Routes to the</text>
+        <text x="242" y="136" text-anchor="middle" class="m up">Durable Object</text>
+
+        <line x1="497" y1="68" x2="497" y2="96" class="ink" stroke-width="1.5"/>
+        <circle cx="497" cy="96" r="4" class="hollow" stroke-width="1.8"/>
+        <text x="497" y="118" text-anchor="middle" class="up">Stays in browser fragment</text>
+        <text x="497" y="136" text-anchor="middle" class="m">POST body · SHA-256 hash</text>
+      </svg>
+      <figcaption><span class="label">Zero-log tokens</span>Because tokens live after <code>#</code>, a link pasted into a chat or opened in a browser never leaks its secret to server access logs. Quote links in a shell (<code>'…#…'</code>) so <code>#</code> does not start a comment.</figcaption>
+    </figure>
+
+    <h2 id="making">Making, listing and revoking links</h2>
+    <p>Calling <code>createInvite</code> makes a link on an already-shared space. Calling <code>shareSpace</code> publishes a local space first and then creates the link in one step.</p>
+
+    <div class="code">
+      <div class="code-head"><span class="label">Making invite links</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code>import { createInvite, shareSpace, api } from "spaces-kit/client";
+
+<span class="c">// Drop into a group chat: up to 50 editors can join for 24 hours.</span>
+const { url } = await shareSpace(spaceId, {
+  name: "Phil",
+  role: "editor",
+  kind: "group",
+  note: "Lisbon trip expenses",
+});
+
+<span class="c">// One-use link for a single person (7 days).</span>
+const one = await createInvite(spaceId, {
+  role: "editor",
+  kind: "personal",
+  forName: "Anna",
+});
+
+<span class="c">// Read-only live link (30 days, unlimited watchers).</span>
+const watch = await createInvite(spaceId, { role: "viewer", kind: "view" });
+
+<span class="c">// List working links and close one early.</span>
+const { invites } = await api.invites(spaceId);
+await api.revokeInvite(spaceId, invites[0].id);</code></pre>
+    </div>
+
+    <p>By default, only <code>owner</code> and <code>admin</code> make, list, and revoke links, for roles below their own. Apps where everyone is equal — like friends splitting costs — set <code>config.inviteRole: "editor"</code> on their <code>SpaceDO</code> subclass. Editors can then create personal, group, and view links up to their own role, and list and revoke the links they made. Admins always see and revoke everyone's.</p>
+
+    <p>A link is checked <strong>when it is used</strong>, not only when it is created. Whoever made it must still be in the space and still allowed to grant what it gives, or it reads as <code>revoked</code>. Removing someone — or their leaving — immediately ends every link they created. Revoking a view link also closes any open watcher sockets using it.</p>
+
+    <h2 id="join-flow">The join flow</h2>
+    <p>Never join on page load. Messaging apps fetch URLs to render link previews, and a preview bot that runs JavaScript would burn a single-use link before your friend taps it. Always preview first, then join from a button press.</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 660 202" role="img" aria-labelledby="join-fig-t join-fig-d">
+        <title id="join-fig-t">Three-step join flow</title>
+        <desc id="join-fig-d">Step 1: Friend opens /join/space#token. Client calls POST /preview without using the link. Step 2: Friend picks a display name (or chooses a placeholder) and taps Join. Step 3: Client generates a random key, calls POST /join, and opens the WebSocket.</desc>
+        <!-- Step 1 -->
+        <rect x="0" y="16" width="196" height="168" rx="22" class="bg"/>
+        <circle cx="28" cy="44" r="12" class="hollow" stroke-width="1.5"/>
+        <text x="28" y="48" text-anchor="middle">1</text>
+        <text x="50" y="48" class="up">Preview</text>
+        <text x="18" y="84" class="s">POST /preview</text>
+        <text x="18" y="108" class="m">Title, role, note,</text>
+        <text x="18" y="126" class="m">status &amp; names.</text>
+        <text x="18" y="156">Uses 0 of usesLeft</text>
+
+        <!-- Arrow 1->2 -->
+        <line x1="202" y1="100" x2="226" y2="100" class="ink" stroke-width="1.5"/>
+        <path d="M220 94l6 6-6 6" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Step 2 -->
+        <rect x="232" y="16" width="196" height="168" rx="22" class="bg"/>
+        <circle cx="260" cy="44" r="12" class="hollow" stroke-width="1.5"/>
+        <text x="260" y="48" text-anchor="middle">2</text>
+        <text x="282" y="48" class="up">Tap join</text>
+        <text x="250" y="84" class="s">Confirm + name</text>
+        <text x="250" y="108" class="m">Pick a name or tap</text>
+        <text x="250" y="126" class="m">a placeholder.</text>
+        <text x="250" y="156">Button press only</text>
+
+        <!-- Arrow 2->3 -->
+        <line x1="434" y1="100" x2="458" y2="100" class="ink" stroke-width="1.5"/>
+        <path d="M452 94l6 6-6 6" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Step 3 -->
+        <rect x="464" y="16" width="196" height="168" rx="22" class="bg"/>
+        <circle cx="492" cy="44" r="12" class="dot"/>
+        <text x="492" y="48" text-anchor="middle" class="inv">3</text>
+        <text x="514" y="48" class="up">Key &amp; sync</text>
+        <text x="482" y="84" class="s">POST /join → WS</text>
+        <text x="482" y="108" class="m">Device makes a key;</text>
+        <text x="482" y="126" class="m">space stores hash.</text>
+        <text x="482" y="156">usesLeft − 1 · Live</text>
+      </svg>
+      <figcaption><span class="label">Preview before join</span><code>useInvite(spaceId, token)</code> handles step 1 automatically and gives you an <code>accept(name)</code> function to wire to a button.</figcaption>
+    </figure>
+
+    <div class="code">
+      <div class="code-head"><span class="label">Join screen in React</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code>import { useInvite } from "spaces-kit/react";
+
+function JoinScreen({ spaceId, token }: { spaceId: string; token: string }) {
+  const { preview, loading, error, accept } = useInvite(spaceId, token);
+  if (loading) return &lt;p&gt;Checking link…&lt;/p&gt;;
+  if (!preview || preview.status !== "ok") {
+    return &lt;p&gt;{error ?? `This link is ${preview?.status ?? "invalid"}.`}&lt;/p&gt;;
+  }
+  return (
+    &lt;button onClick={() =&gt; accept(name)}&gt;
+      Join {preview.space?.title}
+    &lt;/button&gt;
+  );
+}</code></pre>
+    </div>
+
+    <p>If someone was already added as a <a href="members.html#placeholders">placeholder</a> ("Anna, not joined yet") and arrives through a group link instead of a personal claim link, <code>preview.placeholders</code> lists the unclaimed names at or below the invite's role. Pass <code>{ as: placeholder.id }</code> to <code>accept</code> or <code>joinSpace</code> so they step into that placeholder instead of creating a duplicate member.</p>
+
+    <h2 id="other-member">When a device is already in the space</h2>
+    <p>A link never silently changes who a device already is. If a device already holds a key for a space:</p>
+    <ul>
+      <li><span>Opening a <code>personal</code> or <code>group</code> link <span class="more">is a no-op. The server returns <code>already: true</code>, leaves the link unused, and keeps the device's existing key.</span></span></li>
+      <li><span>Opening a <code>device</code> link made by someone else <span class="more">is refused with <code>409</code> (<code>code: "other-member"</code>). The link stays unused. Without this, any viewer could send a device link to the owner and make the owner's phone overwrite its owner key.</span></span></li>
+      <li><span>Opening a <code>claim</code> link for another member <span class="more">is also refused by default (<code>isOtherMember(e)</code> is <code>true</code>). The preview shows both <code>preview.member</code> and <code>preview.invite.memberId</code> beforehand so you can warn the user. Only if they confirm — and they are not the owner — can the app pass <code>{ switchMember: true }</code>. The owner is always refused and must hand the space over first (<code>space.owner</code>).</span></span></li>
+    </ul>
+
+    <div class="callout">
+      <p class="label">Check isOtherMember(e)</p>
+      <p>When <code>joinSpace</code> or <code>accept</code> throws, check <code>isOtherMember(e)</code> to show a clear sentence: "This link is for another member of this space. You are already in it as Anna." Nothing stored on the device was changed.</p>
+    </div>
+
+    <h2 id="limits">Counting and expiry</h2>
+    <p>Links are rows in the space's SQLite database, so they are bounded just like ops:</p>
+    <ul>
+      <li><span><strong>Working links:</strong> <span class="more">20 per member who made them and 200 per space across personal, claim, group, and view links (<code>409</code> when hit). A new claim link for the same member replaces the previous one.</span></span></li>
+      <li><span><strong>Device links:</strong> <span class="more">counted separately (20 per member) so viewers or automatic iOS handoffs can never crowd out invites. Making a 21st revokes that member's oldest device link.</span></span></li>
+      <li><span><strong>Rate:</strong> <span class="more">120 links/minute, bursts of 600 per member across all kinds (<code>429</code> with <code>Retry-After</code>).</span></span></li>
+      <li><span><strong>Remembering dead links:</strong> <span class="more">used, expired, and revoked links are kept for 30 days past expiry (1 day for device links; newest 100 per member) so a late click gets a clear "used" / "expired" / "revoked" message instead of a generic error.</span></span></li>
+    </ul>
+    <p>See <a href="limits.html">Limits</a> for full-space rules (at <code>maxBytes</code>, invite and view links stop, while claim and device links still work so members can always recover).</p>
+
+    <!-- docs:next -->
+    <a class="next" href="devices.html">
+      <span><span class="label">Next</span><strong>Another device</strong></span>
+      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14h18M15 6l8 8-8 8"/></svg>
+    </a>
+    <a class="prev" href="members.html">← Members and roles</a>
+    <div class="meta"><span class="label">MIT licensed</span><a class="label" href="https://github.com/peetzweg/spaces-kit/blob/main/site/docs/links.html">Edit this page on GitHub</a></div>
+    <!-- /docs:next -->
+  </article>
+<!-- docs:toc -->
+  <aside class="toc" aria-label="On this page">
+    <p class="label">On this page</p>
+    <ul>
+      <li><a href="#kinds">The five kinds of links</a></li>
+      <li><a href="#anatomy">Anatomy of a link</a></li>
+      <li><a href="#making">Making, listing and revoking links</a></li>
+      <li><a href="#join-flow">The join flow</a></li>
+      <li><a href="#other-member">When a device is already in the space</a></li>
+      <li><a href="#limits">Counting and expiry</a></li>
+    </ul>
+  </aside>
+<!-- /docs:toc -->
+</div>
+<script src="docs.js"></script>
+</body>
+</html>

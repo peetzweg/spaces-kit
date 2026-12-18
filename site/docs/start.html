@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head><!-- docs:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick start · spaces-kit docs</title>
+<meta name="description" content="Start a new app on spaces-kit from the starter, run it, deploy it, and work on the kit and an app side by side.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://peetzweg.github.io/spaces-kit/docs/start.html">
+<meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="spaces-kit">
+<meta property="og:title" content="Quick start">
+<meta property="og:description" content="Start a new app on spaces-kit from the starter, run it, deploy it, and work on the kit and an app side by side.">
+<meta property="og:url" content="https://peetzweg.github.io/spaces-kit/docs/start.html">
+<meta property="og:image" content="https://peetzweg.github.io/spaces-kit/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="spaces-kit. Shared spaces for local-first PWAs. Nobody needs an account.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quick start">
+<meta name="twitter:description" content="Start a new app on spaces-kit from the starter, run it, deploy it, and work on the kit and an app side by side.">
+<meta name="twitter:image" content="https://peetzweg.github.io/spaces-kit/og.png">
+<meta name="twitter:image:alt" content="spaces-kit. Shared spaces for local-first PWAs. Nobody needs an account.">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script>(function(){var t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="docs.css">
+<!-- /docs:head --></head>
+<body>
+<!-- docs:header -->
+<header class="nav wrap">
+  <a class="brand" href="../" aria-label="spaces-kit">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M28 16A12 12 0 1 1 16 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="13" cy="19" r="2.25" fill="currentColor"/><circle cx="26" cy="6" r="2.35" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    <svg class="wordmark" viewBox="-2.1 -32.6 208.87 45.2" aria-hidden="true"><path d="M8.94 -18.08A5 5 0 1 0 5 -10A5 5 0 1 1 1.06 -1.92M18.8 -20V10.5M18.8 -10a10 10 0 1 1 20 0a10 10 0 1 1 -20 0M66.6 -10a10 10 0 1 1 -20 0a10 10 0 1 1 20 0M66.6 -20V0M92.87 -17.07A10 10 0 1 0 92.87 -2.93M99.67 -10H119.67A10 10 0 1 0 117.1 -3.31M136.81 -18.08A5 5 0 1 0 132.87 -10A5 5 0 1 1 128.93 -1.92M145.67 -10h7M161.47 -30.5V0M174.47 -20L161.47 -7.5M166.15 -12L175.67 0M184.47 -20V0M197.67 -28V0M192.67 -20h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="184.47" cy="-29.2" r="2.6" fill="currentColor"/></svg>
+  </a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="./" aria-current="page">Docs</a></li>
+      <li class="wide"><a href="protocol.html">Protocol</a></li>
+      <li class="wide"><a href="https://www.npmjs.com/package/spaces-kit">npm</a></li>
+      <li><a href="https://github.com/peetzweg/spaces-kit">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+<!-- /docs:header -->
+<div class="docs wrap">
+<!-- docs:side -->
+  <details class="side" id="side" open>
+    <summary><span class="label"><b>Docs</b> Quick start</span><span class="label">Menu</span></summary>
+    <nav aria-label="Docs">
+      <h2>Start</h2>
+      <ul>
+        <li><a href="./">Why spaces-kit</a></li>
+        <li><a href="start.html" aria-current="page">Quick start</a></li>
+      </ul>
+      <h2>Concepts</h2>
+      <ul>
+        <li><a href="concepts.html">Spaces, ops and sync</a></li>
+        <li><a href="members.html">Members and roles</a></li>
+        <li><a href="links.html">Invite links</a></li>
+        <li><a href="devices.html">Another device</a></li>
+      </ul>
+      <h2>Build</h2>
+      <ul>
+        <li><a href="server.html">The server</a></li>
+        <li><a href="client.html">Client and React</a></li>
+        <li><a href="other-clients.html">CLI, bots, other apps</a></li>
+        <li><a href="testing.html">Testing</a></li>
+        <li><a href="changing-ops.html">Changing ops later</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="limits.html">Limits</a></li>
+        <li><a href="protocol.html">Wire protocol</a></li>
+        <li><a href="not-yet.html">Not yet, and known gaps</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="https://github.com/peetzweg/spaces-kit/blob/main/packages/spaces/CHANGELOG.md">Changelog <span class="ext" aria-hidden="true">↗</span></a></li>
+      </ul>
+    </nav>
+  </details>
+<!-- /docs:side -->
+  <article id="top">
+    <p class="label"><b>Start</b>&ensp;Quick start</p>
+    <h1>Quick start</h1>
+    <p class="lead">Start from <code>templates/starter</code>: a small shared-notes app with Vite, React, a Cloudflare Worker, one <code>SpaceDO</code> subclass, and a CLI on the same spaces. It depends on the published npm package and works on its own.</p>
+
+    <h2 id="setup">Create from the starter</h2>
+    <p>Copy <code>templates/starter</code> into a new folder, install dependencies, and start the dev server. The Cloudflare Vite plugin runs the Worker and its SQLite-backed Durable Objects locally inside <code>vite dev</code>.</p>
+
+    <div class="code">
+      <div class="code-head"><span class="label">Create, run and deploy</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code>npx degit peetzweg/spaces-kit/templates/starter my-app   <span class="c"># or: cp -R spaces-kit/templates/starter my-app</span>
+cd my-app &amp;&amp; git init
+pnpm install
+pnpm dev                                 <span class="c"># http://localhost:5173: Worker and Durable Objects run inside Vite</span>
+pnpm run deploy                          <span class="c"># to Cloudflare (`wrangler login` first)</span></code></pre>
+    </div>
+
+    <p>The starter also includes a terminal client that talks to the same spaces as the same member. In the running web app, open a space, share it, and copy the link from <strong>Use on another device or CLI</strong> (see <a href="devices.html">Another device</a>):</p>
+
+    <div class="code">
+      <div class="code-head"><span class="label">Same spaces from a terminal</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code>pnpm cli link '&lt;transfer link&gt;'          <span class="c"># quote it: the URL contains a #</span>
+pnpm cli ls
+pnpm cli add Notes buy milk
+pnpm cli watch Notes
+pnpm cli join '&lt;invite link&gt;' --name Phil</code></pre>
+    </div>
+
+    <h2 id="layout">What is inside</h2>
+    <p>Keep your app's ops, reducer, and rules in one plain TypeScript module with no React and no DOM. In the starter that file is <code>src/notes.ts</code>: the Worker imports its <code>canApply</code> rule, and both the web app and the CLI import its <code>notesReducer</code>.</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 660 222" role="img" aria-labelledby="starter-fig-t starter-fig-d">
+        <title id="starter-fig-t">One plain ops module shared across Worker, Web app, and CLI</title>
+        <desc id="starter-fig-d">src/notes.ts exports canApply and notesReducer with no React or DOM dependencies. worker/index.ts imports canApply into SpaceDO; src/App.tsx and cli/index.ts both import notesReducer.</desc>
+
+        <!-- Left shared module -->
+        <rect x="0" y="24" width="210" height="178" rx="22" class="bg"/>
+        <rect x="16" y="42" width="178" height="30" rx="15" class="bar"/>
+        <text x="105" y="61" text-anchor="middle" class="inv">src/notes.ts</text>
+        <text x="18" y="94" class="m">Plain TypeScript</text>
+        <text x="18" y="111" class="m">No React · No DOM</text>
+        <line x1="18" y1="124" x2="192" y2="124" class="hair" stroke-width="1"/>
+        <circle cx="24" cy="142" r="3.5" class="dot"/>
+        <text x="36" y="146">canApply</text>
+        <circle cx="24" cy="172" r="3.5" class="dot"/>
+        <text x="36" y="176">notesReducer</text>
+
+        <!-- Connectors -->
+        <path d="M210 142 H248 Q256 142 256 134 V53 Q256 45 264 45 H330" class="ink" stroke-width="1.5"/>
+        <path d="M324 39 L330 45 L324 51" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <path d="M210 172 H284 Q292 172 292 164 V121 Q292 113 300 113 H330" class="ink" stroke-width="1.5"/>
+        <path d="M324 107 L330 113 L324 119" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <path d="M284 172 Q292 172 292 177 Q292 181 298 181 H330" class="ink" stroke-width="1.5"/>
+        <path d="M324 175 L330 181 L324 187" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Right runtime 1: Worker -->
+        <rect x="338" y="18" width="322" height="54" rx="16" class="bg"/>
+        <circle cx="358" cy="45" r="4.5" class="dot"/>
+        <text x="374" y="41" class="s">Worker</text>
+        <text x="644" y="41" text-anchor="end" class="m">worker/index.ts</text>
+        <text x="374" y="59" class="m">SpaceDO · checks ops in SQLite</text>
+
+        <!-- Right runtime 2: Web app -->
+        <rect x="338" y="86" width="322" height="54" rx="16" class="bg"/>
+        <circle cx="358" cy="113" r="4.5" class="dot"/>
+        <text x="374" y="109" class="s">Web app</text>
+        <text x="644" y="109" text-anchor="end" class="m">src/App.tsx</text>
+        <text x="374" y="127" class="m">useSpace · IndexedDB · offline</text>
+
+        <!-- Right runtime 3: CLI / bot -->
+        <rect x="338" y="154" width="322" height="54" rx="16" class="bg"/>
+        <circle cx="358" cy="181" r="4.5" class="hollow" stroke-width="1.6"/>
+        <text x="374" y="177" class="s">CLI / bot</text>
+        <text x="644" y="177" text-anchor="end" class="m">cli/index.ts</text>
+        <text x="374" y="195" class="m">fileStorage · Node 22+</text>
+      </svg>
+      <figcaption><span class="label">Shared domain module</span>Because <code>src/notes.ts</code> depends only on <code>spaces-kit/protocol</code>, the Worker, browser app, and terminal client all enforce and fold the exact same ops.</figcaption>
+    </figure>
+
+    <div class="table key">
+      <table>
+        <thead><tr><th>File</th><th>What</th></tr></thead>
+        <tbody>
+          <tr><td><code>src/notes.ts</code></td><td>Your ops: how they fold into state (<code>notesReducer</code>), and who may apply them (<code>canApply</code>). No React, no DOM: the Worker, the web app, and the CLI all import it.</td></tr>
+          <tr><td><code>worker/index.ts</code></td><td>The Worker entrypoint and the <code>NotesSpace</code> Durable Object subclass (one object per space).</td></tr>
+          <tr><td><code>src/App.tsx</code></td><td>The screens: list of spaces, one space, joining from a link, and transferring to another device.</td></tr>
+          <tr><td><code>cli/index.ts</code></td><td>A CLI in ~120 lines on the same ops module and spaces. Keys and data live in <code>~/.my-spaces-app</code>.</td></tr>
+          <tr><td><code>wrangler.jsonc</code></td><td>The Worker name, Durable Object binding, SQLite migration, and optional anonymous rate limit.</td></tr>
+          <tr><td><code>vite.config.ts</code></td><td>Runs the Worker and Durable Objects inside <code>vite dev</code> via <code>@cloudflare/vite-plugin</code>, and dedupes React.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="rename">Rename before the first deploy</h2>
+    <p>Before running <code>pnpm run deploy</code> for the first time, make the project yours:</p>
+    <ol class="steps">
+      <li><span>Rename <code>name</code> in <code>package.json</code> and <code>wrangler.jsonc</code> (this becomes the Worker's name and the start of its <code>workers.dev</code> address).</span></li>
+      <li><span>Rename the <code>NotesSpace</code> Durable Object class in <code>worker/index.ts</code> and in <strong>both</strong> places in <code>wrangler.jsonc</code>: <code>durable_objects.bindings</code> and <code>migrations[].new_sqlite_classes</code>.</span></li>
+      <li><span>Replace <code>src/notes.ts</code> with your own ops, reducer, and <code>canApply</code> checks. See <a href="server.html">The server</a> and <a href="client.html">Client and React</a>.</span></li>
+    </ol>
+
+    <div class="code">
+      <div class="code-head"><span class="label">wrangler.jsonc</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code>{
+  "name": "my-spaces-app",
+  "durable_objects": {
+    "bindings": [{ "name": "SPACE", "class_name": "NotesSpace" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["NotesSpace"] }]
+}</code></pre>
+    </div>
+
+    <div class="callout">
+      <p class="label">Rename the Durable Object class before deploying</p>
+      <p>Cloudflare binds stored SQLite data to the Durable Object class name. Changing <code>NotesSpace</code> before your first deploy is a plain text edit; renaming it after you have deployed requires a Cloudflare Durable Objects migration.</p>
+    </div>
+
+    <h2 id="link">Working on the kit and an app side by side</h2>
+    <p>If you want to edit <code>spaces-kit</code> alongside your app, check both repositories out next to each other and point your app's <code>package.json</code> at the kit's package folder:</p>
+
+    <div class="code">
+      <div class="code-head"><span class="label">package.json</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code>{
+  "dependencies": {
+    "spaces-kit": "link:../spaces-kit/packages/spaces"
+  }
+}</code></pre>
+    </div>
+
+    <ul>
+      <li><span><strong>No build step:</strong> <span class="more">The kit's package exports point straight at its TypeScript source during local development, so Vite reloads immediately when you edit the kit.</span></span></li>
+      <li><span><strong>Install in both checkouts:</strong> <span class="more">Run <code>pnpm install</code> inside the <code>spaces-kit</code> checkout too, because the kit's own dependencies resolve from there.</span></span></li>
+      <li><span><strong>Keep React deduped:</strong> <span class="more">Leave <code>resolve: { dedupe: ["react", "react-dom"] }</code> in <code>vite.config.ts</code> (the starter already includes it) so hooks do not see two copies of React.</span></span></li>
+      <li><span><strong>Pin before CI deploy:</strong> <span class="more">Switch back to a published npm version before deploying from CI.</span></span></li>
+    </ul>
+
+    <h2 id="entry-points">The seven entry points</h2>
+    <p>Install the single package with <code>pnpm add spaces-kit</code> and import only the entry points each runtime uses:</p>
+
+    <div class="table key">
+      <table>
+        <thead><tr><th>Import</th><th>Runs in</th><th>What</th></tr></thead>
+        <tbody>
+          <tr><td><a href="protocol.html"><code>spaces-kit/protocol</code></a></td><td>both</td><td>Types (<code>Op</code>, <code>Member</code>, <code>Role</code>), <code>RANK</code>, <code>isPresent</code>, <code>cleanName</code>, limits. Zero dependencies.</td></tr>
+          <tr><td><a href="server.html"><code>spaces-kit/server</code></a></td><td>Worker</td><td><code>SpaceDO</code>, <code>handleSpacesApi</code>, <code>SPACE_DEFAULTS</code>, <code>ApplyContext</code>, <code>KitEnv</code>.</td></tr>
+          <tr><td><a href="client.html"><code>spaces-kit/client</code></a></td><td>browser, Node</td><td><code>SpaceClient</code>, <code>createLocalSpace</code>, <code>openSpace</code>, <code>shareSpace</code>, <code>joinSpace</code>, <code>api</code>, <code>SpaceStorage</code>.</td></tr>
+          <tr><td><a href="client.html#react"><code>spaces-kit/react</code></a></td><td>browser</td><td><code>useSpace</code>, <code>useSpaces</code>, <code>useInvite</code>. React is an optional peer dependency.</td></tr>
+          <tr><td><a href="other-clients.html"><code>spaces-kit/node</code></a></td><td>Node 22+</td><td><code>fileStorage(dir)</code>: stores device keys and space logs as JSON files for a CLI or bot.</td></tr>
+          <tr><td><a href="devices.html#ios-handoff"><code>spaces-kit/handoff</code></a></td><td>browser</td><td>Carries shared spaces from a Safari tab into the Home Screen app installed from it on iOS.</td></tr>
+          <tr><td><a href="testing.html"><code>spaces-kit/testing</code></a></td><td>Node 22.13+</td><td>Runs your real <code>SpaceDO</code> subclass and client in one Node process over Node's built-in SQLite (load <code>spaces-kit/testing/register</code> first).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- docs:next -->
+    <a class="next" href="concepts.html">
+      <span><span class="label">Next</span><strong>Spaces, ops and sync</strong></span>
+      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14h18M15 6l8 8-8 8"/></svg>
+    </a>
+    <a class="prev" href="./">← Why spaces-kit</a>
+    <div class="meta"><span class="label">MIT licensed</span><a class="label" href="https://github.com/peetzweg/spaces-kit/blob/main/site/docs/start.html">Edit this page on GitHub</a></div>
+    <!-- /docs:next -->
+  </article>
+<!-- docs:toc -->
+  <aside class="toc" aria-label="On this page">
+    <p class="label">On this page</p>
+    <ul>
+      <li><a href="#setup">Create from the starter</a></li>
+      <li><a href="#layout">What is inside</a></li>
+      <li><a href="#rename">Rename before the first deploy</a></li>
+      <li><a href="#link">Working on the kit and an app side by side</a></li>
+      <li><a href="#entry-points">The seven entry points</a></li>
+    </ul>
+  </aside>
+<!-- /docs:toc -->
+</div>
+<script src="docs.js"></script>
+</body>
+</html>

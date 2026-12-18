@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <a href="https://peetzweg.github.io/spaces-kit/">Website</a> · <a href="docs/protocol.md">Wire protocol</a> · <a href="templates/starter">Starter</a> · <a href="#faq">FAQ</a> · <a href="packages/spaces/CHANGELOG.md">Changelog</a>
+  <a href="https://peetzweg.github.io/spaces-kit/">Website</a> · <a href="https://peetzweg.github.io/spaces-kit/docs/">Docs</a> · <a href="docs/protocol.md">Wire protocol</a> · <a href="templates/starter">Starter</a> · <a href="#faq">FAQ</a> · <a href="packages/spaces/CHANGELOG.md">Changelog</a>
 </p>
 
 Shared spaces for local-first PWAs, on Cloudflare Durable Objects. A space is a todo list, a group that splits costs, a trip being planned: something a few people change together. People join through invite links and pick a name. **Nobody needs an account.**
@@ -31,6 +31,14 @@ pnpm add spaces-kit
 - **[Memory Mix](https://memorymix.pages.dev)**: a few photos from each friend, made into a slideshow you watch together. It ends on the date you pick.
 
 ## Concepts
+
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/architecture-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/brand/architecture-light.svg">
+    <img src="docs/brand/architecture-light.svg" width="100%" alt="How a space works: devices keep local copies in IndexedDB or files and sync ordered ops over WebSockets with one Cloudflare Durable Object and its own SQLite database.">
+  </picture>
+</p>
 
 **Space.** One Durable Object with its own SQLite database: the members, the invites, and an append-only log of ops. An app needs one Durable Object class and nothing else. No D1, no KV, no secrets.
 
@@ -51,6 +59,14 @@ pnpm add spaces-kit
 **Roles.** `owner` > `admin` > `editor` > `viewer`. The kit enforces them for its own ops (inviting, removing, renaming, roles). What a role may do with the app's ops is the app's `canApply`.
 
 **Links.** All look like `/join/<spaceId>#<token>`. The token is after the `#`, so it never reaches a server log. The space stores a hash of it.
+
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/links-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/brand/links-light.svg">
+    <img src="docs/brand/links-light.svg" width="100%" alt="Invite links place the token after # so it never reaches server logs. Five kinds: personal (1 use, 7 days), claim (1 use, 7 days), group (50 uses, 24 hours), view (unlimited watchers, 30 days), device (1 use, 1 hour).">
+  </picture>
+</p>
 
 | Kind | For | Lifetime |
 | --- | --- | --- |
@@ -214,6 +230,14 @@ They go into the log like the app's ops and count toward `maxOps` and `maxBytes`
 Two more are written by the space itself, never pushed: `member.join` (`{ by, was? }`: someone came in through a link, as a new member, or taking over a placeholder, or back after leaving) and `member.claim` (`{ by }`: a member continues on another device; the old one is signed out). The author is the member it's about, `by` who made the link. They're informational: the member list doesn't come from them, a reducer can ignore them, and an app shows them in its activity feed if it likes. Details in `docs/protocol.md` ("Joins and claims in the log").
 
 ## Client
+
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/lifecycle-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/brand/lifecycle-light.svg">
+    <img src="docs/brand/lifecycle-light.svg" width="100%" alt="Local-first lifecycle: 1. Start locally in IndexedDB, 2. Publish and share a link on first share, 3. Sync live or offline by folding confirmed ops in seq order with pending local ops on top.">
+  </picture>
+</p>
 
 ```ts
 import { createLocalSpace, openSpace, shareSpace } from "spaces-kit/client";
@@ -497,7 +521,7 @@ The kit, its example app and the starter. Open Cost Split, a real app on the kit
 | `docs/protocol.md` | The wire protocol, for clients in other languages |
 | `docs/NEXT.md` | Where things stand and what's next |
 | `site` | The website, plain files served by GitHub Pages (`.github/workflows/pages.yml`) |
-| `docs/brand` | The mark and the pictures at the top of this page |
+| `docs/brand` | The mark, hero, and diagrams embedded in this README |
 
 ```sh
 pnpm install

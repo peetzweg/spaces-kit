@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head><!-- docs:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limits · spaces-kit docs</title>
+<meta name="description" content="Every limit a space has, what happens when it is hit, what a full space still takes, and what the limits don't bound.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://peetzweg.github.io/spaces-kit/docs/limits.html">
+<meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="spaces-kit">
+<meta property="og:title" content="Limits">
+<meta property="og:description" content="Every limit a space has, what happens when it is hit, what a full space still takes, and what the limits don't bound.">
+<meta property="og:url" content="https://peetzweg.github.io/spaces-kit/docs/limits.html">
+<meta property="og:image" content="https://peetzweg.github.io/spaces-kit/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="spaces-kit. Shared spaces for local-first PWAs. Nobody needs an account.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Limits">
+<meta name="twitter:description" content="Every limit a space has, what happens when it is hit, what a full space still takes, and what the limits don't bound.">
+<meta name="twitter:image" content="https://peetzweg.github.io/spaces-kit/og.png">
+<meta name="twitter:image:alt" content="spaces-kit. Shared spaces for local-first PWAs. Nobody needs an account.">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script>(function(){var t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="docs.css">
+<!-- /docs:head --></head>
+<body>
+<!-- docs:header -->
+<header class="nav wrap">
+  <a class="brand" href="../" aria-label="spaces-kit">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M28 16A12 12 0 1 1 16 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="13" cy="19" r="2.25" fill="currentColor"/><circle cx="26" cy="6" r="2.35" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    <svg class="wordmark" viewBox="-2.1 -32.6 208.87 45.2" aria-hidden="true"><path d="M8.94 -18.08A5 5 0 1 0 5 -10A5 5 0 1 1 1.06 -1.92M18.8 -20V10.5M18.8 -10a10 10 0 1 1 20 0a10 10 0 1 1 -20 0M66.6 -10a10 10 0 1 1 -20 0a10 10 0 1 1 20 0M66.6 -20V0M92.87 -17.07A10 10 0 1 0 92.87 -2.93M99.67 -10H119.67A10 10 0 1 0 117.1 -3.31M136.81 -18.08A5 5 0 1 0 132.87 -10A5 5 0 1 1 128.93 -1.92M145.67 -10h7M161.47 -30.5V0M174.47 -20L161.47 -7.5M166.15 -12L175.67 0M184.47 -20V0M197.67 -28V0M192.67 -20h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="184.47" cy="-29.2" r="2.6" fill="currentColor"/></svg>
+  </a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="./" aria-current="page">Docs</a></li>
+      <li class="wide"><a href="protocol.html">Protocol</a></li>
+      <li class="wide"><a href="https://www.npmjs.com/package/spaces-kit">npm</a></li>
+      <li><a href="https://github.com/peetzweg/spaces-kit">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+<!-- /docs:header -->
+<div class="docs wrap">
+<!-- docs:side -->
+  <details class="side" id="side" open>
+    <summary><span class="label"><b>Docs</b> Limits</span><span class="label">Menu</span></summary>
+    <nav aria-label="Docs">
+      <h2>Start</h2>
+      <ul>
+        <li><a href="./">Why spaces-kit</a></li>
+        <li><a href="start.html">Quick start</a></li>
+      </ul>
+      <h2>Concepts</h2>
+      <ul>
+        <li><a href="concepts.html">Spaces, ops and sync</a></li>
+        <li><a href="members.html">Members and roles</a></li>
+        <li><a href="links.html">Invite links</a></li>
+        <li><a href="devices.html">Another device</a></li>
+      </ul>
+      <h2>Build</h2>
+      <ul>
+        <li><a href="server.html">The server</a></li>
+        <li><a href="client.html">Client and React</a></li>
+        <li><a href="other-clients.html">CLI, bots, other apps</a></li>
+        <li><a href="testing.html">Testing</a></li>
+        <li><a href="changing-ops.html">Changing ops later</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="limits.html" aria-current="page">Limits</a></li>
+        <li><a href="protocol.html">Wire protocol</a></li>
+        <li><a href="not-yet.html">Not yet, and known gaps</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="https://github.com/peetzweg/spaces-kit/blob/main/packages/spaces/CHANGELOG.md">Changelog <span class="ext" aria-hidden="true">↗</span></a></li>
+      </ul>
+    </nav>
+  </details>
+<!-- /docs:side -->
+  <article id="top">
+    <p class="label"><b>Reference</b>&ensp;Limits</p>
+    <h1>Limits</h1>
+    <p class="lead">Every space is bounded by caps and counts, not by in-memory rate limits alone. Here is every default limit, what a full space still accepts, what happens at the door, and the three things these limits don't bound.</p>
+
+    <h2 id="defaults">Per-space defaults (<code>SPACE_DEFAULTS</code>)</h2>
+    <p>Every limit and switch below lives in <code>SPACE_DEFAULTS</code>. Override <code>config</code> on your <code>SpaceDO</code> subclass to raise or lower any of them — for example <code>protected override readonly config = { ...SPACE_DEFAULTS, maxMembers: 50 }</code>. See <a href="server.html">The server</a> for the full subclass surface.</p>
+
+    <div class="table key">
+      <table>
+        <thead><tr><th>Setting</th><th>Default</th><th>When it's hit</th></tr></thead>
+        <tbody>
+          <tr><td><code>maxOpBytes</code></td><td>16 KB of JSON, in bytes</td><td>Rejected: <code>"body too large"</code>.</td></tr>
+          <tr><td><code>opsPerMinute</code>, <code>opsBurst</code></td><td>120 / min, 600 at once, per member</td><td>Not rejected: the client is told <code>busy</code>, keeps the ops, and pushes them again after the wait.</td></tr>
+          <tr><td><code>maxOps</code></td><td>100 000 ops in the log, of every kind</td><td>The space is full: app ops are rejected (<code>"this space is full"</code>). See <a href="#full-space">A full space</a>.</td></tr>
+          <tr><td><code>maxBytes</code></td><td>100 MB of SQLite (log and app tables)</td><td>Same as <code>maxOps</code>.</td></tr>
+          <tr><td><code>maxMembers</code></td><td>200 members and placeholders</td><td>Joining as someone new, coming back after leaving, and <code>member.add</code> are refused. People who left or were removed don't count.</td></tr>
+          <tr><td><code>maxLinks</code></td><td>200 invite, claim, and view links that still work, per space</td><td>One more is refused (<code>409</code>) until one is used, expires, or is revoked.</td></tr>
+          <tr><td><code>maxLinksPerMember</code></td><td>20 links that still work, per member who made them</td><td>Invite, claim, and view links: refused (<code>409</code>). Device links, counted apart: revokes that member's oldest.</td></tr>
+          <tr><td><code>viewersSeeMembers</code></td><td><code>false</code></td><td>Whether view-link watchers receive the member list.</td></tr>
+          <tr><td><code>inviteRole</code></td><td><code>"admin"</code></td><td>Lowest role that may invite and add placeholders. See <a href="links.html#making">Invite links</a>.</td></tr>
+          <tr><td><code>claimRole</code></td><td><code>"admin"</code></td><td>Lowest role that may make a claim link for someone who has joined or left. Only counts for roles that may invite.</td></tr>
+          <tr><td><code>deleteUnusedAfterMs</code></td><td>30 days (<code>UNUSED_AFTER_MS</code>)</td><td>Unused spaces delete themselves after this duration. Set to <code>false</code> to disable.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="fixed">Fixed limits</h2>
+    <p>A handful of structural limits are fixed across the kit so apps cannot accidentally leave a hole or blow a frame size:</p>
+    <ul>
+      <li><span><strong>100 ops per push.</strong> <span class="more">Any extra ops in the same <code>push</code> message come back as <code>busy</code> to retry.</span></span></li>
+      <li><span><strong>10 device keys per member.</strong> <span class="more">An eleventh takes the oldest key away. A socket that device already has open lasts until it drops; only a claim link closes sockets immediately.</span></span></li>
+      <li><span><strong>500 ops or ~1 MB per catch-up page.</strong> <span class="more">Larger logs stream across multiple <code>ops</code> / <code>more</code> round-trips.</span></span></li>
+      <li><span><strong>100 dead links and 20 taken-back keys remembered per member.</strong> <span class="more">Covers every device a claim or removal could sign out (10 at most) and lets late clicks see why a link died without unbounded growth.</span></span></li>
+      <li><span><strong>20 self-renames per day (UTC).</strong> <span class="more"><code>SELF_RENAMES_PER_DAY</code> limits <code>member.name</code> for yourself. Counted in the space's SQLite table so it does not reset on hibernation.</span></span></li>
+      <li><span><strong>2 KB for <code>space.info</code>, 40 chars for display names, 280 chars for notes.</strong> <span class="more"><code>MAX_INFO_BYTES</code> caps <code>space.info</code> (shown on invite previews); <code>cleanName</code> strips control and bidi characters and truncates at 40 characters.</span></span></li>
+      <li><span><strong>Full-space admin reserve: 1000 ops and 1 MB.</strong> <span class="more"><code>FULL_RESERVE_OPS</code> and <code>FULL_RESERVE_BYTES</code> sit above <code>maxOps</code> and <code>maxBytes</code> so admins can always wind a full space down.</span></span></li>
+    </ul>
+
+    <h2 id="full-space">A full space and its reserve</h2>
+    <p>A space is <strong>full</strong> once its log reaches <code>maxOps</code> (100 000) or its SQLite database reaches <code>maxBytes</code> (100 MB). Nothing is ever deleted from a log, so a full space stays full. From that point on, it accepts only what it needs to be looked after — and nothing else.</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 660 272" role="img" aria-labelledby="cap-fig-t cap-fig-d">
+        <title id="cap-fig-t">Space capacity, admin reserve, and always-accepted cleanup</title>
+        <desc id="cap-fig-d">Capacity bar from 0 to maxOps (100 000) or maxBytes (100 MB) for normal writes, followed by a fixed admin reserve of 1000 ops or 1 MB for settings and roles, followed by always-accepted cleanup ops member.remove and space.owner.</desc>
+
+        <!-- Scale labels -->
+        <text x="0" y="18" class="m">0</text>
+        <text x="394" y="18" text-anchor="end" class="up">maxOps (100 000) / maxBytes (100 MB)</text>
+        <text x="528" y="18" text-anchor="end" class="m">+1000 / +1 MB</text>
+        <text x="660" y="18" text-anchor="end" class="m">∞</text>
+
+        <!-- Three bar segments -->
+        <rect x="0" y="30" width="394" height="36" rx="10" class="bar"/>
+        <text x="197" y="52" text-anchor="middle" class="inv up">Normal capacity</text>
+
+        <rect x="400" y="30" width="128" height="36" rx="10" class="hollow" stroke-width="1.5"/>
+        <text x="464" y="52" text-anchor="middle" class="up">Admin reserve</text>
+
+        <rect x="534" y="30" width="126" height="36" rx="10" class="sunk"/>
+        <rect x="534" y="30" width="126" height="36" rx="10" class="hair" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="597" y="52" text-anchor="middle" class="up">Cleanup</text>
+
+        <!-- Connectors to the three callout cards -->
+        <line x1="104" y1="66" x2="104" y2="102" class="ink" stroke-width="1.5"/>
+        <circle cx="104" cy="102" r="4" class="dot"/>
+
+        <path d="M464 66 V84 H330 V102" class="ink" stroke-width="1.5"/>
+        <circle cx="330" cy="102" r="4" class="hollow" stroke-width="1.8"/>
+
+        <path d="M597 66 V84 H556 V102" class="ink" stroke-width="1.5"/>
+        <circle cx="556" cy="102" r="4" class="dot"/>
+
+        <!-- Card 1: Normal -->
+        <rect x="0" y="114" width="208" height="148" rx="18" class="bg"/>
+        <text x="16" y="142" class="s">Up to the cap</text>
+        <text x="16" y="166" class="m">All app ops, kit ops,</text>
+        <text x="16" y="184" class="m">new joins, invites.</text>
+        <text x="16" y="212">At cap → rejected</text>
+        <text x="16" y="230" class="m">"this space is full"</text>
+        <text x="16" y="248" class="m">(new joins: 403)</text>
+
+        <!-- Card 2: Admin reserve -->
+        <rect x="226" y="114" width="208" height="148" rx="18" class="bg"/>
+        <text x="242" y="142" class="s">Admin reserve</text>
+        <text x="242" y="166" class="m">+1000 ops / +1 MB.</text>
+        <text x="242" y="184" class="m">space.title, info,</text>
+        <text x="242" y="202" class="m">member.role, naming</text>
+        <text x="242" y="220" class="m">placeholders (admin).</text>
+        <text x="242" y="248">Claim &amp; device ok</text>
+
+        <!-- Card 3: Always accepted -->
+        <rect x="452" y="114" width="208" height="148" rx="18" class="bg"/>
+        <text x="468" y="142" class="s">Always accepted</text>
+        <text x="468" y="166" class="m">member.remove &amp;</text>
+        <text x="468" y="184" class="m">space.owner (leave,</text>
+        <text x="468" y="202" class="m">remove, hand over).</text>
+        <text x="468" y="230">No size cap</text>
+        <text x="468" y="248" class="m">Export &amp; delete work.</text>
+      </svg>
+      <figcaption><span class="label">Capacity &amp; reserve (not to scale)</span>The reserve is 1% of the default cap: fixed so an app can't forget to set it, big enough to wind a space down, and too small to keep working in.</figcaption>
+    </figure>
+
+    <div class="table">
+      <table>
+        <thead><tr><th>In a full space</th><th>Behavior</th></tr></thead>
+        <tbody>
+          <tr><td>The app's ops</td><td>Rejected.</td></tr>
+          <tr><td><code>member.add</code>, and <code>member.name</code> for yourself</td><td>Rejected.</td></tr>
+          <tr><td><code>space.title</code>, <code>space.info</code>, <code>member.role</code>, <code>member.name</code> for a placeholder (from an admin or the owner)</td><td>Accepted on the reserve: <code>1000</code> ops and <code>1 MB</code> above the caps, for all of them together, then rejected. Its megabyte is measured on the whole database, so what any member still writes above the cap (device links, keys) uses it up too; removing people then still works, changing roles doesn't.</td></tr>
+          <tr><td><code>member.remove</code> (removing, leaving), <code>space.owner</code></td><td>Always accepted, whatever the size: a full space can be cleaned up, left, and handed over to someone who is or was in it. Because it takes no new member, an owner who was always alone can only export and delete it.</td></tr>
+          <tr><td>Someone new joining</td><td>Refused (<code>403</code>), the link stays unused. Another device, a claim link, and joining as a placeholder (<code>as</code>) still work.</td></tr>
+          <tr><td>Making links</td><td>At <code>maxBytes</code>: no invite and no view link (<code>403</code>). Device links and claim links are still made.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Every refusal returns the sentence <code>"this space is full"</code> — as a <code>reject</code> on the socket or a <code>403</code> over HTTP — so an app that shows the server's messages needs no extra handling. An app's own <code>canApplySystem</code> still runs before these checks.</p>
+
+    <h2 id="links">Link limits and counting</h2>
+    <p>Links are rows the space stores in SQLite, so they are counted and rate-limited just like ops (see also <a href="links.html#limits">Invite links</a>):</p>
+    <ul>
+      <li><span><strong>Creation rate:</strong> <span class="more">making a link of any kind is counted per member with <code>opsPerMinute</code> (120/min) and <code>opsBurst</code> (600), in a bucket separate from ops. Over it returns <code>429</code> with <code>Retry-After</code> (seconds).</span></span></li>
+      <li><span><strong>Working links:</strong> <span class="more">capped at <code>maxLinksPerMember</code> (20) per maker and <code>maxLinks</code> (200) per space across personal, claim, group, and view links (<code>409</code> when hit). "Still work" means what <code>api.invites</code> lists for an admin: a link whose maker left, was removed, or was demoted below what it grants reads as revoked and doesn't count (if promoted back before expiry, it works again). A new claim link for a member revokes the previous one, so it never counts twice.</span></span></li>
+      <li><span><strong>Device links:</strong> <span class="more">counted apart from invites (20 per member) because every member — viewers included — and automatic iOS handoffs make them. A 21st revokes that member's oldest device link. Device links are never refused for count or for space size, only for rate (<code>createTransferLink</code> and <code>postHandoff</code> throw that <code>429</code> like any call). A device link stores no <code>forName</code> and no <code>note</code>.</span></span></li>
+      <li><span><strong>Dead links remembered:</strong> <span class="more">used, revoked, and expired links are kept for 30 days past their expiry (1 day for device links) and at most the newest 100 dead ones per member, so late clicks get a clear reason while a make-and-revoke loop cannot accumulate rows.</span></span></li>
+    </ul>
+    <p>Whoever may invite can come back as someone new and start over with a count of their own. That is bounded by the caps: each new member adds two lines to the log, and a space at <code>maxBytes</code> makes no invites.</p>
+
+    <h2 id="door">At the door</h2>
+    <p>Three mechanisms protect the Worker before anyone is inside a space:</p>
+
+    <h3>New spaces (<code>kit:create-limiter</code>)</h3>
+    <p>Creating a space is the one thing a stranger can make the server store. By default, creation is limited to <strong>3 new spaces per IP address</strong> (IPv6: per <code>/64</code>) in any rolling 60 minutes. Over the limit, the server responds with <code>429</code> and <code>Retry-After</code> (in seconds), and the client helper <code>isCreateLimit(error)</code> returns the minutes to show (e.g. <em>"You can make another group in 23 minutes"</em>).</p>
+    <p>The count is exact. It lives in one small Durable Object of your class named <code>kit:create-limiter</code> (not a valid space id, so no route can reach it) and costs one extra row written per new space; IP addresses are kept only for the hour they count in. Requests from the loopback address (a local dev server) are not counted.</p>
+    <p>The day's total across all IPs is an alarm, not a wall: at <strong>2000</strong> new spaces in a UTC day (and at each further multiple), the Worker logs <code>{ event: "spaces.create.daily-alert", created, perDay, day }</code> at warning level for an alert to pick up, and creating continues. Override or disable both in <code>handleSpacesApi</code>:</p>
+
+    <div class="code">
+      <div class="code-head"><span class="label">Changing the create limit</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code>handleSpacesApi(request, env, env.SPACE, {
+  createLimit: { perIpPerHour: 10, perDay: 5000 }, <span class="c">// or createLimit: false</span>
+});</code></pre>
+    </div>
+
+    <h3>Unused spaces (30-day self-delete)</h3>
+    <p>A space deletes itself <strong>30 days</strong> after it was created on the server if, by then, nobody but its creator has ever joined and no entry was ever added (see <a href="protocol.html#unused">Unused spaces</a> in the wire protocol). The space's alarm is scheduled on creation and re-checks when it fires. Override <code>config.deleteUnusedAfterMs</code> to change the duration (<code>false</code> disables it), and override <code>countsAsUse(op)</code> to choose which ops count as use (default: app ops, not <code>space.*</code> or <code>member.*</code>; joining always counts).</p>
+    <p>The client keeps the date in <code>LocalSpace.expiresAt</code> while it applies, reports <code>denied: "unused"</code> once the space is gone, and automatically recreates the space on the server if this device still holds entries it could not send in time. Tell people where they create a space.</p>
+
+    <h3>Previewing and joining (<code>SPACES_ANON_LIMIT</code>)</h3>
+    <p>Previewing and joining store nothing, so an approximate rate limit is enough: an optional Cloudflare <a href="https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/">Workers Rate Limiting</a> binding named <code>SPACES_ANON_LIMIT</code>, counted per IP. Because it is per Cloudflare location and approximate (measured: a 20/min limit let 42 of 60 quick requests through), it is not used for creating spaces.</p>
+
+    <div class="code">
+      <div class="code-head"><span class="label">wrangler.jsonc</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code>"ratelimits": [{ "name": "SPACES_ANON_LIMIT", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } }]</code></pre>
+    </div>
+
+    <p>Many people can share one IP (mobile networks, offices), so neither limit should be tight. Nothing is stored for a space id that was never created — previews, joins, and sockets for made-up ids are answered from an empty object — and deleting a space removes everything it stored.</p>
+
+    <h2 id="unbounded">What the limits don't bound</h2>
+    <p>Per-member rates for ops and links live in memory, so they start fresh once a space has been idle long enough to hibernate: they slow traffic, and bound nothing by themselves. What bounds a space are the caps and counts above — log and size caps with the reserve, 20 self-renames a day stored in SQLite, link caps, 10 keys per member, and no new member in a full space.</p>
+    <p>Three things those limits do not bound, plainly:</p>
+
+    <div class="callout open">
+      <p class="label">Three things to know</p>
+      <p><strong>1. The member list.</strong> <code>maxMembers</code> counts who is in (<code>active</code> and <code>placeholder</code>). People who left or were removed stay in the list so old ops still resolve their names, and the whole list is sent to every device that connects. Whoever may invite can lengthen it by joining and leaving through links of their own — two log lines and one past member each time — until <code>maxOps</code> ends it.</p>
+      <p><strong>2. A full log still grows slowly through what is never refused.</strong> Removing someone, leaving, handing over (<code>space.owner</code>), and the log line a claim link writes when used are never refused for size. Leaving happens once per member; repeating takes the owner, an admin, or someone who may make claim links, and runs at the op and link rate. An owner handing the space back and forth with a second member of their own, or an admin making and opening claim links in a loop, can keep adding to it. The second costs more than log lines: a member brought back who makes device links and leaves again leaves those rows behind, about 37 KB per past member (measured).</p>
+      <p><strong>3. Under the caps, room is shared.</strong> Anyone who may write consumes the space everyone shares, at their rate: editors with the app's ops, and a viewer with 20 renames a day.</p>
+    </div>
+
+    <!-- docs:next -->
+    <a class="next" href="protocol.html">
+      <span><span class="label">Next</span><strong>Wire protocol</strong></span>
+      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14h18M15 6l8 8-8 8"/></svg>
+    </a>
+    <a class="prev" href="changing-ops.html">← Changing ops later</a>
+    <div class="meta"><span class="label">MIT licensed</span><a class="label" href="https://github.com/peetzweg/spaces-kit/blob/main/site/docs/limits.html">Edit this page on GitHub</a></div>
+    <!-- /docs:next -->
+  </article>
+<!-- docs:toc -->
+  <aside class="toc" aria-label="On this page">
+    <p class="label">On this page</p>
+    <ul>
+      <li><a href="#defaults">Per-space defaults (SPACE_DEFAULTS)</a></li>
+      <li><a href="#fixed">Fixed limits</a></li>
+      <li><a href="#full-space">A full space and its reserve</a></li>
+      <li><a href="#links">Link limits and counting</a></li>
+      <li><a href="#door">At the door</a></li>
+      <li><a href="#unbounded">What the limits don't bound</a></li>
+    </ul>
+  </aside>
+<!-- /docs:toc -->
+</div>
+<script src="docs.js"></script>
+</body>
+</html>

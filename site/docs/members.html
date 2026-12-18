@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head><!-- docs:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Members and roles · spaces-kit docs</title>
+<meta name="description" content="Members, their status, the four roles, placeholders and claim links: who may do what in a space.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://peetzweg.github.io/spaces-kit/docs/members.html">
+<meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="spaces-kit">
+<meta property="og:title" content="Members and roles">
+<meta property="og:description" content="Members, their status, the four roles, placeholders and claim links: who may do what in a space.">
+<meta property="og:url" content="https://peetzweg.github.io/spaces-kit/docs/members.html">
+<meta property="og:image" content="https://peetzweg.github.io/spaces-kit/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="spaces-kit. Shared spaces for local-first PWAs. Nobody needs an account.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Members and roles">
+<meta name="twitter:description" content="Members, their status, the four roles, placeholders and claim links: who may do what in a space.">
+<meta name="twitter:image" content="https://peetzweg.github.io/spaces-kit/og.png">
+<meta name="twitter:image:alt" content="spaces-kit. Shared spaces for local-first PWAs. Nobody needs an account.">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script>(function(){var t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="docs.css">
+<!-- /docs:head --></head>
+<body>
+<!-- docs:header -->
+<header class="nav wrap">
+  <a class="brand" href="../" aria-label="spaces-kit">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M28 16A12 12 0 1 1 16 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="13" cy="19" r="2.25" fill="currentColor"/><circle cx="26" cy="6" r="2.35" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    <svg class="wordmark" viewBox="-2.1 -32.6 208.87 45.2" aria-hidden="true"><path d="M8.94 -18.08A5 5 0 1 0 5 -10A5 5 0 1 1 1.06 -1.92M18.8 -20V10.5M18.8 -10a10 10 0 1 1 20 0a10 10 0 1 1 -20 0M66.6 -10a10 10 0 1 1 -20 0a10 10 0 1 1 20 0M66.6 -20V0M92.87 -17.07A10 10 0 1 0 92.87 -2.93M99.67 -10H119.67A10 10 0 1 0 117.1 -3.31M136.81 -18.08A5 5 0 1 0 132.87 -10A5 5 0 1 1 128.93 -1.92M145.67 -10h7M161.47 -30.5V0M174.47 -20L161.47 -7.5M166.15 -12L175.67 0M184.47 -20V0M197.67 -28V0M192.67 -20h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="184.47" cy="-29.2" r="2.6" fill="currentColor"/></svg>
+  </a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="./" aria-current="page">Docs</a></li>
+      <li class="wide"><a href="protocol.html">Protocol</a></li>
+      <li class="wide"><a href="https://www.npmjs.com/package/spaces-kit">npm</a></li>
+      <li><a href="https://github.com/peetzweg/spaces-kit">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+<!-- /docs:header -->
+<div class="docs wrap">
+<!-- docs:side -->
+  <details class="side" id="side" open>
+    <summary><span class="label"><b>Docs</b> Members and roles</span><span class="label">Menu</span></summary>
+    <nav aria-label="Docs">
+      <h2>Start</h2>
+      <ul>
+        <li><a href="./">Why spaces-kit</a></li>
+        <li><a href="start.html">Quick start</a></li>
+      </ul>
+      <h2>Concepts</h2>
+      <ul>
+        <li><a href="concepts.html">Spaces, ops and sync</a></li>
+        <li><a href="members.html" aria-current="page">Members and roles</a></li>
+        <li><a href="links.html">Invite links</a></li>
+        <li><a href="devices.html">Another device</a></li>
+      </ul>
+      <h2>Build</h2>
+      <ul>
+        <li><a href="server.html">The server</a></li>
+        <li><a href="client.html">Client and React</a></li>
+        <li><a href="other-clients.html">CLI, bots, other apps</a></li>
+        <li><a href="testing.html">Testing</a></li>
+        <li><a href="changing-ops.html">Changing ops later</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="limits.html">Limits</a></li>
+        <li><a href="protocol.html">Wire protocol</a></li>
+        <li><a href="not-yet.html">Not yet, and known gaps</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="https://github.com/peetzweg/spaces-kit/blob/main/packages/spaces/CHANGELOG.md">Changelog <span class="ext" aria-hidden="true">↗</span></a></li>
+      </ul>
+    </nav>
+  </details>
+<!-- /docs:side -->
+  <article id="top">
+    <p class="label"><b>Concepts</b>&ensp;Members and roles</p>
+    <h1>Members and roles</h1>
+    <p class="lead">A member exists only inside one space: a random id that never changes, a display name, a role, and a status. Devices prove membership with a per-space member key instead of an account.</p>
+
+    <h2 id="members">Members and statuses</h2>
+    <p>Each member row has <code>{ id, name, role, status, joinedAt }</code>. Because <code>id</code> is random and permanent for that space, apps can safely reference it inside op bodies (who paid an expense, who a task is assigned to).</p>
+    <p>Display names are free text chosen per space, not unique, and cleaned by <code>cleanName</code> (NFC normalized, control and text-direction characters removed, spaces collapsed, at most 40 characters). Members can rename themselves with <code>member.name</code> up to 20 times per UTC day (<code>SELF_RENAMES_PER_DAY</code>).</p>
+
+    <div class="table key">
+      <table>
+        <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>active</code></td><td>Joined, with at least one device key. Counts toward <code>maxMembers</code>.</td></tr>
+          <tr><td><code>placeholder</code></td><td>A name added before the person joins (<code>member.add</code>: "Anna, not joined yet"). Usable in op bodies immediately; nobody can act as them until they claim it. Counts toward <code>maxMembers</code>.</td></tr>
+          <tr><td><code>left</code></td><td>Tombstone written when a member leaves. Their keys and links stop working, while the row stays so old ops still show their name ("left, but still owes 12 €"). Does not count toward <code>maxMembers</code>.</td></tr>
+          <tr><td><code>removed</code></td><td>Tombstone written when an admin removes a member. Keys and links stop working immediately; the row stays for history. Does not count toward <code>maxMembers</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Use <code>isPresent(member)</code> from <code>spaces-kit/protocol</code> to test whether a member is still part of the space (<code>active</code> or <code>placeholder</code>) rather than a tombstone.</p>
+
+    <h2 id="roles">The four roles</h2>
+    <p>Every space uses the same four-level hierarchy exported as <code>RANK</code> in <code>spaces-kit/protocol</code>: <code>owner</code> (3) &gt; <code>admin</code> (2) &gt; <code>editor</code> (1) &gt; <code>viewer</code> (0). The kit enforces these roles for its own ops and invite endpoints; what each role may do with your app's ops is up to your <a href="server.html#can-apply"><code>canApply</code></a>.</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 660 198" role="img" aria-labelledby="roles-fig-t roles-fig-d">
+        <title id="roles-fig-t">Role hierarchy from owner down to viewer</title>
+        <desc id="roles-fig-d">owner (rank 3) is above admin (rank 2), above editor (rank 1), above viewer (rank 0). Solid dots represent rank level; arrows show strict ordering.</desc>
+
+        <!-- Card 1: owner -->
+        <rect x="0" y="14" width="147" height="170" rx="20" class="bg"/>
+        <circle cx="20" cy="38" r="3.5" class="dot"/>
+        <circle cx="32" cy="38" r="3.5" class="dot"/>
+        <circle cx="44" cy="38" r="3.5" class="dot"/>
+        <circle cx="56" cy="38" r="3.5" class="dot"/>
+        <text x="133" y="42" text-anchor="end" class="m">RANK 3</text>
+        <text x="16" y="74" class="big">owner</text>
+        <line x1="16" y1="88" x2="131" y2="88" class="hair" stroke-width="1"/>
+        <text x="16" y="110">Delete space</text>
+        <text x="16" y="128">Hand over</text>
+        <text x="16" y="146">Manage admins</text>
+        <text x="16" y="166" class="m">Cannot leave</text>
+
+        <!-- Chevron 1->2 -->
+        <path d="M155 92 L163 99 L155 106" class="ink" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Card 2: admin -->
+        <rect x="171" y="14" width="147" height="170" rx="20" class="bg"/>
+        <circle cx="191" cy="38" r="3.5" class="dot"/>
+        <circle cx="203" cy="38" r="3.5" class="dot"/>
+        <circle cx="215" cy="38" r="3.5" class="dot"/>
+        <circle cx="227" cy="38" r="3.5" class="hollow" stroke-width="1.5"/>
+        <text x="304" y="42" text-anchor="end" class="m">RANK 2</text>
+        <text x="187" y="74" class="big">admin</text>
+        <line x1="187" y1="88" x2="302" y2="88" class="hair" stroke-width="1"/>
+        <text x="187" y="110">Title &amp; info</text>
+        <text x="187" y="128">Export JSON</text>
+        <text x="187" y="146">Invites, roles</text>
+        <text x="187" y="166" class="m">Roles below</text>
+
+        <!-- Chevron 2->3 -->
+        <path d="M326 92 L334 99 L326 106" class="ink" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Card 3: editor -->
+        <rect x="342" y="14" width="147" height="170" rx="20" class="bg"/>
+        <circle cx="362" cy="38" r="3.5" class="dot"/>
+        <circle cx="374" cy="38" r="3.5" class="dot"/>
+        <circle cx="386" cy="38" r="3.5" class="hollow" stroke-width="1.5"/>
+        <circle cx="398" cy="38" r="3.5" class="hollow" stroke-width="1.5"/>
+        <text x="475" y="42" text-anchor="end" class="m">RANK 1</text>
+        <text x="358" y="74" class="big">editor</text>
+        <line x1="358" y1="88" x2="473" y2="88" class="hair" stroke-width="1"/>
+        <text x="358" y="110">App ops*</text>
+        <text x="358" y="128">Device links</text>
+        <text x="358" y="146">Rename self</text>
+        <text x="358" y="166" class="m">inviteRole opt</text>
+
+        <!-- Chevron 3->4 -->
+        <path d="M497 92 L505 99 L497 106" class="ink" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Card 4: viewer -->
+        <rect x="513" y="14" width="147" height="170" rx="20" class="bg"/>
+        <circle cx="533" cy="38" r="3.5" class="dot"/>
+        <circle cx="545" cy="38" r="3.5" class="hollow" stroke-width="1.5"/>
+        <circle cx="557" cy="38" r="3.5" class="hollow" stroke-width="1.5"/>
+        <circle cx="569" cy="38" r="3.5" class="hollow" stroke-width="1.5"/>
+        <text x="646" y="42" text-anchor="end" class="m">RANK 0</text>
+        <text x="529" y="74" class="big">viewer</text>
+        <line x1="529" y1="88" x2="644" y2="88" class="hair" stroke-width="1"/>
+        <text x="529" y="110">Read live</text>
+        <text x="529" y="128">Device links</text>
+        <text x="529" y="146">Rename self</text>
+        <text x="529" y="166" class="m">Read-only*</text>
+      </svg>
+      <figcaption><span class="label">RANK in spaces-kit/protocol</span>Each space has one <code>owner</code>. Admins manage roles strictly below their own, so only the owner can promote or remove admins. <code>*</code> What <code>editor</code> and <code>viewer</code> may do with app ops is decided by your <code>canApply</code>.</figcaption>
+    </figure>
+
+    <p>Under the default configuration (<code>SPACE_DEFAULTS</code>, where <code>inviteRole</code> and <code>claimRole</code> are <code>"admin"</code>), kit permissions break down as follows:</p>
+
+    <div class="table">
+      <table>
+        <thead>
+          <tr>
+            <th>Kit action</th>
+            <th class="c">Owner</th>
+            <th class="c">Admin</th>
+            <th class="c">Editor</th>
+            <th class="c">Viewer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Delete space (<code>DELETE</code>)</td><td class="yes" aria-label="Yes"></td><td class="no" aria-label="No"></td><td class="no" aria-label="No"></td><td class="no" aria-label="No"></td></tr>
+          <tr><td>Hand over ownership (<code>space.owner</code>)</td><td class="yes" aria-label="Yes"></td><td class="no" aria-label="No"></td><td class="no" aria-label="No"></td><td class="no" aria-label="No"></td></tr>
+          <tr><td>Promote, demote, or remove admins</td><td class="yes" aria-label="Yes"></td><td class="no" aria-label="No"></td><td class="no" aria-label="No"></td><td class="no" aria-label="No"></td></tr>
+          <tr><td>Change <code>space.title</code> and <code>space.info</code></td><td class="yes" aria-label="Yes"></td><td class="yes" aria-label="Yes"></td><td class="no" aria-label="No"></td><td class="no" aria-label="No"></td></tr>
+          <tr><td>Export space JSON (<code>GET /export</code>)</td><td class="yes" aria-label="Yes"></td><td class="yes" aria-label="Yes"></td><td class="no" aria-label="No"></td><td class="no" aria-label="No"></td></tr>
+          <tr><td>Change roles or remove members below own role</td><td class="yes" aria-label="Yes"></td><td class="yes" aria-label="Yes"></td><td class="no" aria-label="No"></td><td class="no" aria-label="No"></td></tr>
+          <tr><td>Create, list, revoke invites &amp; add placeholders (default)</td><td class="yes" aria-label="Yes"></td><td class="yes" aria-label="Yes"></td><td class="no" aria-label="No"></td><td class="no" aria-label="No"></td></tr>
+          <tr><td>Create own device / transfer links</td><td class="yes" aria-label="Yes"></td><td class="yes" aria-label="Yes"></td><td class="yes" aria-label="Yes"></td><td class="yes" aria-label="Yes"></td></tr>
+          <tr><td>Rename self (<code>member.name</code>, 20/day)</td><td class="yes" aria-label="Yes"></td><td class="yes" aria-label="Yes"></td><td class="yes" aria-label="Yes"></td><td class="yes" aria-label="Yes"></td></tr>
+          <tr><td>Leave space (<code>POST /leave</code>, <code>member.remove</code>)</td><td class="no" aria-label="No"></td><td class="yes" aria-label="Yes"></td><td class="yes" aria-label="Yes"></td><td class="yes" aria-label="Yes"></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>An owner cannot leave directly: they must hand the space over with <code>space.owner</code> (which turns them into an <code>admin</code>) or delete the space with <code>DELETE</code>. Otherwise a space could end up with no owner able to delete it.</p>
+
+    <h2 id="keys">Member keys and authentication</h2>
+    <p>Instead of a cookie or session, a device holds a random <strong>member key</strong> for each space it belongs to. When creating or joining a space, the client generates both <code>memberId</code> (8–64 chars) and <code>key</code> (32–128 chars; at least 32 random bytes, base64url). The space stores only <code>SHA-256(key)</code>.</p>
+
+    <div class="code">
+      <div class="code-head"><span class="label">HTTP header &amp; WebSocket subprotocol</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code><span class="c">// HTTP requests</span>
+Authorization: Bearer &lt;memberId&gt;.&lt;key&gt;
+
+<span class="c">// WebSocket (browsers cannot set headers on WS, and URLs get logged)</span>
+Sec-WebSocket-Protocol: spaces.v1, key.&lt;memberId&gt;.&lt;key&gt;</code></pre>
+    </div>
+
+    <p>A member can have up to <strong>10 device keys</strong> at once — one per phone, browser, or CLI added through <a href="devices.html">transfer links</a>. Adding an 11th key drops the oldest one (its next HTTP request gets <code>403</code> with <code>code: "replaced"</code>; any open socket stays connected until it drops). To sign out every device of a member at once, sockets included, use a claim link.</p>
+    <p>The newest 20 removed or replaced keys per member are remembered so returning devices receive a final verdict (<code>removed</code> or <code>replaced</code>) instead of retrying forever. See <a href="protocol.html#identity">Wire protocol: Identity</a>.</p>
+
+    <h2 id="peer-groups">Equal groups: <code>inviteRole</code> and <code>claimRole</code></h2>
+    <p>Some apps have a natural hierarchy; others are peer groups where every friend in a trip should be able to invite another friend or add someone by name. Lower <code>inviteRole</code> and <code>claimRole</code> on your <code>SpaceDO</code> subclass:</p>
+
+    <div class="code">
+      <div class="code-head"><span class="label">worker/index.ts</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code>import { SPACE_DEFAULTS, SpaceDO } from "spaces-kit/server";
+
+export class ExpenseGroup extends SpaceDO&lt;Env&gt; {
+  protected override readonly config = {
+    ...SPACE_DEFAULTS,
+    inviteRole: "editor",
+    claimRole: "editor",
+  };
+}</code></pre>
+    </div>
+
+    <ul>
+      <li><span><strong><code>inviteRole: "editor"</code>:</strong> <span class="more">Editors can create <code>personal</code>, <code>group</code>, and <code>view</code> links, add and rename placeholders (<code>member.add</code>, <code>member.name</code>), and make claim links for <strong>placeholders</strong> — up to their own role at most. They list and revoke only the links they made; admins still see and revoke everyone's.</span></span></li>
+      <li><span><strong><code>claimRole: "editor"</code>:</strong> <span class="more">On top of <code>inviteRole</code>, editors can also make claim links for an <code>active</code> or <code>left</code> member at their own role at most ("send Anna her link again, she has a new phone"). Editors can never bring back someone who was <code>removed</code> by an admin, never make a claim link for themselves (use a device link), and nobody can claim the <code>owner</code>. <code>claimRole</code> only counts for roles already allowed to invite.</span></span></li>
+      <li><span><strong>Checked at use time:</strong> <span class="more">A link is checked when opened, not only when created. If its maker leaves, is removed, or is demoted below what the link grants, the link immediately reads as <code>revoked</code>.</span></span></li>
+    </ul>
+
+    <h2 id="placeholders">Placeholders and claim links</h2>
+    <p>You often need a person in a space before they ever open the app — adding "Anna" to split dinner, or assigning a chore before sending the link. Add them as a placeholder with <code>member.add</code>; the op's id becomes their permanent member id immediately, even offline:</p>
+
+    <div class="code">
+      <div class="code-head"><span class="label">Adding a placeholder and claiming it</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
+<pre><code><span class="c">// Works offline; usable in op bodies right away.</span>
+const annaId = await client.dispatch("member.add", { name: "Anna" });
+
+<span class="c">// Send Anna a personal claim link (1 use, 7 days).</span>
+const { url } = await createInvite(spaceId, { memberId: annaId });</code></pre>
+    </div>
+
+    <p>There are two ways a placeholder becomes an active member:</p>
+    <ul>
+      <li><span><strong>A personal claim link:</strong> <span class="more"><code>createInvite(spaceId, { memberId })</code> makes a single-use, 7-day link tied to that member. Only one claim link works per member at a time: creating a new one revokes the previous one automatically, so re-sending a link is always safe.</span></span></li>
+      <li><span><strong>An ordinary invite with <code>{ as: id }</code>:</strong> <span class="more">If Anna arrives via a group chat link instead, <code>preview.placeholders</code> lists unclaimed placeholders at or below the invite's role. Calling <code>joinSpace(link, name, { as: annaId })</code> (or <code>accept(name, { as: annaId })</code>) steps into that placeholder instead of creating a duplicate member. Only a <code>placeholder</code> can be taken this way, never an <code>active</code> member.</span></span></li>
+    </ul>
+
+    <p>Calling <code>createInvite(spaceId, { memberId })</code> for an <code>active</code> member is the lost-phone path: opening the link makes the new device that member and immediately signs out all previous keys (closing their sockets with <code>4003</code>, <code>code: "replaced"</code>). The same call also brings back a <code>left</code> or <code>removed</code> member (as themselves, subject to role permissions). Warn the user where the link is created that old devices will be signed out.</p>
+
+    <div class="callout">
+      <p class="label">The owner cannot be claimed</p>
+      <p>Nobody can make a claim link for the <code>owner</code>. An owner who wants a backup should add a second device with a <a href="devices.html">transfer link</a>, or hand the space over with <code>space.owner</code> before switching phones.</p>
+    </div>
+
+    <p>If someone opens a claim link on a device that is already in the space as a different member (for example, they joined via a group link by mistake instead of claiming their placeholder), the space refuses with <code>code: "other-member"</code> unless they explicitly confirm with <code>{ switchMember: true }</code>. See <a href="links.html#other-member">Invite links: When a device is already in the space</a>.</p>
+
+    <!-- docs:next -->
+    <a class="next" href="links.html">
+      <span><span class="label">Next</span><strong>Invite links</strong></span>
+      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14h18M15 6l8 8-8 8"/></svg>
+    </a>
+    <a class="prev" href="concepts.html">← Spaces, ops and sync</a>
+    <div class="meta"><span class="label">MIT licensed</span><a class="label" href="https://github.com/peetzweg/spaces-kit/blob/main/site/docs/members.html">Edit this page on GitHub</a></div>
+    <!-- /docs:next -->
+  </article>
+<!-- docs:toc -->
+  <aside class="toc" aria-label="On this page">
+    <p class="label">On this page</p>
+    <ul>
+      <li><a href="#members">Members and statuses</a></li>
+      <li><a href="#roles">The four roles</a></li>
+      <li><a href="#keys">Member keys and authentication</a></li>
+      <li><a href="#peer-groups">Equal groups: inviteRole and claimRole</a></li>
+      <li><a href="#placeholders">Placeholders and claim links</a></li>
+    </ul>
+  </aside>
+<!-- /docs:toc -->
+</div>
+<script src="docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head><!-- docs:head -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Not yet, and known gaps · spaces-kit docs</title>
+<meta name="description" content="What spaces-kit doesn't do in 1.x, why not yet, how it would fit, and the gaps that are known.">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://peetzweg.github.io/spaces-kit/docs/not-yet.html">
+<meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="spaces-kit">
+<meta property="og:title" content="Not yet, and known gaps">
+<meta property="og:description" content="What spaces-kit doesn't do in 1.x, why not yet, how it would fit, and the gaps that are known.">
+<meta property="og:url" content="https://peetzweg.github.io/spaces-kit/docs/not-yet.html">
+<meta property="og:image" content="https://peetzweg.github.io/spaces-kit/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="spaces-kit. Shared spaces for local-first PWAs. Nobody needs an account.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Not yet, and known gaps">
+<meta name="twitter:description" content="What spaces-kit doesn't do in 1.x, why not yet, how it would fit, and the gaps that are known.">
+<meta name="twitter:image" content="https://peetzweg.github.io/spaces-kit/og.png">
+<meta name="twitter:image:alt" content="spaces-kit. Shared spaces for local-first PWAs. Nobody needs an account.">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<script>(function(){var t=new URLSearchParams(location.search).get("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="docs.css">
+<!-- /docs:head --></head>
+<body>
+<!-- docs:header -->
+<header class="nav wrap">
+  <a class="brand" href="../" aria-label="spaces-kit">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M28 16A12 12 0 1 1 16 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="13" cy="19" r="2.25" fill="currentColor"/><circle cx="26" cy="6" r="2.35" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    <svg class="wordmark" viewBox="-2.1 -32.6 208.87 45.2" aria-hidden="true"><path d="M8.94 -18.08A5 5 0 1 0 5 -10A5 5 0 1 1 1.06 -1.92M18.8 -20V10.5M18.8 -10a10 10 0 1 1 20 0a10 10 0 1 1 -20 0M66.6 -10a10 10 0 1 1 -20 0a10 10 0 1 1 20 0M66.6 -20V0M92.87 -17.07A10 10 0 1 0 92.87 -2.93M99.67 -10H119.67A10 10 0 1 0 117.1 -3.31M136.81 -18.08A5 5 0 1 0 132.87 -10A5 5 0 1 1 128.93 -1.92M145.67 -10h7M161.47 -30.5V0M174.47 -20L161.47 -7.5M166.15 -12L175.67 0M184.47 -20V0M197.67 -28V0M192.67 -20h12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="184.47" cy="-29.2" r="2.6" fill="currentColor"/></svg>
+  </a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="./" aria-current="page">Docs</a></li>
+      <li class="wide"><a href="protocol.html">Protocol</a></li>
+      <li class="wide"><a href="https://www.npmjs.com/package/spaces-kit">npm</a></li>
+      <li><a href="https://github.com/peetzweg/spaces-kit">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+<!-- /docs:header -->
+<div class="docs wrap">
+<!-- docs:side -->
+  <details class="side" id="side" open>
+    <summary><span class="label"><b>Docs</b> Not yet, and known gaps</span><span class="label">Menu</span></summary>
+    <nav aria-label="Docs">
+      <h2>Start</h2>
+      <ul>
+        <li><a href="./">Why spaces-kit</a></li>
+        <li><a href="start.html">Quick start</a></li>
+      </ul>
+      <h2>Concepts</h2>
+      <ul>
+        <li><a href="concepts.html">Spaces, ops and sync</a></li>
+        <li><a href="members.html">Members and roles</a></li>
+        <li><a href="links.html">Invite links</a></li>
+        <li><a href="devices.html">Another device</a></li>
+      </ul>
+      <h2>Build</h2>
+      <ul>
+        <li><a href="server.html">The server</a></li>
+        <li><a href="client.html">Client and React</a></li>
+        <li><a href="other-clients.html">CLI, bots, other apps</a></li>
+        <li><a href="testing.html">Testing</a></li>
+        <li><a href="changing-ops.html">Changing ops later</a></li>
+      </ul>
+      <h2>Reference</h2>
+      <ul>
+        <li><a href="limits.html">Limits</a></li>
+        <li><a href="protocol.html">Wire protocol</a></li>
+        <li><a href="not-yet.html" aria-current="page">Not yet, and known gaps</a></li>
+        <li><a href="faq.html">FAQ</a></li>
+        <li><a href="https://github.com/peetzweg/spaces-kit/blob/main/packages/spaces/CHANGELOG.md">Changelog <span class="ext" aria-hidden="true">↗</span></a></li>
+      </ul>
+    </nav>
+  </details>
+<!-- /docs:side -->
+  <article id="top">
+    <p class="label"><b>Reference</b>&ensp;Not yet, and known gaps</p>
+    <h1>Not yet, and known gaps</h1>
+    <p class="lead">What spaces-kit deliberately leaves out of 1.0, how optional accounts and space wrap-up are designed to fit without breaking existing spaces, and the one known gap in the no-account model.</p>
+
+    <h2 id="not-in-1">Not in 1.0</h2>
+    <p>Each omission below is intentional. Either most apps do not need it yet, or adding it later will not force a migration of spaces stored today.</p>
+
+    <div class="table key">
+      <table>
+        <thead><tr><th>Feature</th><th>Why not yet</th></tr></thead>
+        <tbody>
+          <tr><td>Accounts, passkeys</td><td>Not needed to join, and most people use one device. Later an account is a synced keyring of member keys (one <code>UserDO</code> per account); spaces won't change. See <a href="#accounts">Accounts, later</a>.</td></tr>
+          <tr><td>Ephemeral channel (presence, live positions, typing)</td><td>Needs client-to-server messages that are never stored, with their own rate limits. <code>this.broadcast</code> covers server-to-client today.</td></tr>
+          <tr><td>Files on R2</td><td>Photos don't belong in SQLite (5 GB per account on the free plan). Needs upload URLs and per-member quotas.</td></tr>
+          <tr><td>Alarms (an end time), wrapping up a space</td><td>A space gets wrapped up (read-only, grace period), then removed to free storage. See <a href="#wrap-up">Wrapping up a space</a>.</td></tr>
+          <tr><td>Snapshots and compaction</td><td>A new device replays the whole log. Fine up to the default caps (100 000 ops / 100 MB); needed before raising them much.</td></tr>
+          <tr><td>End-to-end encryption</td><td>Op bodies are opaque to the kit and tokens already sit in the URL fragment, so it fits later. <code>canApply</code> would then see ciphertext, which changes what the server can validate.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="accounts">Accounts, later</h2>
+    <div class="callout open">
+      <p class="label">Plan · not built</p>
+      <p>The design below explains how optional accounts layer on top of 1.0 without migrating a single space. Nothing in this section is shipped yet.</p>
+    </div>
+
+    <p><strong>The problem.</strong> Someone accepts five invites on their phone. Each space knows them only by that phone's member key. On their desktop they are nobody, and the invites are already used up. Most people never need a second device, so 1.0 has no accounts and uses <a href="devices.html">transfer links</a> when they do. Still, accounts must fit later without rekeying every space.</p>
+
+    <p><strong>What 1.0 already lays down.</strong> Spaces don't know about accounts at all: a member is a random per-space id, and each device proves membership with a key stored as a hash in <code>kit_keys</code>. A member can already hold up to 10 keys, device links add a key without copying secrets between devices, claim links recover a lost phone, and the list of "my spaces" lives in IndexedDB (there is no <code>space_index</code> table in D1).</p>
+
+    <p><strong>The keyring and hoisting.</strong> Signing up is never required to join. Someone creates an account (GitHub, Google, email, or passkey) only when they want their spaces on another device or a backup. Each account gets one Durable Object — a <code>UserDO</code> — acting as a synced keyring of space ids and member keys. When a device signs up, it <strong>hoists</strong> its spaces: for each space, it requests a regular device link and redeems it with a fresh key stored in the <code>UserDO</code>. To the space, the account is simply one more device of that member. Any second device that signs in connects to the <code>UserDO</code> and receives the keyring live.</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 660 252" role="img" aria-labelledby="acct-fig-t acct-fig-d">
+        <title id="acct-fig-t">UserDO keyring and hoisting existing spaces</title>
+        <desc id="acct-fig-d">On the left, Space A and Space B each hold the phone's key and a hoisted account key added through a normal device link. In the center, one UserDO keyring holds the account's keys. On the right, the phone hoists keys into UserDO, and a desktop signs in to receive the keyring live.</desc>
+
+        <!-- Column headings -->
+        <text x="92" y="16" text-anchor="middle" class="m up">Existing spaces</text>
+        <text x="330" y="16" text-anchor="middle" class="up">Account keyring</text>
+        <text x="568" y="16" text-anchor="middle" class="m up">Devices</text>
+
+        <!-- Left: Space A & Space B -->
+        <rect x="0" y="32" width="184" height="80" rx="18" class="bg"/>
+        <rect x="0" y="32" width="184" height="80" rx="18" class="hair" stroke-width="1.5"/>
+        <text x="16" y="56" class="s">Space A</text>
+        <circle cx="22" cy="76" r="3.5" class="dot"/>
+        <text x="34" y="80" class="m">key_phone</text>
+        <circle cx="22" cy="96" r="3.5" class="hollow" stroke-width="1.6"/>
+        <text x="34" y="100">key_acct (hoisted)</text>
+
+        <rect x="0" y="132" width="184" height="80" rx="18" class="bg"/>
+        <rect x="0" y="132" width="184" height="80" rx="18" class="hair" stroke-width="1.5"/>
+        <text x="16" y="156" class="s">Space B</text>
+        <circle cx="22" cy="176" r="3.5" class="dot"/>
+        <text x="34" y="180" class="m">key_phone</text>
+        <circle cx="22" cy="196" r="3.5" class="hollow" stroke-width="1.6"/>
+        <text x="34" y="200">key_acct (hoisted)</text>
+
+        <text x="92" y="236" text-anchor="middle" class="m">Spaces never change</text>
+
+        <!-- Center: UserDO -->
+        <rect x="236" y="54" width="188" height="136" rx="22" class="hollow" stroke-width="1.5"/>
+        <text x="330" y="82" text-anchor="middle" class="s">UserDO</text>
+        <text x="330" y="100" text-anchor="middle" class="m">1 DO per account</text>
+        <rect x="252" y="114" width="156" height="26" rx="13" class="sunk"/>
+        <text x="330" y="131" text-anchor="middle">Space A · key_acct</text>
+        <rect x="252" y="148" width="156" height="26" rx="13" class="sunk"/>
+        <text x="330" y="165" text-anchor="middle">Space B · key_acct</text>
+
+        <text x="330" y="214" text-anchor="middle" class="m">Auth guards UserDO only</text>
+        <text x="330" y="232" text-anchor="middle" class="m">(optional package)</text>
+
+        <!-- Right: Phone & Desktop -->
+        <rect x="476" y="32" width="184" height="80" rx="18" class="bg"/>
+        <rect x="476" y="32" width="184" height="80" rx="18" class="ink" stroke-width="1.5"/>
+        <circle cx="496" cy="54" r="4" class="dot"/>
+        <text x="508" y="59" class="s">Phone</text>
+        <text x="492" y="82" class="m">Hoists each space</text>
+        <text x="492" y="99" class="m">via device link</text>
+
+        <rect x="476" y="132" width="184" height="80" rx="18" class="bg"/>
+        <rect x="476" y="132" width="184" height="80" rx="18" class="ink" stroke-width="1.5"/>
+        <circle cx="496" cy="154" r="4" class="hollow" stroke-width="1.8"/>
+        <text x="508" y="159" class="s">Desktop</text>
+        <text x="492" y="182" class="m">Signs in, receives</text>
+        <text x="492" y="199" class="m">keyring live</text>
+
+        <text x="568" y="236" text-anchor="middle" class="m">Every signed-in device</text>
+
+        <!-- Connectors: Spaces <-> UserDO -->
+        <path d="M184 96 H208 V126 H232" class="ink" stroke-width="1.5"/>
+        <path d="M226 121l6 5-6 5" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M184 196 H208 V160 H232" class="ink" stroke-width="1.5"/>
+        <path d="M226 155l6 5-6 5" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- Connectors: Phone -> UserDO -> Desktop -->
+        <path d="M476 72 H452 V102 H428" class="ink" stroke-width="1.5"/>
+        <path d="M434 97l-6 5 6 5" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M424 148 H452 V172 H472" class="ink" stroke-width="1.5"/>
+        <path d="M466 167l6 5-6 5" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <figcaption><span class="label">Hoisting into UserDO</span>Each space sees the account as one more device key. Auth (such as Better Auth) guards only the <code>UserDO</code>, in a separate optional package.</figcaption>
+    </figure>
+
+    <div class="table key">
+      <table>
+        <thead><tr><th>Case</th><th>What happens</th></tr></thead>
+        <tbody>
+          <tr><td>No account, one device (1.0)</td><td>The key lives in IndexedDB, next to the space.</td></tr>
+          <tr><td>Move to another device (1.0)</td><td>A transfer link; the new device gets its own key per space.</td></tr>
+          <tr><td>Account (later)</td><td>The <code>UserDO</code> holds a key per space and hands them to every signed-in device.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>With an account, a lost device is handled by signing in elsewhere and asking each space to drop the lost device's key (without an account, an admin sends a <a href="members.html#placeholders">claim link</a>). Auth itself — Better Auth or anything else — would guard only the <code>UserDO</code>, shipped as an optional package (e.g. <code>spaces-kit/accounts</code>) that needs D1 only for apps that enable it.</p>
+
+    <p><strong>Still open when built:</strong> whether one account spans all apps or stays per app; whether signed-in devices share the account's key or mint their own from it (1.0's 10-key limit fits either); whether keys at rest in <code>UserDO</code> are encrypted with a device-derived key once E2EE arrives; and using the keyring as the owner's backup when no one can issue them a claim link.</p>
+
+    <h2 id="wrap-up">Wrapping up a space</h2>
+    <div class="callout open">
+      <p class="label">Plan · not built</p>
+      <p>Today the only way to end a space is <code>deleteSpace</code>: owner-only, instant, no undo, and offline members miss the final changes. Wrap-up adds a graceful ending and is fully additive — except for reserving <code>alarm()</code> now.</p>
+    </div>
+
+    <p>Most spaces have a natural end: the trip is settled, the list is done, the event is over. In the wrap-up design, a space moves through three stages:</p>
+
+    <figure class="fig">
+      <svg viewBox="0 0 660 232" role="img" aria-labelledby="wrap-fig-t wrap-fig-d">
+        <title id="wrap-fig-t">Three-stage space lifecycle: Open, Wrapped up, and Removed</title>
+        <desc id="wrap-fig-d">Stage 1: Open for normal use. Transitions on wrap-up or inactivity to Stage 2: Wrapped up, read-only for a 30-day grace period where the owner can still reopen. When the Durable Object alarm fires, transitions to Stage 3: Removed, freeing server storage while devices keep a local read-only archive.</desc>
+
+        <!-- Stage 1: Open -->
+        <rect x="0" y="18" width="176" height="164" rx="22" class="bg"/>
+        <rect x="0" y="18" width="176" height="164" rx="22" class="ink" stroke-width="1.5"/>
+        <circle cx="22" cy="44" r="4.5" class="dot"/>
+        <text x="34" y="48" class="m up">Stage 1</text>
+        <text x="18" y="80" class="big">Open</text>
+        <text x="18" y="108" class="m">Normal use.</text>
+        <text x="18" y="126" class="m">Members &amp; view</text>
+        <text x="18" y="144" class="m">links sync live.</text>
+        <text x="18" y="168">Active on server</text>
+
+        <!-- Arrow 1 -> 2 -->
+        <line x1="184" y1="98" x2="234" y2="98" class="ink" stroke-width="1.5"/>
+        <path d="M228 93l6 5-6 5" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="209" y="84" text-anchor="middle" class="m">wrap up</text>
+
+        <!-- Stage 2: Wrapped up -->
+        <rect x="242" y="18" width="176" height="164" rx="22" class="hollow" stroke-width="1.5"/>
+        <circle cx="264" cy="44" r="4.5" class="hollow" stroke-width="1.8"/>
+        <text x="276" y="48" class="m up">30d grace</text>
+        <text x="260" y="80" class="big">Wrapped up</text>
+        <text x="260" y="108" class="m">Read-only for all.</text>
+        <text x="260" y="126" class="m">Offline devices</text>
+        <text x="260" y="144" class="m">sync &amp; export.</text>
+        <text x="260" y="168">DO alarm ticking</text>
+
+        <!-- Arrow 2 -> 3 -->
+        <line x1="426" y1="98" x2="476" y2="98" class="ink" stroke-width="1.5"/>
+        <path d="M470 93l6 5-6 5" class="ink" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="451" y="84" text-anchor="middle" class="m">alarm</text>
+
+        <!-- Stage 3: Removed -->
+        <rect x="484" y="18" width="176" height="164" rx="22" class="sunk"/>
+        <circle cx="506" cy="44" r="4.5" class="hollow" stroke-width="1.5"/>
+        <text x="518" y="48" class="m up">Archived</text>
+        <text x="502" y="80" class="big">Removed</text>
+        <text x="502" y="108" class="m">Frees DO &amp; R2.</text>
+        <text x="502" y="126" class="m">1-row tombstone.</text>
+        <text x="502" y="144" class="m">Local read-only</text>
+        <text x="502" y="162" class="m">archive stays.</text>
+
+        <!-- Reopen return path from Stage 2 to Stage 1 -->
+        <path d="M330 182 V206 H88 V186" class="mute" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <path d="M83 192l5-6 5 6" class="mute" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="209" y="224" text-anchor="middle" class="m">reopen (owner, during grace period)</text>
+      </svg>
+      <figcaption><span class="label">Open → Wrapped up → Removed</span>The 30-day grace period gives offline devices time to pull the final ops before server storage is reclaimed.</figcaption>
+    </figure>
+
+    <div class="table key">
+      <table>
+        <thead><tr><th>Stage</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Open</strong></td><td>Normal use.</td></tr>
+          <tr><td><strong>Wrapped up</strong></td><td>Read-only for everyone. The owner can still reopen it. Every member sees when it was wrapped up and when the server copy goes, view links still work, and every member (not only admins) can export.</td></tr>
+          <tr><td><strong>Removed</strong></td><td><code>deleteAll()</code> frees SQLite storage and any R2 files. A one-row tombstone reserves the space id so nobody can recreate it. Each device keeps its local copy as a read-only archive and can still export or <code>forgetSpace</code> it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>Wrapping up will support an app hook (for example, Open Cost Split checking that everyone is settled up before closing) and optional auto wrap-up for abandoned spaces after <em>N</em> months of inactivity, using the same 30-day grace period where opening the space reopens it.</p>
+
+    <div class="callout">
+      <p class="label">Do not override alarm()</p>
+      <p>A Durable Object has exactly one alarm slot. The kit already uses it to delete unused spaces (see <a href="limits.html#door">At the door</a>) and will multiplex wrap-up and app timers onto it later. <strong>Do not override <code>alarm()</code></strong> in your <code>SpaceDO</code> subclass. A future release will provide a multiplexed API such as <code>schedule(at, name)</code> with an <code>onAlarm(name)</code> hook.</p>
+    </div>
+
+    <h2 id="known-gap">Known gap: removed members and group links</h2>
+    <p>When you remove someone from a space, their device keys stop working immediately, and every link they created stops working on its own because links are checked live on use. One gap remains inherent to having no accounts:</p>
+
+    <div class="callout open">
+      <p class="label">Fresh browser + open group link</p>
+      <p>Someone removed from a space can come back from a fresh browser through a <code>group</code> link that someone else made, as a new member. Without accounts, a fresh browser is indistinguishable from a new person.</p>
+    </div>
+
+    <p><strong>What to do in practice:</strong></p>
+    <ul>
+      <li><span><strong>Revoke open group links when removing someone.</strong> <span class="more">List active links with <code>api.invites(spaceId)</code> and turn off any group links with <code>api.revokeInvite(spaceId, id)</code>. Links created by the removed person die automatically.</span></span></li>
+      <li><span><strong>Prefer personal links for sensitive groups.</strong> <span class="more">A <code>personal</code> link works once, so once your friend joins it cannot be reused by anyone else. See <a href="links.html#kinds">Invite links</a> and <a href="members.html">Members and roles</a>.</span></span></li>
+    </ul>
+
+    <!-- docs:next -->
+    <a class="next" href="faq.html">
+      <span><span class="label">Next</span><strong>FAQ</strong></span>
+      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14h18M15 6l8 8-8 8"/></svg>
+    </a>
+    <a class="prev" href="protocol.html">← Wire protocol</a>
+    <div class="meta"><span class="label">MIT licensed</span><a class="label" href="https://github.com/peetzweg/spaces-kit/blob/main/site/docs/not-yet.html">Edit this page on GitHub</a></div>
+    <!-- /docs:next -->
+  </article>
+<!-- docs:toc -->
+  <aside class="toc" aria-label="On this page">
+    <p class="label">On this page</p>
+    <ul>
+      <li><a href="#not-in-1">Not in 1.0</a></li>
+      <li><a href="#accounts">Accounts, later</a></li>
+      <li><a href="#wrap-up">Wrapping up a space</a></li>
+      <li><a href="#known-gap">Known gap: removed members and group links</a></li>
+    </ul>
+  </aside>
+<!-- /docs:toc -->
+</div>
+<script src="docs.js"></script>
+</body>
+</html>

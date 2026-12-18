@@ -36,6 +36,8 @@ jobs:
         run: pnpm -F spaces-kit test
       - name: The install guide
         run: pnpm -F @spaces-kit/install-guide test
+      - name: Docs site frame and sitemap
+        run: node scripts/docs.mjs --check
 
   suites:
     name: End-to-end and UI suites
