@@ -214,7 +214,7 @@
     <p>An owner cannot leave directly: they must hand the space over with <code>space.owner</code> (which turns them into an <code>admin</code>) or delete the space with <code>DELETE</code>. Otherwise a space could end up with no owner able to delete it.</p>
 
     <h2 id="keys">Member keys and authentication</h2>
-    <p>Instead of a cookie or session, a device holds a random <strong>member key</strong> for each space it belongs to. When creating or joining a space, the client generates both <code>memberId</code> (8–64 chars) and <code>key</code> (32–128 chars; at least 32 random bytes, base64url). The space stores only <code>SHA-256(key)</code>.</p>
+    <p>Instead of a cookie or session, a device holds a random <strong>member key</strong> for each space it belongs to. When creating or joining a space, the client generates both <code>memberId</code> (8–64 chars) and <code>key</code> (32–128 chars; at least 32 random bytes, base64url). The space stores only <code>SHA-256(key)</code>. Because an invite token is only a one-way admission pass and the invitee's own device generates its key on join, whoever sent the invite never learns or derives the invitee's key.</p>
 
     <div class="code">
       <div class="code-head"><span class="label">HTTP header &amp; WebSocket subprotocol</span><button class="copy" type="button" data-copy-pre>Copy</button></div>
@@ -227,6 +227,19 @@ Sec-WebSocket-Protocol: spaces.v1, key.&lt;memberId&gt;.&lt;key&gt;</code></pre>
 
     <p>A member can have up to <strong>10 device keys</strong> at once — one per phone, browser, or CLI added through <a href="devices.html">transfer links</a>. Adding an 11th key drops the oldest one (its next HTTP request gets <code>403</code> with <code>code: "replaced"</code>; any open socket stays connected until it drops). To sign out every device of a member at once, sockets included, use a claim link.</p>
     <p>The newest 20 removed or replaced keys per member are remembered so returning devices receive a final verdict (<code>removed</code> or <code>replaced</code>) instead of retrying forever. See <a href="protocol.html#identity">Wire protocol: Identity</a>.</p>
+
+    <!-- Supplementary animated walkthrough for human readers; key generation and recovery rules are documented in full above and below. -->
+    <figure class="fig anim" data-supplementary-visual="human" aria-label="Animated walkthrough of member key generation, why an inviter cannot impersonate an invitee, and visible claim-link recovery">
+      <div class="anim-frame">
+        <video controls muted playsinline loop preload="metadata" poster="media/03-keys-and-privacy.png" width="1280" height="720">
+          <source src="media/03-keys-and-privacy.mp4" type="video/mp4">
+        </video>
+      </div>
+      <figcaption>
+        <span class="label">Animated walkthrough <span class="badge">Visual aid for humans</span></span>
+        Silent 37-second walkthrough: why an invite link is only a one-way pass, how the invitee's device generates its own private key, why the inviter cannot impersonate them, and how claim-link recovery signs out old devices visibly.
+      </figcaption>
+    </figure>
 
     <h2 id="peer-groups">Equal groups: <code>inviteRole</code> and <code>claimRole</code></h2>
     <p>Some apps have a natural hierarchy; others are peer groups where every friend in a trip should be able to invite another friend or add someone by name. Lower <code>inviteRole</code> and <code>claimRole</code> on your <code>SpaceDO</code> subclass:</p>

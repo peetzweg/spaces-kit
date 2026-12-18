@@ -176,6 +176,19 @@
       <p>Lifetimes and use counts come from <code>INVITE_DEFAULTS</code> in <code>spaces-kit/protocol</code> and are not configurable per link yet. If you drop a link into a group chat, pass <code>kind: "group"</code> (24 hours, up to 50 people) instead of the default <code>"personal"</code> (1 use). You cannot yet create a link capped at, say, 5 uses or a custom duration — revoke a group link from <code>api.invites</code> once everyone is in if you want to close it early.</p>
     </div>
 
+    <!-- Supplementary animated walkthrough for human readers; all link rules are documented in full on this page. -->
+    <figure class="fig anim" data-supplementary-visual="human" aria-label="Animated walkthrough of invite link URL fragments, preview-before-join, and the four link kinds">
+      <div class="anim-frame">
+        <video controls muted playsinline loop preload="metadata" poster="media/02-invite-links.png" width="1280" height="720">
+          <source src="media/02-invite-links.mp4" type="video/mp4">
+        </video>
+      </div>
+      <figcaption>
+        <span class="label">Animated walkthrough <span class="badge">Visual aid for humans</span></span>
+        Silent 39-second walkthrough: how <code>#&lt;token&gt;</code> stays out of HTTP logs, why <code>POST /preview</code> protects single-use links from chat preview bots, and how each link kind balances reach against expiry.
+      </figcaption>
+    </figure>
+
     <h2 id="anatomy">Anatomy of a link</h2>
     <p>Every link has the same URL shape. The secret token sits after the <code>#</code> (the URL fragment). Browsers never send the fragment over HTTP, so the token never appears in proxy logs, Worker logs, or <code>Referer</code> headers. The client reads it in JavaScript and posts it in the JSON body; the space only ever stores <code>SHA-256(token)</code>.</p>
 

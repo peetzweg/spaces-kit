@@ -216,6 +216,19 @@
 
     <p>Your reducer should always be pure and return <code>state</code> unchanged for kinds and versions it does not recognize. Unknown ops stay in local storage so a newer build of the app can fold them after updating — see <a href="changing-ops.html">Changing ops later</a>.</p>
 
+    <!-- Supplementary animated walkthrough for human readers; the text above documents the full lifecycle. -->
+    <figure class="fig anim" data-supplementary-visual="human" aria-label="Animated walkthrough of local-first writes, offline queueing, and ordered log sync">
+      <div class="anim-frame">
+        <video controls muted playsinline loop preload="metadata" poster="media/01-local-first-sync.png" width="1280" height="720">
+          <source src="media/01-local-first-sync.mp4" type="video/mp4">
+        </video>
+      </div>
+      <figcaption>
+        <span class="label">Animated walkthrough <span class="badge">Visual aid for humans</span></span>
+        Silent 37-second step-by-step walkthrough: local writes in IndexedDB, publishing to an ordered <code>seq</code> log, writing offline as pending ops, and reconnecting to converge on identical state.
+      </figcaption>
+    </figure>
+
     <h2 id="conflicts">Conflicts and <code>op.seen</code></h2>
     <p>spaces-kit has no CRDT and no merge step. Because the Durable Object assigns a single <code>seq</code> order and every client runs the same reducer over that order, devices never diverge: once synced, every device computes the exact same state.</p>
     <p>What the kit leaves to your app is whether an edit made offline still makes sense when it arrives after someone else changed the same item. For that, the kit's client automatically stamps each pushed op with <code>op.seen</code> — the highest confirmed <code>seq</code> the device had when the op was created.</p>
