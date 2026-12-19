@@ -28,7 +28,7 @@ pnpm add spaces-kit
 ## Built with spaces-kit
 
 - **[Open Cost Split](https://opencostsplit.app)**: splitting costs with friends. Send the group a link, add what you paid, see who owes whom. A web app, a Worker and a CLI; [its code](https://github.com/peetzweg/opencostsplit) is open.
-- **[Memory Mix](https://memorymix.pages.dev)**: a few photos from each friend, made into a slideshow you watch together. It ends on the date you pick.
+- **[Memory Mix](https://memorymix.pages.dev/)**: a few photos from each friend, made into a slideshow you watch together. It ends on the date you pick; [its code](https://github.com/peetzweg/memorymix) is open.
 
 ## Concepts
 
@@ -504,11 +504,11 @@ Yes. The kit's client runs in Node 22+ as it is and joins with a link, like a br
 
 ### Is it ready to use?
 
-It's experimental, and two apps run on it: [Open Cost Split](https://opencostsplit.app) and [Memory Mix](https://memorymix.pages.dev). The API, the wire protocol and the stored schema may still change; a breaking change gets a new major version and a note in the changelog. Pin the version you build on. Spaces already stored are migrated by the kit when they wake.
+It's experimental, and two apps run on it: [Open Cost Split](https://opencostsplit.app) and [Memory Mix](https://memorymix.pages.dev/). The API, the wire protocol and the stored schema may still change; a breaking change gets a new major version and a note in the changelog. Pin the version you build on. Spaces already stored are migrated by the kit when they wake.
 
 ## This repo
 
-The kit, its example app and the starter. Open Cost Split, a real app on the kit with a web app, a Worker and a CLI, lives in its own repo: [github.com/peetzweg/opencostsplit](https://github.com/peetzweg/opencostsplit).
+The kit, its example app and the starter. Two real apps on the kit live in their own repos: Open Cost Split (a web app, a Worker and a CLI, at [github.com/peetzweg/opencostsplit](https://github.com/peetzweg/opencostsplit)) and Memory Mix (a shared slideshow app, at [github.com/peetzweg/memorymix](https://github.com/peetzweg/memorymix)).
 
 | Path | What |
 | --- | --- |
