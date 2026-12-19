@@ -238,6 +238,9 @@ h3{font-size:24px;line-height:1.15;letter-spacing:-.02em}
 .app{background:var(--surface);border-radius:var(--r-xl);padding:clamp(24px,3.4vw,44px);display:flex;flex-direction:column;align-items:flex-start;gap:14px}
 .app h3{font-size:clamp(30px,3.6vw,44px);letter-spacing:-.03em}
 .app p{max-width:24em}
+.app-links{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline}
+.app-links a.src{color:var(--muted)}
+.app-links a.src:hover{color:var(--ink)}
 .badge{font:400 12px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:7px 11px;border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--hair)}
 .badge.live{color:var(--ink)}
 /* Each logo is first drawn in ink. Its own colours arrive the way a member does: a dot from the top right that grows. */
@@ -586,7 +589,7 @@ export default {
         <span class="badge live">Live</span>
         <h3>Open Cost Split</h3>
         <p>Splitting costs with friends. Send the group a link, add what you paid, see who owes whom.</p>
-        <a class="go" href="https://opencostsplit.app">opencostsplit.app</a>
+        <div class="app-links"><a class="go" href="https://opencostsplit.app">opencostsplit.app</a><a class="src" href="https://github.com/peetzweg/opencostsplit">GitHub</a></div>
       </article>
       <article class="app" data-app>
         <button class="logo" type="button" aria-pressed="false" aria-label="Show Memory Mix's own logo">
@@ -596,7 +599,7 @@ export default {
         <span class="badge live">Live</span>
         <h3>Memory Mix</h3>
         <p>A few photos from each friend, made into a slideshow you watch together. It ends on the date you pick.</p>
-        <a class="go" href="https://memorymix.pages.dev">memorymix.pages.dev</a>
+        <div class="app-links"><a class="go" href="https://memorymix.pages.dev/">memorymix.pages.dev</a><a class="src" href="https://github.com/peetzweg/memorymix">GitHub</a></div>
       </article>
     </div>
   </section>
@@ -663,7 +666,7 @@ export default {
       <details>
         <summary>Is it ready to use?</summary>
         <div class="a">
-          <p>It's experimental, and two apps run on it: <a href="https://opencostsplit.app">Open Cost Split</a> and <a href="https://memorymix.pages.dev">Memory Mix</a>. The API, the wire protocol and the stored schema may still change; a breaking change gets a new major version and a note in the changelog. Pin the version you build on. Spaces already stored are migrated by the kit when they wake.</p>
+          <p>It's experimental, and two apps run on it: <a href="https://opencostsplit.app">Open Cost Split</a> and <a href="https://memorymix.pages.dev/">Memory Mix</a>. The API, the wire protocol and the stored schema may still change; a breaking change gets a new major version and a note in the changelog. Pin the version you build on. Spaces already stored are migrated by the kit when they wake.</p>
         </div>
       </details>
     </div>
