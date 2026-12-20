@@ -129,7 +129,7 @@ export interface SendContext {
   /** The push service says the subscription is gone (404, 410): delete exactly this row. */
   gone(row: PushRow): void;
   /** The push service refused this push with another 4xx (not 404, 410 or 429): may be counted, and dropped after a few in a row (see `space.ts`). */
-  refused?(row: PushRow): void;
+  refused?(row: PushRow, status: number): void;
   /** The push service took it: the refusal count starts again. */
   delivered?(row: PushRow): void;
   /** Overall deadline for the batch. */
@@ -178,7 +178,7 @@ export async function sendPush(push: PlannedPush, ctx: SendContext): Promise<voi
       ctx.gone(row);
       return void (await res.body?.cancel());
     }
-    if (res.status >= 400 && res.status < 500 && res.status !== 429) ctx.refused?.(row);
+    if (res.status >= 400 && res.status < 500 && res.status !== 429) ctx.refused?.(row, res.status);
     console.warn(JSON.stringify({ event: "spaces.push.refused", status: res.status, host, detail: await readSome(res, 512) }));
   } catch (e) {
     console.warn(JSON.stringify({ event: "spaces.push.failed", host, error: String((e as Error)?.message ?? e) }));

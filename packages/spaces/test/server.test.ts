@@ -230,5 +230,18 @@ test("a space made by an older kit gets the new tables when it wakes", async () 
   assert.ok(ns.db(id).prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'kit_push'").get());
   assert.ok(ns.db(id).prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'kit_push_budget'").get());
   assert.ok((ns.db(id).prepare("PRAGMA table_info(kit_push)").all() as { name: string }[]).some((c) => c.name === "refusals"), "kit_push counts refusals");
-  assert.equal((ns.db(id).prepare("SELECT value FROM kit_meta WHERE key = 'schema'").get() as { value: string }).value, "4");
+  assert.ok((ns.db(id).prepare("PRAGMA table_info(kit_push)").all() as { name: string }[]).some((c) => c.name === "first_refused_at"), "and when the refusals began (schema 5)");
+  assert.equal((ns.db(id).prepare("SELECT value FROM kit_meta WHERE key = 'schema'").get() as { value: string }).value, "5");
+});
+
+test("a space from 1.2.0-beta.0 (schema 4) gets when its subscriptions' refusals began, and keeps its subscriptions", async () => {
+  const { id, owner } = await space();
+  const db = ns.db(id);
+  db.prepare("INSERT INTO kit_push (key_hash, endpoint, endpoint_hash, p256dh, auth, vapid, created_at, refusals) VALUES ('k', 'https://fcm.googleapis.com/fcm/send/x', 'h', 'p', 'a', 'v', 1, 2)").run();
+  db.exec("ALTER TABLE kit_push DROP COLUMN first_refused_at");
+  db.exec("UPDATE kit_meta SET value = '4' WHERE key = 'schema'");
+  ns.restart(id);
+  assert.ok((await Sock.open(id, key(owner)))!, "the space opens");
+  assert.equal((db.prepare("SELECT value FROM kit_meta WHERE key = 'schema'").get() as { value: string }).value, "5");
+  assert.deepEqual({ ...(db.prepare("SELECT refusals, first_refused_at FROM kit_push").get() as object) }, { refusals: 2, first_refused_at: null });
 });

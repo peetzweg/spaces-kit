@@ -736,7 +736,9 @@ export async function createLocalSpace(title: string, { info, name }: { info?: S
 export async function forgetSpace(spaceId: string) {
   // The key stays valid on the server (this only forgets the space here): tell it to stop the pushes first.
   const space = working(await store.space(spaceId));
-  const dropped = !space || (await api.dropPush(spaceId).then(() => true, () => false));
+  // A 403 or 404 is the space's own answer (this device's key is gone, or the space is): it has no
+  // subscription for it any more, so that counts as dropped. Only no answer at all doesn't.
+  const dropped = !space || (await api.dropPush(spaceId).then(() => true, (e: ApiError) => e?.status === 403 || e?.status === 404));
   clients.get(spaceId)?.close();
   clients.delete(spaceId);
   await store.deleteSpace(spaceId);
@@ -1168,6 +1170,16 @@ function knowKey(key: string) {
 function forgetKey() {
   keyRequest = undefined;
   prepared = undefined;
+  // Ready again for the next tap, with the new key (iOS: `enablePush` must not wait for it then).
+  void prepareAgain();
+}
+async function prepareAgain() {
+  try {
+    const [registration, key] = await Promise.all([workerReady(), pushKey()]);
+    if (registration && key && !prepared) prepared = { registration, key };
+  } catch {
+    // Next time, then.
+  }
 }
 
 async function workerReady(): Promise<ServiceWorkerRegistration | undefined> {
@@ -1245,11 +1257,47 @@ function browserSubscription(registration: ServiceWorkerRegistration, key: strin
   });
 }
 
-async function putSubscription(spaceId: string, sub: PushSubscription, key: string) {
-  const { keys } = sub.toJSON() as { keys?: { p256dh: string; auth: string } };
-  if (!keys) throw new Error("the browser's subscription has no keys");
-  await api.setPush(spaceId, { endpoint: sub.endpoint, keys, vapid: key });
-  await store.patchSpace(spaceId, { pushSent: await sentMark(sub.endpoint, key) });
+/** PUTs on the way, by space and subscription: a new subscription is told to a space once, however many paths ask at the same moment. */
+const putting = new Map<string, Promise<void>>();
+/**
+ * Spaces that refused a subscription for good (400: a push service it doesn't take; 403: this device is
+ * out), by space and subscription: not asked again in the background for as long as the page is open.
+ */
+const refusedPuts = new Set<string>();
+
+/**
+ * Tells one space about `sub`. In the background (`putEverywhere`) a space that has it already (its
+ * `pushSent`, read now, not when the round began) is skipped; `force` is for when the space itself said
+ * it hasn't (a welcome) or the person asked (`enablePush`).
+ */
+async function putSubscription(spaceId: string, sub: PushSubscription, key: string, { force = false } = {}) {
+  const mark = await sentMark(sub.endpoint, key);
+  const id = `${spaceId} ${mark}`;
+  const already = putting.get(id);
+  if (already) return already;
+  if (!force && (refusedPuts.has(id) || (await store.space(spaceId))?.pushSent === mark)) return;
+  // Looked at again after the awaits above: another path may have started this put meanwhile.
+  const started = putting.get(id);
+  if (started) return started;
+  const put = (async () => {
+    const { keys } = sub.toJSON() as { keys?: { p256dh: string; auth: string } };
+    if (!keys) throw new Error("the browser's subscription has no keys");
+    try {
+      await api.setPush(spaceId, { endpoint: sub.endpoint, keys, vapid: key });
+    } catch (e) {
+      // Noted before this put stops being the one on the way, so nothing asks again in between.
+      const { status, code } = (e ?? {}) as ApiError;
+      if (code !== "push-key" && (status === 400 || status === 403)) refusedPuts.add(id);
+      throw e;
+    }
+    await store.patchSpace(spaceId, { pushSent: mark });
+  })();
+  putting.set(id, put);
+  try {
+    await put;
+  } finally {
+    putting.delete(id);
+  }
 }
 
 /** Tells every space that wants pushes here about `sub`, over HTTP, unless it has it already: not only the spaces whose sockets are open. */
@@ -1258,7 +1306,17 @@ async function putEverywhere(sub: PushSubscription, key: string) {
     const mark = await sentMark(sub.endpoint, key);
     for (const space of await store.spaces()) {
       if (!space.push || !working(space) || space.pushSent === mark) continue;
-      await putSubscription(space.id, sub, key).catch((e) => console.warn("spaces-kit: push subscription not stored yet", e));
+      try {
+        await putSubscription(space.id, sub, key);
+      } catch (e) {
+        console.warn("spaces-kit: push subscription not stored yet", e);
+        // The server has another key now: this page asks for it next time (the next welcome brings it too),
+        // and the rest of this round, made for the old key, would only be refused the same way.
+        if ((e as ApiError)?.code === "push-key") {
+          forgetKey();
+          return;
+        }
+      }
     }
   } catch (e) {
     console.warn("spaces-kit: push subscriptions not settled", e);
@@ -1311,7 +1369,8 @@ export async function enablePush(spaceId: string): Promise<"on" | "denied" | "un
       const sub = typeof answer === "object" && answer && madeFor(answer, key) ? answer : await browserSubscription(registration, key, true);
       if (!sub) return "failed";
       try {
-        await putSubscription(spaceId, sub, key);
+        await putSubscription(spaceId, sub, key, { force: true });
+        if (attempt > 0) prepared = { registration, key };
         return "on";
       } catch (e) {
         // The key this page had is an old one: ask the server for the new one, and subscribe again, once.
@@ -1386,7 +1445,7 @@ async function reconcilePush(spaceId: string, state: PushState) {
     if (!registration) return;
     const sub = await browserSubscription(registration, state.vapid, true);
     if (!sub) return;
-    if (state.endpoint !== (await sha256Hex(sub.endpoint)).slice(0, 16)) await putSubscription(spaceId, sub, state.vapid);
+    if (state.endpoint !== (await sha256Hex(sub.endpoint)).slice(0, 16)) await putSubscription(spaceId, sub, state.vapid, { force: true });
   } catch (e) {
     console.warn("spaces-kit: push state not settled", e);
   }

@@ -3,6 +3,26 @@
 All notable changes to `spaces-kit`. Versions follow [semver](https://semver.org): a breaking
 change to the wire protocol, the stored schema, or the exported API is a major version.
 
+## 1.2.0-beta.1 (beta, 2026-12-20)
+
+Follow-ups to the push notifications of 1.2.0-beta.0, from the review of
+https://github.com/peetzweg/spaces-kit/pull/27. Stored schema 5 (adds a column; a space from beta.0 is
+migrated when it wakes).
+
+- **A subscription its push service keeps refusing is deleted in small spaces too.** Refused in five
+  batches in a row over at least three days, instead of five refusals while the same push service
+  took other pushes, which never happened in a two-person space or for the only iPhone of a group.
+  A batch to several devices, all refused `401`/`403` on every push service, counts for nobody (the
+  server's key pair is wrong, not the devices), however many tags it held. Counted once per batch and
+  device, and not when another of the device's pushes in that batch got through.
+- **Forgetting a space that already dropped this device** (`403`, `404` from its `DELETE`) no longer
+  replaces the browser's subscription for every other space.
+- **One PUT per space for a new subscription**, however many paths notice it at once; a space that
+  refuses it (`400`, `403`) isn't asked again in the background while the page is open; a `409 push-key`
+  there makes the page fetch the new key for the next round and the next tap, and ends that round.
+- **No push-budget rows for people who left or were removed.**
+- Docs: the space-wide push budget means a join/leave loop silences the space until it refills, and why.
+
 ## 1.2.0-beta.0 (beta, 2026-12-20)
 
 ### Push notifications

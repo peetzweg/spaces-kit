@@ -299,3 +299,23 @@ Left:
 - No `Retry-After` handling for `429`.
 - Subscribing without a gesture once permission is granted (the welcome and `syncPush` paths) needs
   confirming on an iOS Home Screen app.
+
+## Follow-ups after merging (1.2.0-beta.1, 2026-12-20)
+
+From the re-review of the fix commit (approved for beta.0, with these as should-fixes):
+
+- **Refusals:** time-based, so it works in a two-person space: five batches in a row over at least three
+  days (`first_refused_at`, migration 5), once per batch. The guard against a bad key pair is now "every
+  push of a batch of more than one refused 401/403 on every push service". A single-push batch can't tell
+  the two apart, so the three days are what protect it; a row deleted by mistake comes back at the next
+  welcome.
+- **Space budget:** documented that a join/leave flood silences the space until it refills. Kept as is.
+- **forgetSpace:** a 403/404 from the DELETE counts as dropped.
+- **PUTs:** in-flight PUTs are shared per space and subscription, and a background PUT skips a space whose
+  `pushSent` already matches (read at the time, not when the round began). 400/403 are remembered for the
+  page's lifetime; a 409 push-key forgets the key and rebuilds `prepared`.
+- **Budget rows:** removed for members who leave or are removed, and never written for them again.
+
+Left: locks across tabs, `Retry-After`, `event.action`, a startup check that the key pair matches, and
+trying it on a real iPhone (Open Cost Split, on the beta).
+

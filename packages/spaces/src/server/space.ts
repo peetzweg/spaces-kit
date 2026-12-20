@@ -133,6 +133,8 @@ export const PUSH_DEFAULTS = {
 const SPACE_BUDGET = "*space";
 /** Refusals in a row (a 4xx other than 404, 410 or 429) after which a subscription is deleted. */
 export const PUSH_REFUSALS_BEFORE_DROP = 5;
+/** …and over at least this long, from the first of them. */
+export const PUSH_REFUSALS_SPAN_MS = 3 * 24 * 60 * 60 * 1000;
 
 /**
  * The Worker's secrets for push notifications (`generateVapidKeys` makes the pair). Without all three,
@@ -1265,6 +1267,7 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
         // The row stays as a tombstone: old ops still say who they were. Their keys don't.
         this.sql.exec("UPDATE kit_members SET status = ? WHERE id = ?", (leaving ? "left" : "removed") satisfies MemberStatus, target.id);
         this.dropKeys(target.id, "removed");
+        this.sql.exec("DELETE FROM kit_push_budget WHERE member_id = ?", target.id);
         // Links made for them (a device link, an unused claim link) must not bring them back, and links
         // they made (an invite in a chat, a view link) stop vouching for anyone: they're not in any more.
         const views = this.sql.exec<{ id: string }>("SELECT id FROM kit_invites WHERE created_by = ? AND kind = 'view' AND uses_left > 0", target.id).toArray();
@@ -1634,9 +1637,10 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
 
   private async deliver(planned: Parameters<typeof sendPush>[0][], vapid: VapidKeys) {
     const signal = AbortSignal.timeout(PUSH_BATCH_DEADLINE_MS);
-    const refused: PushRow[] = [];
-    const tookOne = new Set<string>();
-    const hostOf = (row: PushRow) => new URL(row.endpoint).host;
+    const rowKey = (row: PushRow) => `${row.key_hash} ${row.endpoint}`;
+    // Every refusal of a row in this batch (a device gets one push per tag), and the rows a push reached.
+    const refused = new Map<string, { row: PushRow; statuses: number[] }>();
+    const reached = new Set<string>();
     const ctx = {
       vapid,
       spaceId: this.meta("spaceId") ?? "",
@@ -1647,22 +1651,43 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
       gone: (row: PushRow) => {
         if (this.exists) this.sql.exec("DELETE FROM kit_push WHERE key_hash = ? AND endpoint = ?", row.key_hash, row.endpoint);
       },
-      refused: (row: PushRow) => void refused.push(row),
+      refused: (row: PushRow, status: number) => {
+        const seen = refused.get(rowKey(row));
+        if (seen) seen.statuses.push(status);
+        else refused.set(rowKey(row), { row, statuses: [status] });
+      },
       delivered: (row: PushRow) => {
-        tookOne.add(hostOf(row));
-        if (this.exists) this.sql.exec("UPDATE kit_push SET refusals = 0 WHERE key_hash = ? AND endpoint = ? AND refusals > 0", row.key_hash, row.endpoint);
+        reached.add(rowKey(row));
+        if (this.exists) this.sql.exec("UPDATE kit_push SET refusals = 0, first_refused_at = NULL WHERE key_hash = ? AND endpoint = ? AND refusals > 0", row.key_hash, row.endpoint);
       },
     };
     await pool(planned, PUSH_CONNECTIONS, (p) => sendPush(p, ctx));
-    // A subscription its push service keeps refusing (made for another key, say) is counted, and after
-    // PUSH_REFUSALS_BEFORE_DROP in a row it's deleted. Only when that push service took another push in
-    // the same batch, though: when it refuses them all, the fault is likely ours (a bad key after a deploy),
-    // and counting would unsubscribe everyone.
-    if (!this.exists) return;
-    for (const row of refused) {
-      if (!tookOne.has(hostOf(row))) continue;
-      this.sql.exec("UPDATE kit_push SET refusals = refusals + 1 WHERE key_hash = ? AND endpoint = ?", row.key_hash, row.endpoint);
-      this.sql.exec("DELETE FROM kit_push WHERE key_hash = ? AND endpoint = ? AND refusals >= ?", row.key_hash, row.endpoint, PUSH_REFUSALS_BEFORE_DROP);
+    if (!this.exists || !refused.size) return;
+    // A subscription its push service keeps refusing (made for another key, say) is counted, and deleted
+    // once it has been refused PUSH_REFUSALS_BEFORE_DROP batches in a row over at least
+    // PUSH_REFUSALS_SPAN_MS: in a two-person space, or for the only iPhone in a group, nothing else would
+    // ever tell it apart. The span gives a deploy with a wrong key pair days to be noticed; a row deleted
+    // anyway comes back by itself, as the next `welcome` tells the device it has none here. And when a
+    // batch of several pushes was refused everywhere as unauthorized, the fault is ours, not the devices':
+    // nothing is counted.
+    // Counted once per row and batch, however many of its pushes were refused; not at all when another of
+    // its pushes got through in the same batch.
+    const all = [...refused.entries()].filter(([key]) => !reached.has(key)).map(([, r]) => r);
+    const rows = new Set(planned.map((p) => rowKey(p.row)));
+    if (!reached.size && rows.size > 1 && all.length === rows.size && all.every((r) => r.statuses.every((s) => s === 401 || s === 403))) {
+      console.error(JSON.stringify({ event: "spaces.push.all-unauthorized", devices: rows.size, hint: "check SPACES_VAPID_PUBLIC_KEY and SPACES_VAPID_PRIVATE_KEY are one pair" }));
+      return;
+    }
+    const now = Date.now();
+    for (const { row } of all) {
+      this.sql.exec("UPDATE kit_push SET refusals = refusals + 1, first_refused_at = COALESCE(first_refused_at, ?) WHERE key_hash = ? AND endpoint = ?", now, row.key_hash, row.endpoint);
+      this.sql.exec(
+        "DELETE FROM kit_push WHERE key_hash = ? AND endpoint = ? AND refusals >= ? AND first_refused_at <= ?",
+        row.key_hash,
+        row.endpoint,
+        PUSH_REFUSALS_BEFORE_DROP,
+        now - PUSH_REFUSALS_SPAN_MS,
+      );
     }
   }
 
@@ -1698,7 +1723,9 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
     const space = level(SPACE_BUDGET, this.pushSetting("spacePushBurst"), this.pushSetting("spacePushesPerMinute"));
     const ok = mine >= 1 && space >= 1;
     const write = (id: string, tokens: number) => this.sql.exec("INSERT OR REPLACE INTO kit_push_budget (member_id, tokens, at) VALUES (?, ?, ?)", id, tokens, now);
-    write(memberId, ok ? mine - 1 : mine);
+    // Someone who has left or been removed (their leave is the batch) keeps no row: they can't push again.
+    if (this.member(memberId)?.status === "active") write(memberId, ok ? mine - 1 : mine);
+    else this.sql.exec("DELETE FROM kit_push_budget WHERE member_id = ?", memberId);
     write(SPACE_BUDGET, ok ? space - 1 : space);
     return ok;
   }
@@ -1759,10 +1786,12 @@ const KIT_MIGRATIONS = [
   "CREATE TABLE IF NOT EXISTS kit_renames (member_id TEXT PRIMARY KEY, period INTEGER NOT NULL, n INTEGER NOT NULL)",
   // 4: push subscriptions, one per device key (`key_hash`, in kit_keys) and one per browser (`endpoint`).
   // `endpoint_hash`: what `welcome` tells the device it has here. `vapid`: the public key it was made for.
-  // `refusals`: the push service's refusals in a row (`PUSH_REFUSALS_BEFORE_DROP`).
+  // `refusals`: batches in a row the push service refused it in (`PUSH_REFUSALS_BEFORE_DROP`).
   // `kit_push_budget`: how many batches each member, and the space ("*space"), may still notify others about
   // (`pushBurst`, `spacePushBurst`), so the count survives hibernation.
   "CREATE TABLE IF NOT EXISTS kit_push (key_hash TEXT PRIMARY KEY, endpoint TEXT NOT NULL UNIQUE, endpoint_hash TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, vapid TEXT NOT NULL, created_at INTEGER NOT NULL, refusals INTEGER NOT NULL DEFAULT 0); CREATE TABLE IF NOT EXISTS kit_push_budget (member_id TEXT PRIMARY KEY, tokens REAL NOT NULL, at INTEGER NOT NULL)",
+  // 5: when the push service first refused a subscription in the current run of refusals (`PUSH_REFUSALS_SPAN_MS`).
+  "ALTER TABLE kit_push ADD COLUMN first_refused_at INTEGER",
 ];
 
 /** A refusal a client can tell apart from any other 403 or 404: JSON, with a `code` when it's a verdict. */
