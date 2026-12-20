@@ -1,12 +1,15 @@
 import { ID_PATTERN, cleanName, type InviteKind, type InviteOptions, type MemberAuth, type Role, type SpaceInfo } from "../protocol.js";
 import { ipKey, isLoopback } from "./ip.js";
 import { HANDOFF_ID_PATTERN, HANDOFF_MAX_BLOB } from "../handoff.js";
-import { CREATE_LIMITER, HANDOFFS, checkAuthShape, credentials, type CreateLimit, type Result, type SpaceDO } from "./space.js";
+import { CREATE_LIMITER, HANDOFFS, checkAuthShape, credentials, type CreateLimit, type PushEnv, type Result, type SpaceDO } from "./space.js";
 
-export { SpaceDO, SPACE_DEFAULTS, FULL_RESERVE_OPS, FULL_RESERVE_BYTES, SELF_RENAMES_PER_DAY, HANDOFFS, type ApplyContext, type CreateLimit, type CreateVerdict, type Requester, type Result, type SpaceConfig, type Verdict } from "./space.js";
+export { SpaceDO, SPACE_DEFAULTS, PUSH_DEFAULTS, FULL_RESERVE_OPS, FULL_RESERVE_BYTES, SELF_RENAMES_PER_DAY, HANDOFFS, type ApplyContext, type CreateLimit, type CreateVerdict, type NotifyContext, type PushEnv, type Requester, type Result, type SpaceConfig, type Verdict } from "./space.js";
+export type { Notice, StoredOp } from "./push.js";
+export { generateVapidKeys, PUSH_HOSTS } from "./webpush.js";
+import { vapidFromEnv } from "./webpush.js";
 
-/** What the kit reads from the Worker's environment: nothing required. */
-export interface KitEnv {
+/** What the kit reads from the Worker's environment: nothing required. (Push notifications: `PushEnv`.) */
+export interface KitEnv extends PushEnv {
   /**
    * Optional: a Workers Rate Limiting binding (`ratelimits` in wrangler.jsonc) for previewing and
    * joining with an invite token, counted per client IP. These store nothing, so a rough limit will do.
@@ -127,6 +130,10 @@ function preflight(allow: string | undefined, listed: boolean): Response {
  *   GET    /api/spaces/:id/export        everything, as JSON (admins)
  *   GET    /api/spaces/:id/ws            live sync (WebSocket): members, or anyone with a view link
  *   *      /api/spaces/:id/app/*         the app's own routes (`SpaceDO.onRequest`)
+ *   PUT    /api/spaces/:id/push          this device's push subscription         { endpoint, keys: { p256dh, auth }, vapid }
+ *   DELETE /api/spaces/:id/push          no more pushes to this device from here
+ *
+ *   GET    /api/spaces/push              the key pushes are signed with          → { publicKey } (501: not set up)
  *
  *   PUT    /api/spaces/handoff           leave a link for the installed app      { id, proof, blob }
  *   POST   /api/spaces/handoff/take      take it, once                           { id }
@@ -147,6 +154,12 @@ async function route<T extends SpaceDO>(request: Request, env: KitEnv, spaces: D
   const [spaceId = "", action, sub] = url.pathname.split("/").slice(3);
   // ("handoff" is too short to be a space id.)
   if (spaceId === "handoff") return handoff(request, env, spaces as unknown as DurableObjectNamespace<SpaceDO>, action);
+  // ("push" is too short to be a space id too.) The key devices subscribe with; nothing to wake for it.
+  if (spaceId === "push" && !action) {
+    if (request.method !== "GET") return json({ error: "not found" }, 404);
+    const vapid = vapidFromEnv(env);
+    return vapid ? json({ publicKey: vapid.publicKey }) : json({ error: "push notifications aren't set up on this server" }, 501);
+  }
   if (!ID_PATTERN.test(spaceId)) return json({ error: "bad space id" }, 400);
   // The base class's methods are all the kit calls, whatever the app's subclass adds.
   const object = (name: string) => spaces.get(spaces.idFromName(name)) as unknown as DurableObjectStub<SpaceDO>;
@@ -190,6 +203,11 @@ async function route<T extends SpaceDO>(request: Request, env: KitEnv, spaces: D
   const me: MemberAuth = auth;
   if (!action && method === "DELETE") return fromResult(await stub.destroy(me));
   if (action === "leave" && method === "POST") return fromResult(await stub.leave(me));
+  if (action === "push" && !sub && method === "PUT") {
+    const { endpoint, keys, vapid } = await body();
+    return fromResult(await stub.setPush(me, { endpoint, keys, vapid }));
+  }
+  if (action === "push" && !sub && method === "DELETE") return fromResult(await stub.dropPush(me));
   if (action === "invites" && !sub && method === "POST") {
     const { role, kind, forName, note, memberId } = await body();
     // Anything but a string is refused here, before it's handed to the space (which checks again).

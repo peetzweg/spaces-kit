@@ -165,12 +165,23 @@ export type ClientMsg =
   | { t: "more"; since: number }
   | { t: "push"; ops: Op[] };
 
+/**
+ * What a space has for this device's push subscription, in `welcome` to a member's socket, when the
+ * server sends pushes at all. `endpoint`: the first 16 hex digits of the SHA-256 of the endpoint it has
+ * for this device, or null for none. `vapid`: the public key pushes are signed with now; a subscription
+ * made for another one must be made again. The client compares and puts or deletes only on a mismatch.
+ */
+export interface PushState {
+  endpoint: string | null;
+  vapid: string;
+}
+
 export type ServerMsg =
   /**
    * `seq`: the last seq in the log right now, so the client can tell when it has caught up.
    * `expiresAt`: while nobody has used the space yet, when it will be deleted for that (`UNUSED_AFTER_MS`).
    */
-  | { t: "welcome"; me: string; role: Role; title: string; info: SpaceInfo; members: Member[]; seq: number; expiresAt?: number }
+  | { t: "welcome"; me: string; role: Role; title: string; info: SpaceInfo; members: Member[]; seq: number; expiresAt?: number; push?: PushState }
   /**
    * Ops with `seq`, in order. `prev` is the seq just before the first one: a client whose last seq is
    * lower has missed something and says `hello` again. `more`: ask for the next page.
@@ -308,4 +319,40 @@ export interface SpaceExport {
   space: { id: string; title: string; info: SpaceInfo; createdAt: number; exportedAt: number };
   members: Member[];
   ops: Op[];
+}
+
+// ---- push notifications ----
+
+/** How soon a push should arrive; push services hold back the lower ones on a phone saving battery. */
+export type PushUrgency = "very-low" | "low" | "normal" | "high";
+
+/** One notice in a push: what the app's `notify` said, and the ops it asked to carry, when they fit. */
+export interface PushNotice {
+  data?: unknown;
+  ops?: Op[];
+}
+
+/**
+ * What a device's service worker gets in a push, under the one key `spacesKit` (decrypted by the browser).
+ * The app's `render` turns it into a notification. `space.title` and `author.name` are hints: a later,
+ * end-to-end encrypted version may leave them out, and a worker must manage without. `to`: the member
+ * this device is in the space. `truncated`: notices left out because the push couldn't hold them.
+ */
+export interface PushMessage {
+  v: 1;
+  space: { id: string; title?: string };
+  to: string;
+  author: { id: string; name?: string };
+  tag?: string;
+  seq: number;
+  notices: PushNotice[];
+  truncated?: number;
+}
+
+/** The message the kit's service worker posts to an open window when a notification is tapped (`onPushOpen`). */
+export const PUSH_OPEN_MESSAGE = "spaces-kit:push-open";
+
+/** A push's plaintext: everything the kit sends sits under one key, so other keys stay free (Declarative Web Push's). */
+export interface PushPayload {
+  spacesKit: PushMessage;
 }

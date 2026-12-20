@@ -1,4 +1,4 @@
-import { handleSpacesApi, SpaceDO, type ApplyContext, type KitEnv, type Requester } from "spaces-kit/server";
+import { handleSpacesApi, SpaceDO, type ApplyContext, type KitEnv, type Notice, type NotifyContext, type Requester, type StoredOp } from "spaces-kit/server";
 import type { Op } from "spaces-kit/protocol";
 import { canApply } from "../src/todo";
 
@@ -27,6 +27,18 @@ export class TodoList extends SpaceDO<Env> {
     if (op.kind === "todo.add") this.sql.exec("INSERT INTO todos (id, added_by) VALUES (?, ?)", op.id, op.author);
     if (op.kind === "todo.toggle") this.sql.exec("UPDATE todos SET done = ? WHERE id = ?", b.done ? 1 : 0, b.id);
     if (op.kind === "todo.remove") this.sql.exec("DELETE FROM todos WHERE id = ?", b.id);
+  }
+
+  /**
+   * New todos buzz everyone else's devices that asked for it (with the VAPID secrets set; without them
+   * nothing is sent). One notification per list, replaced as more come in, carrying the ops so a service
+   * worker can write "Alice added milk" itself.
+   */
+  protected override notify(ops: readonly StoredOp[], ctx: NotifyContext): Notice[] {
+    const added = ops.filter((op) => op.kind === "todo.add");
+    if (!added.length) return [];
+    const to = this.members().filter((m) => m.status === "active" && m.id !== ctx.author.id).map((m) => m.id);
+    return [{ to, ops: added.map((op) => op.id), data: { added: added.length }, tag: "todos" }];
   }
 
   /**

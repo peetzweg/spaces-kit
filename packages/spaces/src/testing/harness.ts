@@ -19,6 +19,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { handleSpacesApi, type SpaceDO } from "../server/index.js";
 import { fileStorage } from "../node.js";
+import type { ReceivedPush } from "./push.js";
 
 export const BASE = "http://spaces.test";
 
@@ -197,6 +198,11 @@ class State {
       deleteAlarm: async () => void (this.alarm = null),
     };
   }
+  /** Work the object keeps going after a request (pushes): `settled()` waits for it. */
+  waitUntil(promise: Promise<unknown>) {
+    const p = promise.catch((e) => console.error("waitUntil rejected", e)).finally(() => pending.delete(p));
+    pending.add(p);
+  }
   acceptWebSocket(ws: ServerSocket, tags: string[] = []) {
     ws.state = this;
     ws.tags = tags;
@@ -241,7 +247,11 @@ type SpaceClass = new (ctx: never, env: never) => SpaceDO;
 export class Namespace {
   private dbs = new Map<string, DatabaseSync>();
   private states = new Map<string, State>();
-  constructor(private Class: SpaceClass) {}
+  constructor(
+    private Class: SpaceClass,
+    /** The Worker's environment, as every object of the namespace sees it (the push keys, say). */
+    readonly env: Record<string, unknown> = {},
+  ) {}
   idFromName(name: string) {
     return name;
   }
@@ -251,7 +261,7 @@ export class Namespace {
       if (!this.dbs.has(id)) this.dbs.set(id, new DatabaseSync(":memory:"));
       state ??= new State(this.dbs.get(id)!);
       this.states.set(id, state);
-      state.object = new this.Class(state as never, {} as never);
+      state.object = new this.Class(state as never, this.env as never);
     }
     return state.object;
   }
@@ -305,16 +315,50 @@ async function route(request: Request): Promise<Response> {
   if (offline) throw new TypeError("fetch failed");
   const instead = intercept?.(request);
   if (instead) return instead;
-  return (await handleSpacesApi(request, {}, namespace as never, { createLimit: false })) ?? new NodeResponse("not found", { status: 404 });
+  return (await handleSpacesApi(request, namespace!.env, namespace as never, { createLimit: false })) ?? new NodeResponse("not found", { status: 404 });
 }
 
-/** Start a server for `Class`: the Worker answers fetches to `BASE`, sockets connect to it. */
-export function serve(Class: SpaceClass) {
-  namespace = new Namespace(Class);
+/** What objects are still doing after their requests (`State.waitUntil`). */
+const pending = new Set<Promise<unknown>>();
+/** Waits until no object has work left in the background: every push of the batches so far is sent. */
+export async function settled() {
+  while (pending.size) await Promise.all(pending);
+}
+
+/**
+ * The push services, in-process: every request to a push service's host is recorded in `pushes` and
+ * answered by `answer` (201 unless it says otherwise), never sent anywhere.
+ */
+export const pushService = {
+  pushes: [] as ReceivedPush[],
+  answer: (_push: ReceivedPush): number | undefined => undefined,
+  /** Forget what was received and answer everything with 201 again. */
+  reset() {
+    this.pushes = [];
+    this.answer = () => undefined;
+  },
+};
+const PUSH_HOST = /^https:\/\/([a-z0-9-]+\.)*(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)\//;
+
+async function receivePush(request: Request): Promise<Response> {
+  const push: ReceivedPush = { endpoint: request.url, headers: Object.fromEntries(request.headers), body: new Uint8Array(await request.arrayBuffer()) };
+  pushService.pushes.push(push);
+  const status = pushService.answer(push) ?? 201;
+  return new NodeResponse(status === 201 ? null : `status ${status}`, { status });
+}
+
+/**
+ * Start a server for `Class`: the Worker answers fetches to `BASE`, sockets connect to it. `env` is
+ * the Worker's environment (for push: `SPACES_VAPID_*`); requests to push services go to `pushService`.
+ */
+export function serve(Class: SpaceClass, { env = {} }: { env?: Record<string, unknown> } = {}) {
+  namespace = new Namespace(Class, env);
   const realFetch = globalThis.fetch;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input, init);
-    return request.url.startsWith(BASE) ? route(request) : realFetch(input, init);
+    if (request.url.startsWith(BASE)) return route(request);
+    if (PUSH_HOST.test(request.url)) return receivePush(request);
+    return realFetch(input, init);
   }) as typeof fetch;
   (globalThis as Record<string, unknown>).WebSocket = FakeWebSocket;
   return namespace;

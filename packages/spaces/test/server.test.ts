@@ -217,6 +217,7 @@ test("a space made by an older kit gets the new tables when it wakes", async () 
   // Shape it like schema 1: no table for keys that were taken back.
   ns.db(id).exec("DROP TABLE IF EXISTS kit_gone_keys");
   ns.db(id).exec("DROP TABLE IF EXISTS kit_renames");
+  ns.db(id).exec("DROP TABLE IF EXISTS kit_push; DROP TABLE IF EXISTS kit_push_budget");
   ns.db(id).exec("UPDATE kit_meta SET value = '1' WHERE key = 'schema'");
   ns.restart(id);
   const o = (await Sock.open(id, key(owner)))!;
@@ -225,5 +226,8 @@ test("a space made by an older kit gets the new tables when it wakes", async () 
   // And the count of a member's own renames (schema 3).
   assert.ok((await o.push("member.name", { name: "Olivia B" })).ok);
   assert.equal((ns.db(id).prepare("SELECT n FROM kit_renames WHERE member_id = ?").get(owner.memberId) as { n: number }).n, 1);
-  assert.equal((ns.db(id).prepare("SELECT value FROM kit_meta WHERE key = 'schema'").get() as { value: string }).value, "3");
+  // And push subscriptions (schema 4).
+  assert.ok(ns.db(id).prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'kit_push'").get());
+  assert.ok(ns.db(id).prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'kit_push_budget'").get());
+  assert.equal((ns.db(id).prepare("SELECT value FROM kit_meta WHERE key = 'schema'").get() as { value: string }).value, "4");
 });

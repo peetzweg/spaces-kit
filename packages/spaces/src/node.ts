@@ -3,6 +3,9 @@ import { join } from "node:path";
 import type { LocalSpace, RejectedOp, SpaceStorage, StoredOp } from "./client/store.js";
 import type { MemberAuth } from "./protocol.js";
 
+/** A VAPID key pair for push notifications, from a script or `node -e` (`spaces-kit/server` needs the Workers runtime). */
+export { generateVapidKeys } from "./server/webpush.js";
+
 interface SpaceFile {
   space: LocalSpace;
   ops: Record<string, StoredOp>;

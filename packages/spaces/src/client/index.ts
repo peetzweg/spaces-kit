@@ -1,4 +1,5 @@
 import ReconnectingWebSocket from "partysocket/ws";
+import { PUSH_OPEN_MESSAGE, type PushState } from "../protocol.js";
 import {
   CLOSE,
   WS_PROTOCOL,
@@ -164,6 +165,9 @@ export const api = {
   leave: (id: string) => call<object>("POST", id, "/leave"),
   destroy: (id: string) => call<object>("DELETE", id),
   export: (id: string) => request("GET", id, "/export"),
+  /** This device's push subscription in the space (`enablePush` does all of it). `vapid`: the key it was made for. */
+  setPush: (id: string, body: { endpoint: string; keys: { p256dh: string; auth: string }; vapid: string }) => call<object>("PUT", id, "/push", body),
+  dropPush: (id: string) => call<object>("DELETE", id, "/push"),
   /** The app's own routes: `SpaceDO.onRequest` on the server. `path` starts with a slash. */
   app: (id: string, path: string, init: { method?: string; body?: unknown } = {}) => request(init.method ?? (init.body ? "POST" : "GET"), id, `/app${path}`, init.body),
 };
@@ -546,6 +550,8 @@ export class SpaceClient<S> {
         const space = await store.patchSpace(this.id, { role: msg.role, members: msg.members, title: msg.title || this.row?.title, info: msg.info, denied: undefined, expiresAt: msg.expiresAt, ...(msg.me ? { me: msg.me } : {}) });
         this.head = msg.seq ?? 0;
         this.render({ space, status: "live" });
+        // In the background: never holds up the messages after it.
+        if (msg.push) void reconcilePush(this.id, msg.push);
         break;
       }
       case "ops": {
@@ -723,10 +729,17 @@ export async function createLocalSpace(title: string, { info, name }: { info?: S
 
 /** Remove a space from this device: its ops, its key. On the server nothing changes (see `leaveSpace`). */
 export async function forgetSpace(spaceId: string) {
+  // The key stays valid on the server (this only forgets the space here): tell it to stop the pushes first.
+  const space = working(await store.space(spaceId));
+  const dropped = !space || (await api.dropPush(spaceId).then(() => true, () => false));
   clients.get(spaceId)?.close();
   clients.delete(spaceId);
   await store.deleteSpace(spaceId);
   await changed(spaceId);
+  // Couldn't tell it (offline): once forgotten, nothing here could stop those pushes later. So the
+  // browser's subscription goes, and the space's copy of it dies with it (the push service answers 410).
+  // The other spaces get the new one as they next connect; until then they can't reach this device.
+  if (!dropped && space.push && hasPush()) await renewBrowserSubscription().catch(() => {});
 }
 
 /** The display name this device used last, to suggest it for the next space. Each space keeps its own. */
@@ -1072,4 +1085,241 @@ function keepStorage() {
   if (askedToPersist) return;
   askedToPersist = true;
   void (globalThis.navigator as Navigator | undefined)?.storage?.persist?.().catch(() => false);
+}
+
+// ---- push notifications ----
+
+/**
+ * Whether this device can get push notifications, and what's in the way:
+ * - `unsupported`: no Web Push here (an old browser, Node, the CLI);
+ * - `install`: iOS or iPadOS in a Safari tab: it works once the app is added to the Home Screen;
+ * - `denied`: the person said no, and only the browser's settings can change that;
+ * - `prompt`: it will ask; `granted`: it may.
+ */
+export type PushAvailability = "unsupported" | "install" | "denied" | "prompt" | "granted";
+
+const hasPush = () => typeof navigator !== "undefined" && "serviceWorker" in navigator && typeof PushManager !== "undefined" && typeof Notification !== "undefined";
+
+/** iPhone, iPod, or iPad (which says it's a Mac, but has touch), and not the Home Screen app. */
+function iosOutsideTheApp() {
+  if (typeof navigator === "undefined") return false;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true || (globalThis as { matchMedia?: (q: string) => { matches: boolean } }).matchMedia?.("(display-mode: standalone)").matches;
+  return ios && !standalone;
+}
+
+export function pushAvailability(): PushAvailability {
+  if (!hasPush()) return iosOutsideTheApp() ? "install" : "unsupported";
+  return Notification.permission === "granted" ? "granted" : Notification.permission === "denied" ? "denied" : "prompt";
+}
+
+/** Whether the person asked for this space's pushes on this device (`LocalSpace.push`). */
+export async function pushWanted(spaceId: string) {
+  return (await store.space(spaceId))?.push === true;
+}
+
+let keyRequest: { at: number; key: Promise<string | undefined> } | undefined;
+/**
+ * The key the server signs pushes with, undefined when the server doesn't send pushes (501). Asked once
+ * a day per page; a failed ask (offline, a 5xx) is asked again next time.
+ */
+function pushKey() {
+  if (keyRequest && Date.now() - keyRequest.at < 24 * 60 * 60 * 1000) return keyRequest.key;
+  const request = {
+    at: Date.now(),
+    key: fetch(`${origin()}/api/spaces/push`)
+      .then(async (r) => {
+        if (r.ok) return ((await r.json()) as { publicKey?: string }).publicKey;
+        if (r.status !== 501 && keyRequest === request) keyRequest = undefined;
+        return undefined;
+      })
+      .catch(() => {
+        if (keyRequest === request) keyRequest = undefined;
+        return undefined;
+      }),
+  };
+  keyRequest = request;
+  return request.key;
+}
+
+/** What `enablePush` needs at hand before the tap, so the tap goes straight to the browser. */
+let prepared: { registration: ServiceWorkerRegistration; key: string } | undefined;
+
+/**
+ * Gets the service worker and the server's key ready, so that `enablePush` can ask the browser the
+ * moment the person taps (iOS only counts a tap until the first `await`). `usePush` calls it; without
+ * it, `enablePush` still works where browsers are more lenient.
+ */
+export async function preparePush() {
+  if (!hasPush()) return;
+  const [registration, key] = await Promise.all([navigator.serviceWorker.ready, pushKey()]);
+  if (key) prepared = { registration, key };
+}
+
+const toB64url = (bytes: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const fromB64url = (text: string) => Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (text.length % 4)) % 4)), (c) => c.charCodeAt(0));
+const keyOf = (sub: PushSubscription) => (sub.options?.applicationServerKey ? toB64url(sub.options.applicationServerKey) : undefined);
+/** Made for `key`, as far as the browser says: one that doesn't say (`options` is missing) is taken as right, or it would be replaced on every connect. */
+const madeFor = (sub: PushSubscription, key: string) => {
+  const k = keyOf(sub);
+  return k === undefined || k === key;
+};
+const sha256Hex = async (text: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+/**
+ * The browser's subscription for `key`. One per site, shared by every space. One made for another key
+ * is unsubscribed first (its endpoint then stops working for every space; each puts the new one as its
+ * socket welcomes). `create`: make one if there's none (needs the permission already, or a tap).
+ */
+let subscribing: Promise<unknown> = Promise.resolve();
+function browserSubscription(registration: ServiceWorkerRegistration, key: string, create: boolean): Promise<PushSubscription | undefined> {
+  // One at a time: every space's welcome asks at once, and two replacing an old subscription together
+  // would unsubscribe each other's new one.
+  const next = subscribing.then(async () => {
+    let sub = await registration.pushManager.getSubscription();
+    if (sub && !madeFor(sub, key)) {
+      await sub.unsubscribe();
+      sub = null;
+    }
+    if (!sub && create) sub = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64url(key) });
+    return sub ?? undefined;
+  });
+  subscribing = next.catch(() => {});
+  return next;
+}
+
+async function putSubscription(spaceId: string, sub: PushSubscription, key: string) {
+  const { keys } = sub.toJSON() as { keys?: { p256dh: string; auth: string } };
+  if (!keys) throw new Error("the browser's subscription has no keys");
+  await api.setPush(spaceId, { endpoint: sub.endpoint, keys, vapid: key });
+}
+
+/**
+ * Push notifications from this space on this device: asks the browser (call it straight from the tap's
+ * handler, as the first thing it does), subscribes, and tells the space. Remembers the wish
+ * (`LocalSpace.push`), so a `failed` (the space couldn't be reached) is tried again by itself when the
+ * space's socket next connects.
+ */
+export async function enablePush(spaceId: string): Promise<"on" | "denied" | "unsupported" | "install" | "failed"> {
+  const availability = pushAvailability();
+  if (availability === "unsupported" || availability === "install") return availability;
+  if (availability === "denied") return "denied";
+  // Nothing awaited before the browser is asked: iOS counts the tap only until then.
+  const ready = prepared;
+  const asking: Promise<PushSubscription | NotificationPermission> = ready
+    ? ready.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64url(ready.key) })
+    : Notification.requestPermission();
+  let answer: PushSubscription | NotificationPermission | undefined;
+  let refused = false;
+  try {
+    answer = await asking;
+  } catch (e) {
+    // A subscription for another key is in the way (the server's key changed): permission is there, so
+    // it can be replaced without a tap. Anything else: the person said no, or the browser couldn't
+    // reach its push service (permission granted: tried again at the next connect).
+    refused = (e as Error)?.name !== "InvalidStateError";
+  }
+  if (answer === "denied" || answer === "default" || Notification.permission !== "granted") return "denied";
+  await store.patchSpace(spaceId, { push: true });
+  if (refused) return "failed";
+  try {
+    const key = ready?.key ?? (await pushKey());
+    if (!key) {
+      await store.patchSpace(spaceId, { push: false });
+      return "unsupported";
+    }
+    const registration = ready?.registration ?? (await navigator.serviceWorker.ready);
+    const sub = typeof answer === "object" && answer && madeFor(answer, key) ? answer : await browserSubscription(registration, key, true);
+    if (!sub) return "failed";
+    await putSubscription(spaceId, sub, key);
+    return "on";
+  } catch (e) {
+    console.warn("spaces-kit: push subscription not stored yet", e);
+    return "failed";
+  }
+}
+
+/** No more pushes from this space on this device. The browser's subscription goes when no space wants it. */
+export async function disablePush(spaceId: string) {
+  await store.patchSpace(spaceId, { push: false });
+  if (working(await store.space(spaceId))) await api.dropPush(spaceId).catch(() => {});
+  if (!hasPush() || (await store.spaces()).some((s) => s.push)) return;
+  const registration = await navigator.serviceWorker.getRegistration();
+  await (await registration?.pushManager.getSubscription())?.unsubscribe();
+}
+
+/**
+ * At the app's start: if any space wants pushes and the permission is there, makes sure the browser has
+ * a subscription for the server's current key (each space is told as its socket welcomes). Revoked
+ * permission changes nothing stored: granted again, the pushes come back.
+ */
+export async function syncPush() {
+  if (!hasPush() || Notification.permission !== "granted") return;
+  if (!(await store.spaces()).some((s) => s.push && working(s))) return;
+  const key = await pushKey();
+  if (!key) return;
+  await browserSubscription(await navigator.serviceWorker.ready, key, true).catch((e) => console.warn("spaces-kit: couldn't renew the push subscription", e));
+}
+
+/** A new browser subscription in place of the one there is (for the spaces that still want pushes). */
+async function renewBrowserSubscription() {
+  const registration = await navigator.serviceWorker.getRegistration();
+  if (!registration) return;
+  await subscribing;
+  await (await registration.pushManager.getSubscription())?.unsubscribe();
+  await syncPush();
+}
+
+/** What a space's `welcome` said about this device's subscription, made true: a put or a delete, only on a mismatch. */
+async function reconcilePush(spaceId: string, state: PushState) {
+  try {
+    if (!hasPush()) return;
+    const space = working(await store.space(spaceId));
+    if (!space) return;
+    if (!space.push) {
+      if (state.endpoint) await api.dropPush(spaceId);
+      return;
+    }
+    if (Notification.permission !== "granted") return;
+    const sub = await browserSubscription(await navigator.serviceWorker.ready, state.vapid, true);
+    if (!sub) return;
+    if (state.endpoint !== (await sha256Hex(sub.endpoint)).slice(0, 16)) await putSubscription(spaceId, sub, state.vapid);
+  } catch (e) {
+    console.warn("spaces-kit: push state not settled", e);
+  }
+}
+
+/**
+ * Calls `fn` when the person taps a notification while a window of the app is open: the worker focuses
+ * it and passes the notification's `url` here, for the app's router (navigating would reload the app).
+ * With no window open, the worker opens one at `url` instead.
+ */
+export function onPushOpen(fn: (open: { spaceId?: string; url: string }) => void): () => void {
+  if (!hasPush()) return () => {};
+  const listener = (e: MessageEvent) => {
+    const d = e.data as { type?: string; spaceId?: string; url?: string } | undefined;
+    if (d?.type === PUSH_OPEN_MESSAGE && typeof d.url === "string") fn({ url: d.url, ...(d.spaceId ? { spaceId: d.spaceId } : {}) });
+  };
+  navigator.serviceWorker.addEventListener("message", listener);
+  return () => navigator.serviceWorker.removeEventListener("message", listener);
+}
+
+/**
+ * Closes the notifications of a space (all of them without one) and updates the app badge: call it when
+ * the person opens the space, so what they're looking at doesn't wait on their lock screen.
+ */
+export async function clearPushNotifications(spaceId?: string) {
+  if (!hasPush()) return;
+  const registration = await navigator.serviceWorker.getRegistration();
+  if (!registration) return;
+  const shown = await registration.getNotifications();
+  let left = 0;
+  for (const n of shown) {
+    const message = (n.data as { spacesKit?: { space?: { id?: string } } } | undefined)?.spacesKit;
+    if (!message) continue;
+    if (!spaceId || message.space?.id === spaceId) n.close();
+    else left++;
+  }
+  const nav = navigator as Navigator & { setAppBadge?: (n?: number) => Promise<void>; clearAppBadge?: () => Promise<void> };
+  await (left ? nav.setAppBadge?.(left) : nav.clearAppBadge?.())?.catch(() => {});
 }

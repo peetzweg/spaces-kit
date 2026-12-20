@@ -337,6 +337,76 @@ The secret never leaves the phone (it's after the `#`), and what it unlocks work
 
 The first write on a device calls `navigator.storage.persist()`, so the browser is less likely to evict what hasn't synced yet.
 
+## Push notifications
+
+A member's devices can be told when something happens in a space while the app is closed: Web Push, from the space itself, with no push service of your own and no third-party SDK. It works in Chrome, Edge and Firefox, on Android, and on iOS 16.4+ in an app added to the Home Screen (not in a Safari tab).
+
+**1. Keys.** Pushes are signed with a VAPID key pair, made once per app and kept as Worker secrets:
+
+```sh
+node -e 'import("spaces-kit/node").then(async (k) => console.log(await k.generateVapidKeys()))'
+wrangler secret put SPACES_VAPID_PUBLIC_KEY
+wrangler secret put SPACES_VAPID_PRIVATE_KEY
+wrangler secret put SPACES_VAPID_SUBJECT   # mailto:you@example.com: who push services can reach
+```
+
+Without all three (or with a key or subject it can't use: the subject must be `mailto:` or `https:`) nothing is sent and the push routes answer `501`, so an app can ship the code first. Keep the pair: a new public key means every device subscribes again (the client does that by itself the next time the app opens).
+
+**2. Who hears about what: `notify(ops, ctx)`.** Called once per stored batch (a push from a socket, a join, a leave), after everyone connected has the ops. Return a notice per thing to tell:
+
+```ts
+protected override notify(ops: readonly StoredOp[], ctx: NotifyContext): Notice[] {
+  const added = ops.filter((op) => op.kind === "todo.add");
+  if (!added.length) return [];
+  const others = this.members().filter((m) => m.status === "active").map((m) => m.id);
+  return [{ to: others, ops: added.map((op) => op.id), data: { added: added.length }, tag: "todos" }];
+}
+```
+
+| Field | |
+| --- | --- |
+| `to` | Member ids. The author is always left out, and so is anyone without a subscription here |
+| `data` | App-defined JSON for the service worker, which writes the words. Keep it small: a push holds about 3.9 KB |
+| `ops` | Ids of ops in this batch to carry along, so the worker can render from the op itself. Dropped first when the push is too full |
+| `tag` | Notices with the same tag show as one notification, replaced by the next. A batch is not a burst: five ops typed over two minutes are five batches, so give them one tag |
+| `urgency` | `very-low`, `low`, `normal` (default) or `high` |
+
+`ctx` is what `canApply` gets (`author`, `member(id)`) plus `space()`. What `notify` throws is logged; the ops are stored either way. One push goes to each device per batch and tag, holding every notice for it.
+
+**3. The service worker** writes the notification, in the device's language, from what the space sent (`spaces-kit/sw`). With vite-plugin-pwa that's `strategies: "injectManifest"` and a worker of your own:
+
+```ts
+import { handlePush } from "spaces-kit/sw";
+
+handlePush({
+  render: (message, { shown }) => ({
+    title: message.space.title ?? "Todo",
+    body: `${message.author.name ?? "Someone"} added ${message.notices[0]?.ops?.[0]?.body.text ?? "something"}`,
+    url: `/#/s/${message.space.id}`,
+  }),
+});
+```
+
+`render` may be async and must cope with `data` it doesn't know (a worker can be older or newer than the Worker). Nothing returned, or a throw: a plain notification with the space's title is shown, because iOS takes the permission away from an app whose push shows nothing. `shown` holds the notifications of this space and tag still on screen, to merge into ("Anna added 3 todos"). Tapping one focuses an open window and hands it the url (`onPushOpen`, below) instead of reloading the app; with no window open it opens the url. The app badge counts the notifications on screen.
+
+**4. The client.** Push is per space and per device, and asked for by the person:
+
+| | |
+| --- | --- |
+| `pushAvailability()` | `unsupported`, `install` (iOS in a Safari tab: add to Home Screen first), `denied`, `prompt` or `granted` |
+| `enablePush(spaceId)` | Asks for permission if needed, subscribes and tells the space. **Call it straight from the click handler**, before any `await`: iOS refuses a permission prompt that isn't. → `on`, `denied`, `install`, `unsupported` or `failed` |
+| `disablePush(spaceId)` | Stops this space's pushes to this device; the last one unsubscribes the browser |
+| `preparePush()` | Fetches the key and waits for the service worker ahead of the click, so `enablePush` has nothing to wait for |
+| `onPushOpen(fn)` | A notification was tapped while the app was open: `{ spaceId, url }`. Route there |
+| `clearPushNotifications(spaceId?)` | Take a space's notifications off the screen, when its screen opens |
+| `usePush(spaceId)` | React: `{ availability, wanted, enable, disable }`, and `preparePush` on mount |
+
+What the device wants is kept with the space. On every connect the space says which subscription it has for this device (in `welcome`), and the client puts or deletes it only when that's out of date: a new push key, a browser that dropped its subscription, a second device. Leaving or forgetting a space deletes it.
+
+**What the push services see.** The message is encrypted for the device (RFC 8291) and padded to one size, so Google, Apple and Mozilla see neither what happened nor how much was said. They do see that a device gets a push, when, and from which server. The space keeps each device's endpoint next to its key; it goes when the key goes (removed, left, claimed elsewhere) or when the push service says the subscription is gone (`404`, `410`). `notify` runs on the server, so it can't survive end-to-end encryption as it is; carrying the ops in the push can, which is why it's there.
+
+**Limits.** At most 40 pushes per batch (`maxPushesPerBatch`: the Free plan allows 50 outgoing requests per incoming one, the Paid plan 10,000, so raise it there for big spaces), six at a time, 10 seconds each. One member's ops buzz others at most 10 times at once and 4 times a minute after that (`pushBurst`, `pushesPerMinute`); past it their ops still sync, nobody is buzzed. A push waits at the push service for a device that's off for up to a day (`pushTtlSeconds`). Subscriptions may point only at known push services (`PUSH_HOSTS`, `pushHosts`).
+
 ## Other clients: a CLI, a bot, someone else's app
 
 The server doesn't care what's on the other end. It checks every op in `canApply` and every request against a member key. So keep the app's ops, reducer and rules in a plain module with no React and no DOM (`src/notes.ts` in the starter): the Worker, the web app and anything else import the same file.

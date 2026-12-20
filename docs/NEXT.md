@@ -28,6 +28,12 @@ An app's logic isn't tied to one frontend. A CLI, or a client someone else write
 
 Not checked: Node 22 itself (everything ran on Node 24). `fileStorage` doesn't lock its directory: two processes using the same one at the same time can overwrite each other's files.
 
+## Push notifications: in 1.2 (unreleased, 2026-12-20)
+
+Web Push from the space itself: a `notify` hook on `SpaceDO`, `spaces-kit/sw` for the app's service worker, a per-space, per-device switch in the client (README, "Push notifications"; design and review in `docs/push-plan.md`). Open Cost Split is the first app to use it. Not tried yet on real devices (iOS Home Screen app, Android Chrome); the tests run against an in-memory push service that decrypts what it gets.
+
+Later: Declarative Web Push (iOS 18.4+, the notification shown without the worker), and with end-to-end encryption a `notify` that sees no plaintext (the push then carries the encrypted ops and the device writes the words).
+
 ## Next for the kit, in order
 
 Kinds of app the kit should serve:

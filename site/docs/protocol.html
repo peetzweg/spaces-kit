@@ -69,6 +69,7 @@
       <ul>
         <li><a href="server.html">The server</a></li>
         <li><a href="client.html">Client and React</a></li>
+        <li><a href="push.html">Push notifications</a></li>
         <li><a href="other-clients.html">CLI, bots, other apps</a></li>
         <li><a href="testing.html">Testing</a></li>
         <li><a href="changing-ops.html">Changing ops later</a></li>
@@ -493,6 +494,25 @@ blob  = base64url(iv_12_bytes || AES-GCM-Encrypt(key, iv, transferLink))</code><
 
     <p>Apps can configure <code>deleteUnusedAfterMs</code> (or <code>false</code>) and <code>countsAsUse(op)</code> on the server. A client <strong>SHOULD</strong> mention the 30-day rule where a space is created, show <code>expiresAt</code> while unused, and explain clearly when a space ends with <code>why: "unused"</code>.</p>
 
+    <h2 id="push">Push notifications</h2>
+    <p>Optional: a server with VAPID keys set sends Web Push (RFC 8030, encrypted per RFC 8291, signed per RFC 8292) to the devices that ask for it. A client that never asks gets nothing. How an app uses it: <a href="push.html">Push notifications</a>.</p>
+    <div class="table key">
+      <table>
+        <thead><tr><th>Request</th><th>Answer</th></tr></thead>
+        <tbody>
+          <tr><td><code>GET /api/spaces/push</code><br>no auth</td><td><code>{ publicKey }</code>: the VAPID public key to subscribe with. <code>501</code> when the server doesn't send pushes.</td></tr>
+          <tr><td><code>PUT /api/spaces/:id/push</code><br>member</td><td>Body <code>{ endpoint, keys: { p256dh, auth }, vapid }</code>. Replaces this device's subscription (one per member key) and takes the endpoint away from any other key. <code>400</code> not https on a known push service, or bad keys; <code>409</code> with <code>code: "push-key"</code>: made for another key, subscribe again; <code>501</code> not set up.</td></tr>
+          <tr><td><code>DELETE /api/spaces/:id/push</code><br>member</td><td><code>{ ok }</code>, also when there was nothing to delete.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><span><strong>In <code>welcome</code>:</strong> <span class="more">on a member's socket, when the server sends pushes, <code>push: { endpoint, vapid }</code>. <code>endpoint</code> is the first 16 hex digits of the SHA-256 of the endpoint the space has for this key, or <code>null</code>. A client puts or deletes only when that differs from what it wants.</span></span></li>
+      <li><span><strong>The push:</strong> <span class="more">aes128gcm, one record, always 4000 bytes. Headers <code>TTL</code>, <code>Urgency</code> when not <code>normal</code>, and <code>Topic</code>, an HMAC of the space id and the app's tag with the subscription's <code>auth</code> secret. The plaintext is <code>{ spacesKit: { v: 1, space: { id, title? }, to, author: { id, name? }, tag?, seq, notices: [{ data?, ops? }], truncated? } }</code>.</span></span></li>
+      <li><span><strong>Hints:</strong> <span class="more"><code>space.title</code> and <code>author.name</code> may be left out (a full push, or a later end-to-end encrypted version), so a client must manage without. Ignore keys you don't know.</span></span></li>
+      <li><span><strong>Lifetime:</strong> <span class="more">a subscription goes with its member key (removed, left, claimed on another device, oldest key trimmed), or when the push service answers <code>404</code> or <code>410</code>.</span></span></li>
+    </ul>
+
     <h2 id="cors">Calling from a web page (CORS)</h2>
     <p>The API answers pages on any origin by default so anyone can build an alternative web frontend, just like a CLI or a bot:</p>
     <ul>
@@ -546,6 +566,7 @@ blob  = base64url(iv_12_bytes || AES-GCM-Encrypt(key, iv, transferLink))</code><
       <li><a href="#conflicts">Conflicts and members</a></li>
       <li><a href="#limits">Limits a client will meet</a></li>
       <li><a href="#unused">Unused spaces</a></li>
+      <li><a href="#push">Push notifications</a></li>
       <li><a href="#cors">Calling from a web page (CORS)</a></li>
       <li><a href="#security">Security notes</a></li>
       <li><a href="#minimal-client">A minimal client</a></li>

@@ -30,6 +30,7 @@ const MENU = [
   ["Build", [
     { file: "server.html", title: "The server", description: "SpaceDO and handleSpacesApi: canApply, the app's tables and routes, CORS, and the kit's own ops." },
     { file: "client.html", title: "Client and React", description: "Creating, opening, sharing and joining spaces from the browser: the client, its view, and the React hooks." },
+    { file: "push.html", title: "Push notifications", description: "Telling members' devices what happened while the app is closed: VAPID keys, the notify hook, the service worker, the client, and what push services see." },
     { file: "other-clients.html", title: "CLI, bots, other apps", description: "The same spaces from a CLI, a bot, a web frontend on another origin or a client in another language." },
     { file: "testing.html", title: "Testing", description: "spaces-kit/testing runs your real Durable Object class and the client in one Node process, without Cloudflare." },
     { file: "changing-ops.html", title: "Changing ops later", description: "Ops are stored forever and replayed everywhere: versions, rejecting what the server doesn't know, and deploy order." },
