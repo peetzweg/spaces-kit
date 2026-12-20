@@ -123,7 +123,7 @@ Server to client:
 
 | Message | Meaning |
 | --- | --- |
-| `{ t: "welcome", me, role, title, info, members, seq, expiresAt? }` | The answer to `hello`. `me` is your member id (`""` on a view link). `seq` is the last seq in the log now. `members` is empty for view links unless the app shows it. `expiresAt` (members only): while nobody has used the space, when it will be deleted for that |
+| `{ t: "welcome", me, role, title, info, members, seq, expiresAt?, push? }` | The answer to `hello`. `me` is your member id (`""` on a view link). `seq` is the last seq in the log now. `members` is empty for view links unless the app shows it. `expiresAt` (members only): while nobody has used the space, when it will be deleted for that. `push` (members only, when the server sends pushes): see "Push notifications" |
 | `{ t: "ops", ops, prev, more? }` | Ops in `seq` order. `prev` is the seq just before the first one. If `prev` is higher than your last seq, you missed something: discard the message and send `hello` again. If `more` is true, send `more` with your new last seq. A view link in a space that doesn't show viewers its members gets `member.add` and `member.name` with an empty body |
 | `{ t: "ack", ids }` | These op ids are in the log. The ops themselves arrive (to everyone, you included) in an `ops` message sent just before |
 | `{ t: "reject", id, reason }` | Refused for good. Drop the op and tell the user why |
@@ -247,6 +247,39 @@ Creating a space is the one thing a stranger can make the server store, so a spa
 - **Apps can change it**, on the server: how long (`SpaceConfig.deleteUnusedAfterMs`, or `false` for never) and which ops count as use (`SpaceDO.countsAsUse`). Joining always counts. A client shows the date it's given and needs to know nothing else.
 
 A client SHOULD tell people, where a space is created, that an unused one is removed after 30 days; SHOULD show the date while the space is unused; and when it's told `why: "unused"`, SHOULD say that the space was removed because nobody used it, rather than letting it disappear.
+
+## Push notifications (protocol addition, 2026-12-20)
+
+Optional: a server with VAPID keys set sends Web Push (RFC 8030, encrypted per RFC 8291, signed per RFC 8292) to the devices that ask for it. A client that never asks gets nothing and needs none of this.
+
+| Request | Auth | Body | Answer |
+| --- | --- | --- | --- |
+| `GET /api/spaces/push` | none | | `{ publicKey }`: the VAPID public key (base64url, uncompressed P-256 point) to subscribe with. `501` when the server doesn't send pushes (no keys, or keys or a subject it can't use) |
+| `PUT /api/spaces/:id/push` | member | `{ endpoint, keys: { p256dh, auth }, vapid }`: the browser's `PushSubscription.toJSON()` plus the key it was made with | `{ ok }`. Replaces this device's subscription in the space (one per member key), and takes the endpoint away from any other key that had it. `400` an endpoint that isn't https on a known push service, at most 2048 bytes, or keys that aren't a P-256 point and 16 bytes; `409` with `code: "push-key"`: made for another key, subscribe again with the current one; `501` not set up |
+| `DELETE /api/spaces/:id/push` | member | | `{ ok }`, also when there was nothing to delete, and also on a server that answers the other two with `501`. A key that no longer works gets `403` with the same `code` as any other request would (`removed`, `left`, …) |
+
+A subscription belongs to the member key that saved it, and goes with it: a removal, leaving, a claim on another device or the oldest key being trimmed deletes it. The push service saying it's gone (`404`, `410`) does too, and so do five refusals in a row (any other `4xx` but `429`) while the same push service takes other pushes in those batches; a push it takes starts that count again. A `429`, a `5xx` or no answer drops that push, which isn't retried.
+
+**In `welcome`**, on a member's socket when the server sends pushes: `push: { endpoint, vapid }`. `endpoint` is the first 16 hex digits of the SHA-256 of the endpoint the space has for this key, or `null` for none (also when it was made for an older key); `vapid` is the current public key. A client that wants pushes compares its own subscription and `PUT`s only when they differ; one that doesn't want them `DELETE`s only when `endpoint` isn't `null`.
+
+**The push.** The body is aes128gcm, one record, always 4000 bytes, so its size says nothing. Headers: `TTL` (a day by default), `Urgency` when not `normal`, and `Topic`, an HMAC of the space id and the app's tag with the subscription's `auth` secret, so a newer push from the same space replaces one still waiting and the push service can't link devices by it. The plaintext is JSON with everything under one key:
+
+```jsonc
+{ "spacesKit": {
+    "v": 1,
+    "space": { "id": "…", "title": "Groceries" },   // title: a hint
+    "to": "<member id of this device in the space>",
+    "author": { "id": "…", "name": "Alice" },       // name: a hint
+    "tag": "todos",                                 // optional
+    "seq": 42,                                      // the last seq after the batch
+    "notices": [{ "data": { /* app-defined */ }, "ops": [ /* stored ops, with seq and author */ ] }],
+    "truncated": 1                                  // optional: notices that didn't fit
+} }
+```
+
+What the app's `notify` asked for decides `notices`. When they don't fit, the carried ops go first, then notices from the end (`truncated`), then the title and name. `space.title` and `author.name` are hints: a later, end-to-end encrypted version may leave them out, so a client must manage without them. A client must ignore keys it doesn't know, here and at the top level.
+
+The author of a batch is never pushed to, and neither is a member removed in it (their keys are gone before anyone is told). One push goes to each device per batch and tag. A member's batches push to others at most 10 at once, then 4 a minute, and the whole space's at most 30 at once, then 12 a minute; past either their ops are stored and synced as usual, without pushes.
 
 ## Calling from a web page
 

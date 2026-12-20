@@ -1,5 +1,6 @@
 # Publishes a package to npm, with provenance, when its version tag is pushed:
 #   spaces-kit                  git tag v1.2.3 && git push origin v1.2.3                   (packages/spaces)
+#                               v1.2.3-beta.0 is published under the dist-tag "beta", not "latest"
 #   @spaces-kit/install-guide   git tag install-guide-v0.2.0 && git push origin install-guide-v0.2.0
 # The tag must match the version in that package's package.json.
 #
@@ -118,6 +119,14 @@ jobs:
           path: pack
       - name: Publish
         # With "./": npm reads a bare "pack/x.tgz" as the GitHub repository pack/x.tgz.
-        run: npm publish ./pack/*.tgz --access public --provenance
+        # A prerelease (v1.2.0-beta.0, install-guide-v0.2.0-beta.1) goes out under the dist-tag "beta", so
+        # `npm install` keeps getting the last stable version. The install guide's prefix has a hyphen of its
+        # own: only the version after it decides.
+        run: |
+          case "${GITHUB_REF_NAME#install-guide-}" in
+            v*-*) tag=beta ;;
+            *) tag=latest ;;
+          esac
+          npm publish ./pack/*.tgz --access public --provenance --tag "$tag"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -27,15 +27,18 @@ import {
   type SpaceInfo,
   UNUSED_AFTER_MS,
   type DeletedWhy,
+  type PushState,
 } from "../protocol.js";
 import { HANDOFF_TTL_MS } from "../handoff.js";
+import { planPushes, pool, sendPush, tokenMaker, type Notice, type PushRow, type StoredOp } from "./push.js";
+import { PUSH_HOSTS, checkEndpoint, checkKeys, isCurvePoint, vapidFromEnv, type VapidKeys } from "./webpush.js";
 
 /**
  * A failure may carry the space's verdict on the caller (`code`, see `refusal`), which clients treat as
  * final; `other-member` is final for the link that was tried, not for the caller's own membership.
  * `retryAfter`: seconds until it will work, for a `429`.
  */
-export type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string; status: number; code?: Verdict | "taken" | "other-member"; retryAfter?: number };
+export type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string; status: number; code?: Verdict | "taken" | "other-member" | "push-key"; retryAfter?: number };
 
 /** What the space can say for certain about a device it won't let in. */
 export type Verdict = "removed" | "replaced" | "revoked" | "deleted";
@@ -96,6 +99,55 @@ export interface SpaceConfig {
    * `countsAsUse` has been accepted. `false`: never. Checked by the space's alarm, again when it fires.
    */
   deleteUnusedAfterMs: number | false;
+  /**
+   * Push notifications (optional; `PUSH_DEFAULTS` when left out). `pushHosts`: the push services a
+   * subscription may point at (`PUSH_HOSTS`). `pushTtlSeconds`: how long a push service keeps a push for a
+   * device that's off (at least 1). `maxPushesPerBatch`: the most pushes one batch of ops sends; the Free
+   * plan allows 50 outgoing requests per incoming one, the Paid plan 10,000, so raise it there for big
+   * spaces. `pushBurst` and `pushesPerMinute`: how many batches one member's ops may notify others about,
+   * at once and over time; past that their ops still sync, nobody is buzzed. `spacePushBurst` and
+   * `spacePushesPerMinute`: the same for everyone in the space together, so new members (a multi-use
+   * invite, joined and left over and over) can't each bring a full bucket of their own.
+   */
+  pushHosts?: readonly string[];
+  pushTtlSeconds?: number;
+  maxPushesPerBatch?: number;
+  pushBurst?: number;
+  pushesPerMinute?: number;
+  spacePushBurst?: number;
+  spacePushesPerMinute?: number;
+}
+
+/** What push notifications use when `SpaceConfig` doesn't say. */
+export const PUSH_DEFAULTS = {
+  pushHosts: PUSH_HOSTS,
+  pushTtlSeconds: 24 * 60 * 60,
+  maxPushesPerBatch: 40,
+  pushBurst: 10,
+  pushesPerMinute: 4,
+  spacePushBurst: 30,
+  spacePushesPerMinute: 12,
+} as const satisfies Required<Pick<SpaceConfig, "pushHosts" | "pushTtlSeconds" | "maxPushesPerBatch" | "pushBurst" | "pushesPerMinute" | "spacePushBurst" | "spacePushesPerMinute">>;
+
+/** The space's own row in `kit_push_budget`: not a member id (those never have a `*`). */
+const SPACE_BUDGET = "*space";
+/** Refusals in a row (a 4xx other than 404, 410 or 429) after which a subscription is deleted. */
+export const PUSH_REFUSALS_BEFORE_DROP = 5;
+
+/**
+ * The Worker's secrets for push notifications (`generateVapidKeys` makes the pair). Without all three,
+ * nothing is ever sent and the push routes answer 501.
+ */
+export interface PushEnv {
+  SPACES_VAPID_PUBLIC_KEY?: string;
+  SPACES_VAPID_PRIVATE_KEY?: string;
+  /** `mailto:…` or `https://…`: who push services can reach about these pushes. */
+  SPACES_VAPID_SUBJECT?: string;
+}
+
+/** What `notify` gets besides the ops: the same as `canApply`, and the space itself. */
+export interface NotifyContext extends ApplyContext {
+  space(): { id: string; title: string; info: SpaceInfo };
 }
 
 export const SPACE_DEFAULTS: SpaceConfig = {
@@ -196,6 +248,10 @@ const GONE_KEYS_KEPT_PER_MEMBER = 2 * MAX_KEYS_PER_MEMBER;
 /** Links that no longer work, remembered per member who made them, so a late click is told why. The oldest go first. */
 const DEAD_LINKS_KEPT_PER_MEMBER = 100;
 const HOUR = 60 * 60 * 1000;
+/** A Durable Object's simultaneous outgoing connections: more just wait in a queue. */
+const PUSH_CONNECTIONS = 6;
+/** How long one batch's pushes may take in all. */
+const PUSH_BATCH_DEADLINE_MS = 60_000;
 const DAY = 24 * HOUR;
 
 const fail = (status: number, error: string) => ({ ok: false, error, status }) as const;
@@ -234,6 +290,20 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
   protected onApplied(_op: Op & { seq: number; author: string }, _ctx: ApplyContext): void {}
 
   /**
+   * Who hears about these ops on their devices, and what their service worker gets to write the
+   * notification from (`Notice`). Called once per batch that was stored (a socket's push, a join, a leave),
+   * after everyone connected has the ops, with the state after the whole batch. Kit ops are in it too
+   * (someone joined). The author is never notified, nor anyone without a subscription here. The default:
+   * nobody. What it throws is logged; the ops are stored either way.
+   *
+   * A batch is not a burst: five ops typed over two minutes are five batches. Give notices the same `tag`
+   * and the device shows one notification, replaced, instead of five.
+   */
+  protected notify(_ops: readonly StoredOp[], _ctx: NotifyContext): readonly Notice[] {
+    return [];
+  }
+
+  /**
    * Does this accepted op mean the space is used, so it's never deleted as unused? By default, any op
    * of the app's own (outside `space.` and `member.`): setting a space up (title, info, people added by
    * name, links) doesn't count. Joining always counts, whatever this says. Called for every op the log
@@ -267,6 +337,10 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
   private exists: boolean;
   /** Op rate per member. In memory: a space that's been idle long enough to hibernate starts fresh. */
   private buckets = new Map<string, { tokens: number; at: number }>();
+  /** Signed VAPID tokens, by push service origin (`vapidJwt`). */
+  private vapidTokens = new Map<string, { t: string; exp: number; k: string }>();
+  /** The VAPID key imported once per wake, for the public key it was made from. */
+  private signer?: { publicKey: string; make: Promise<(audience: string, expiresAt: number) => Promise<string>> };
 
   constructor(ctx: DurableObjectState, env: E) {
     super(ctx, env);
@@ -770,6 +844,7 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
     if (result.signOut) for (const ws of this.ctx.getWebSockets(result.signOut)) ws.close(CLOSE.REMOVED, "claimed on another device");
     this.emit({ t: "members", members: this.members() });
     if (result.record) this.emit({ t: "ops", ops: [result.record], prev });
+    if (result.record) this.schedulePushes([result.record as StoredOp], result.member);
     return done(result.member);
   }
 
@@ -794,6 +869,7 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
     this.emit({ t: "members", members: this.members() });
     this.emit({ t: "ops", ops: [result], prev });
     for (const fn of after) fn();
+    this.schedulePushes([result], me);
     return { ok: true };
   }
 
@@ -804,6 +880,62 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
     const me = await this.authed(auth);
     if (!me || me.role !== "owner") return fail(403, "only the owner can delete a space");
     await this.wipe();
+    return { ok: true };
+  }
+
+  /**
+   * This device's push subscription here: what the browser's `PushSubscription` says (`endpoint`, `keys`),
+   * and `vapid`, the public key it was made for. Replaces the one it had, and any other row for the same
+   * browser (a device that switched member, or got a new key while the old one lived on). `409` with
+   * `code: "push-key"` when it was made for another key than the server signs with now: subscribe again.
+   */
+  async setPush(auth: MemberAuth, sub: { endpoint?: unknown; keys?: unknown; vapid?: unknown }): Promise<Result> {
+    const vapid = this.vapid();
+    if (!vapid) return fail(501, "push notifications aren't set up on this server");
+    if (!this.exists) return NO_SPACE;
+    if (checkAuthShape(auth)) return fail(403, "not a member");
+    const problem = checkEndpoint(sub?.endpoint, this.pushSetting("pushHosts")) ?? checkKeys(sub?.keys);
+    if (problem) return fail(400, problem);
+    const endpoint = sub.endpoint as string;
+    const keys = sub.keys as { p256dh: string; auth: string };
+    // Every await first. From the check of the key to the write, nothing can come in between: a removal
+    // or a claim that takes the key back either happened before (refused) or happens after (and deletes it).
+    const [keyHash, endpointHash, onCurve] = await Promise.all([sha256(auth.key), sha256(endpoint), isCurvePoint(keys.p256dh)]);
+    if (!onCurve) return fail(400, "bad push key");
+    if (!this.exists) return NO_SPACE;
+    const me = this.memberByKey(auth.memberId, keyHash);
+    if (!me) {
+      const code = await this.verdict(auth);
+      return { ...fail(403, "not a member"), ...(code ? { code } : {}) };
+    }
+    if (sub.vapid !== vapid.publicKey) return { ...fail(409, "this subscription was made for another push key; subscribe again"), code: "push-key" };
+    this.ctx.storage.transactionSync(() => {
+      this.sql.exec("DELETE FROM kit_push WHERE endpoint = ? AND key_hash != ?", endpoint, keyHash);
+      this.sql.exec(
+        "INSERT OR REPLACE INTO kit_push (key_hash, endpoint, endpoint_hash, p256dh, auth, vapid, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        keyHash,
+        endpoint,
+        endpointHash.slice(0, 16),
+        keys.p256dh,
+        keys.auth,
+        vapid.publicKey,
+        Date.now(),
+      );
+    });
+    return { ok: true };
+  }
+
+  /** No more pushes from this space to this device. Fine to ask when there's nothing to stop. */
+  async dropPush(auth: MemberAuth): Promise<Result> {
+    if (!this.exists) return NO_SPACE;
+    if (checkAuthShape(auth)) return fail(403, "not a member");
+    const keyHash = await sha256(auth.key);
+    if (!this.exists) return NO_SPACE;
+    if (!this.memberByKey(auth.memberId, keyHash)) {
+      const code = await this.verdict(auth);
+      return { ...fail(403, "not a member"), ...(code ? { code } : {}) };
+    }
+    this.sql.exec("DELETE FROM kit_push WHERE key_hash = ?", keyHash);
     return { ok: true };
   }
 
@@ -852,7 +984,7 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
     const { auth, viewToken } = credentials(request);
     const member = auth && (await this.authed(auth));
     let access: SocketAccess | undefined;
-    if (member) access = { memberId: member.id };
+    if (member) access = { memberId: member.id, keyHash: await sha256(auth.key) };
     else if (viewToken) {
       const link = await this.inviteByToken(viewToken);
       if (link?.kind === "view" && this.linkStatus(link) === "ok") access = { viewLink: link.id };
@@ -927,7 +1059,8 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
 
   /** `me` undefined: a view-link socket. */
   private welcome(ws: WebSocket, me: Member | undefined, since: number) {
-    send(ws, { t: "welcome", me: me?.id ?? "", role: me?.role ?? "viewer", title: this.meta("title") ?? "", info: this.info(), members: me || this.config.viewersSeeMembers ? this.members() : [], seq: this.lastSeq(), ...(me ? withExpiry(this.expiresAt()) : {}) });
+    const push = me ? this.pushState(ws.deserializeAttachment() as SocketAccess) : undefined;
+    send(ws, { t: "welcome", me: me?.id ?? "", role: me?.role ?? "viewer", title: this.meta("title") ?? "", info: this.info(), members: me || this.config.viewersSeeMembers ? this.members() : [], seq: this.lastSeq(), ...(me ? withExpiry(this.expiresAt()) : {}), ...(push ? { push } : {}) });
     this.sendOps(ws, since);
   }
 
@@ -985,6 +1118,8 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
     const busyIds = busy.flatMap((op) => (typeof op?.id === "string" ? [op.id] : []));
     if (busyIds.length) send(ws, { t: "busy", ids: busyIds, retryAfterMs: Math.ceil(60_000 / this.config.opsPerMinute) });
     for (const fn of after) fn();
+    const author = this.member(me.id);
+    if (author) this.schedulePushes(stored as StoredOp[], author);
   }
 
   /**
@@ -993,13 +1128,7 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
    */
   private accept(author: Member, op: Op, after: (() => void)[]): (Op & { seq: number; author: string }) | string {
     const system = isSystemKind(op.kind);
-    const ctx: ApplyContext = {
-      author,
-      member: (id) => this.member(id),
-      members: () => this.members(),
-      op: (id) => this.opById(id),
-      authorOf: (id) => this.authorOf(id),
-    };
+    const ctx = this.applyContext(author);
     const v = op.v ?? 1;
     const at = Number(op.at) || Date.now();
     const later: (() => void)[] = [];
@@ -1035,6 +1164,16 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
       console.error("op failed", op.kind, e);
       return "invalid op";
     }
+  }
+
+  private applyContext(author: Member): ApplyContext {
+    return {
+      author,
+      member: (id) => this.member(id),
+      members: () => this.members(),
+      op: (id) => this.opById(id),
+      authorOf: (id) => this.authorOf(id),
+    };
   }
 
   /**
@@ -1243,6 +1382,8 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
     const mine = `member_id = ? AND (${where})`;
     this.sql.exec(`INSERT OR REPLACE INTO kit_gone_keys (hash, member_id, why, at) SELECT hash, member_id, ?, ? FROM kit_keys WHERE ${mine}`, why, Date.now(), memberId, ...bindings);
     this.sql.exec(`DELETE FROM kit_keys WHERE ${mine}`, memberId, ...bindings);
+    // A device whose key is gone gets no more pushes from here: whatever path took the key back.
+    this.sql.exec("DELETE FROM kit_push WHERE key_hash NOT IN (SELECT hash FROM kit_keys)");
     this.sql.exec(
       "DELETE FROM kit_gone_keys WHERE member_id = ? AND hash NOT IN (SELECT hash FROM kit_gone_keys WHERE member_id = ? ORDER BY at DESC, rowid DESC LIMIT ?)",
       memberId,
@@ -1420,6 +1561,148 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
     return page;
   }
 
+  // ---- push notifications ----
+
+  /** The VAPID keys from the Worker's environment, or undefined when push isn't set up. */
+  private vapid(): VapidKeys | undefined {
+    return vapidFromEnv((this.env ?? {}) as PushEnv);
+  }
+
+  private pushSetting<K extends keyof typeof PUSH_DEFAULTS>(key: K): NonNullable<SpaceConfig[K]> {
+    return (this.config[key] ?? PUSH_DEFAULTS[key]) as NonNullable<SpaceConfig[K]>;
+  }
+
+  /** For `welcome`: what this space has for the socket's device, when the server sends pushes at all. */
+  private pushState(access: SocketAccess): PushState | undefined {
+    const vapid = this.vapid();
+    if (!vapid || !("keyHash" in access) || !access.keyHash) return undefined;
+    const row = this.sql.exec<{ endpoint_hash: string; vapid: string }>("SELECT endpoint_hash, vapid FROM kit_push WHERE key_hash = ?", access.keyHash).toArray()[0];
+    // A row made for an old key is as good as none: the device must subscribe again anyway.
+    return { endpoint: row && row.vapid === vapid.publicKey ? row.endpoint_hash : null, vapid: vapid.publicKey };
+  }
+
+  /**
+   * After a batch is stored and sent to the sockets: asks the app who hears about it, plans one push per
+   * device and tag, and sends them in the background (the open fetches keep the object awake; `waitUntil` is
+   * for the tests' `settled()`). Never throws, never holds anything up.
+   */
+  private schedulePushes(ops: readonly StoredOp[], author: Member) {
+    if (!ops.length || !this.exists) return;
+    const vapid = this.vapid();
+    if (!vapid) return;
+    const ctx: NotifyContext = { ...this.applyContext(author), space: () => this.space() };
+    let notices: readonly Notice[];
+    try {
+      notices = this.notify(ops, ctx) ?? [];
+    } catch (e) {
+      console.error("notify failed", e);
+      return;
+    }
+    if (!Array.isArray(notices) || !notices.length) return;
+    // Only through kit_keys and active members: a row whose key is gone can't be sent to, whatever left it.
+    const rows = this.sql
+      .exec<PushRow>(
+        "SELECT p.key_hash, k.member_id, p.endpoint, p.p256dh, p.auth FROM kit_push p JOIN kit_keys k ON k.hash = p.key_hash JOIN kit_members m ON m.id = k.member_id WHERE m.status = 'active' AND p.vapid = ?",
+        vapid.publicKey,
+      )
+      .toArray();
+    if (!rows.length) return;
+    let planned;
+    try {
+      planned = planPushes({ notices, ops, author, rows, space: { id: this.meta("spaceId") ?? "", title: this.meta("title") ?? "" }, seq: this.lastSeq() });
+    } catch (e) {
+      console.error("push planning failed", e);
+      return;
+    }
+    if (!planned.length) return;
+    if (!this.takePushTokens(author.id)) {
+      console.warn(JSON.stringify({ event: "spaces.push.over-budget", author: author.id, pushes: planned.length }));
+      return;
+    }
+    const max = this.pushSetting("maxPushesPerBatch");
+    if (planned.length > max) {
+      console.warn(JSON.stringify({ event: "spaces.push.capped", pushes: planned.length, sent: max }));
+      // Not always the same ones left out: a random max of them.
+      for (let i = planned.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [planned[i], planned[j]] = [planned[j]!, planned[i]!];
+      }
+      planned = planned.slice(0, max);
+    }
+    this.ctx.waitUntil(this.deliver(planned, vapid));
+  }
+
+  private async deliver(planned: Parameters<typeof sendPush>[0][], vapid: VapidKeys) {
+    const signal = AbortSignal.timeout(PUSH_BATCH_DEADLINE_MS);
+    const refused: PushRow[] = [];
+    const tookOne = new Set<string>();
+    const hostOf = (row: PushRow) => new URL(row.endpoint).host;
+    const ctx = {
+      vapid,
+      spaceId: this.meta("spaceId") ?? "",
+      ttlSeconds: Math.max(1, Math.floor(this.pushSetting("pushTtlSeconds"))),
+      signal,
+      token: (audience: string) => this.vapidJwt(vapid, audience),
+      stillThere: (row: PushRow) => this.exists && this.sql.exec("SELECT 1 FROM kit_push WHERE key_hash = ? AND endpoint = ?", row.key_hash, row.endpoint).toArray().length > 0,
+      gone: (row: PushRow) => {
+        if (this.exists) this.sql.exec("DELETE FROM kit_push WHERE key_hash = ? AND endpoint = ?", row.key_hash, row.endpoint);
+      },
+      refused: (row: PushRow) => void refused.push(row),
+      delivered: (row: PushRow) => {
+        tookOne.add(hostOf(row));
+        if (this.exists) this.sql.exec("UPDATE kit_push SET refusals = 0 WHERE key_hash = ? AND endpoint = ? AND refusals > 0", row.key_hash, row.endpoint);
+      },
+    };
+    await pool(planned, PUSH_CONNECTIONS, (p) => sendPush(p, ctx));
+    // A subscription its push service keeps refusing (made for another key, say) is counted, and after
+    // PUSH_REFUSALS_BEFORE_DROP in a row it's deleted. Only when that push service took another push in
+    // the same batch, though: when it refuses them all, the fault is likely ours (a bad key after a deploy),
+    // and counting would unsubscribe everyone.
+    if (!this.exists) return;
+    for (const row of refused) {
+      if (!tookOne.has(hostOf(row))) continue;
+      this.sql.exec("UPDATE kit_push SET refusals = refusals + 1 WHERE key_hash = ? AND endpoint = ?", row.key_hash, row.endpoint);
+      this.sql.exec("DELETE FROM kit_push WHERE key_hash = ? AND endpoint = ? AND refusals >= ?", row.key_hash, row.endpoint, PUSH_REFUSALS_BEFORE_DROP);
+    }
+  }
+
+  /**
+   * A VAPID token for a push service, kept in memory and used until an hour before it runs out (12 h), so
+   * a batch to many devices signs one per push service. Not stored: endpoints on the wildcard hosts may
+   * each be a host of their own, and signing again after a wake is cheap.
+   */
+  private async vapidJwt(vapid: VapidKeys, audience: string): Promise<string> {
+    const now = Math.floor(Date.now() / 1000);
+    const kept = this.vapidTokens.get(audience);
+    if (kept && kept.k === vapid.publicKey && kept.exp - now > 60 * 60) return kept.t;
+    if (this.signer?.publicKey !== vapid.publicKey) this.signer = { publicKey: vapid.publicKey, make: tokenMaker(vapid) };
+    const exp = now + 12 * 60 * 60;
+    const t = await (await this.signer.make)(audience, exp);
+    if (this.vapidTokens.size >= 32) this.vapidTokens.clear();
+    this.vapidTokens.set(audience, { t, exp, k: vapid.publicKey });
+    return t;
+  }
+
+  /**
+   * One batch that notifies others, from this author's bucket and the space's. False: over either budget;
+   * nobody is buzzed, and neither bucket is charged. Kept in `kit_push_budget`, so a space that hibernates
+   * between bursts doesn't give a full bucket back.
+   */
+  private takePushTokens(memberId: string) {
+    const now = Date.now();
+    const level = (id: string, burst: number, perMinute: number) => {
+      const row = this.sql.exec<{ tokens: number; at: number }>("SELECT tokens, at FROM kit_push_budget WHERE member_id = ?", id).toArray()[0];
+      return Math.min(burst, row ? row.tokens + (Math.max(0, now - row.at) / 60_000) * perMinute : burst);
+    };
+    const mine = level(memberId, this.pushSetting("pushBurst"), this.pushSetting("pushesPerMinute"));
+    const space = level(SPACE_BUDGET, this.pushSetting("spacePushBurst"), this.pushSetting("spacePushesPerMinute"));
+    const ok = mine >= 1 && space >= 1;
+    const write = (id: string, tokens: number) => this.sql.exec("INSERT OR REPLACE INTO kit_push_budget (member_id, tokens, at) VALUES (?, ?, ?)", id, tokens, now);
+    write(memberId, ok ? mine - 1 : mine);
+    write(SPACE_BUDGET, ok ? space - 1 : space);
+    return ok;
+  }
+
   /** Ops go to everyone watching; who the members are only to members (unless the app shows viewers too). */
   private emit(msg: ServerMsg, toViewers = msg.t === "ops" || (msg.t === "members" && this.config.viewersSeeMembers)) {
     const text = JSON.stringify(msg);
@@ -1446,7 +1729,8 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
   }
 }
 
-type SocketAccess = { memberId: string } | { viewLink: string };
+/** `keyHash`: the device's key, for its push state in `welcome` (missing on sockets from before 1.2). */
+type SocketAccess = { memberId: string; keyHash?: string } | { viewLink: string };
 
 type MemberRow = { id: string; name: string; role: Role; status: MemberStatus; joined_at: number };
 type OpRow = { seq: number; id: string; kind: string; v: number; body: string; author: string; at: number };
@@ -1473,6 +1757,12 @@ const KIT_MIGRATIONS = [
   "CREATE TABLE IF NOT EXISTS kit_gone_keys (hash TEXT PRIMARY KEY, member_id TEXT NOT NULL, why TEXT NOT NULL, at INTEGER NOT NULL)",
   // 3: how often each member renamed themselves today (`SELF_RENAMES_PER_DAY`), so the count survives hibernation.
   "CREATE TABLE IF NOT EXISTS kit_renames (member_id TEXT PRIMARY KEY, period INTEGER NOT NULL, n INTEGER NOT NULL)",
+  // 4: push subscriptions, one per device key (`key_hash`, in kit_keys) and one per browser (`endpoint`).
+  // `endpoint_hash`: what `welcome` tells the device it has here. `vapid`: the public key it was made for.
+  // `refusals`: the push service's refusals in a row (`PUSH_REFUSALS_BEFORE_DROP`).
+  // `kit_push_budget`: how many batches each member, and the space ("*space"), may still notify others about
+  // (`pushBurst`, `spacePushBurst`), so the count survives hibernation.
+  "CREATE TABLE IF NOT EXISTS kit_push (key_hash TEXT PRIMARY KEY, endpoint TEXT NOT NULL UNIQUE, endpoint_hash TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, vapid TEXT NOT NULL, created_at INTEGER NOT NULL, refusals INTEGER NOT NULL DEFAULT 0); CREATE TABLE IF NOT EXISTS kit_push_budget (member_id TEXT PRIMARY KEY, tokens REAL NOT NULL, at INTEGER NOT NULL)",
 ];
 
 /** A refusal a client can tell apart from any other 403 or 404: JSON, with a `code` when it's a verdict. */

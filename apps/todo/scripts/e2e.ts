@@ -3,7 +3,7 @@
 // against `vite dev` or a deployed Worker:
 //   BASE=http://localhost:5174 pnpm e2e        (tsx: the last part imports the kit's TypeScript source)
 // RATE_LIMIT_CHECK=1 adds last checks that use up an address's create limit for up to an hour (locally a made-up one).
-import { randomBytes, randomUUID } from "node:crypto";
+import { createECDH, createHash, randomBytes, randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -634,6 +634,47 @@ check("…and killing its invite links", (await stranger.req("POST", `${S}/previ
   h.close();
   z.close();
   await host.req("DELETE", P);
+}
+
+// 12b. Push notifications: the routes, without sending anything (a space with one member buzzes nobody) --
+{
+  const key = await stranger.req("GET", "/api/spaces/push");
+  const id = newSpaceId();
+  const owner = newAuth();
+  await stranger.req("PUT", `/api/spaces/${id}`, { title: "Push", name: "Pia", ...owner });
+  const p = new Device("pia");
+  p.auth.set(id, owner);
+  const P = `/api/spaces/${id}/push`;
+  const sub = (extra: Record<string, unknown> = {}) => ({
+    endpoint: `https://fcm.googleapis.com/fcm/send/${randomBytes(12).toString("base64url")}`,
+    keys: { p256dh: createECDH("prime256v1").generateKeys().toString("base64url"), auth: randomBytes(16).toString("base64url") },
+    vapid: key.data.publicKey,
+    ...extra,
+  });
+  if (key.status === 501) {
+    check("without VAPID secrets, the push key route says it isn't set up (501)", true);
+    check("…and so does saving a subscription (501)", (await p.req("PUT", P, sub({ vapid: "x" }))).status === 501);
+  } else {
+    check("the push key route gives the key devices subscribe with", key.status === 200 && typeof key.data.publicKey === "string", key);
+    const mine = sub();
+    check("a member can't save a subscription without credentials (401)", (await stranger.req("PUT", P, mine, undefined)).status === 401);
+    check("…nor with someone else's member id (403)", (await stranger.req("PUT", P, mine, { memberId: owner.memberId, key: newAuth().key })).status === 403);
+    check("a subscription to a host that isn't a push service is refused (400)", (await p.req("PUT", P, sub({ endpoint: "https://example.com/x" }))).status === 400);
+    check("…and so is one with a key that isn't a curve point (400)", (await p.req("PUT", P, sub({ keys: { p256dh: randomBytes(65).toString("base64url"), auth: randomBytes(16).toString("base64url") } }))).status === 400);
+    const stale = await p.req("PUT", P, sub({ vapid: "BAAA" }));
+    check("one made for another push key is refused, saying so (409 push-key)", stale.status === 409 && stale.data.code === "push-key", stale);
+    check("a member saves this device's subscription", (await p.req("PUT", P, mine)).status === 200);
+    const s = await p.live(id);
+    const w = s.msgs.find((m) => m.t === "welcome");
+    const hash = createHash("sha256").update(mine.endpoint).digest("hex").slice(0, 16);
+    check("…and the welcome tells the device which one the space has (a hash, not the endpoint)", w?.push?.endpoint === hash && w.push.vapid === key.data.publicKey, w?.push);
+    s.close();
+    check("a device stops its pushes from a space", (await p.req("DELETE", P)).status === 200);
+    const again = await p.live(id);
+    check("…and the welcome says there's none", again.msgs.find((m) => m.t === "welcome")?.push?.endpoint === null);
+    again.close();
+  }
+  await p.req("DELETE", `/api/spaces/${id}`);
 }
 
 // 13. The create limit, last: it locks an address out of creating spaces for up to an hour -----------

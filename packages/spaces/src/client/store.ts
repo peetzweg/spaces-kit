@@ -34,6 +34,16 @@ export interface LocalSpace {
    * that (ms). Gone once it's used. Never set for a space that lives only on this device.
    */
   expiresAt?: number;
+  /**
+   * The person wants push notifications from this space on this device (`enablePush`). Kept when the
+   * browser's permission is revoked, so granting it again brings them back.
+   */
+  push?: boolean;
+  /**
+   * Which subscription this device last told the space about (a hash of the endpoint and the push key),
+   * so `syncPush` puts it only to spaces that don't have it yet.
+   */
+  pushSent?: string;
   createdAt: number;
 }
 

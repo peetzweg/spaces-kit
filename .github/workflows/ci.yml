@@ -53,6 +53,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Start the todo app
         run: |
+          # Throwaway VAPID keys, so the e2e checks the push routes as set up (without them they answer 501).
+          node -e 'const k = require("node:crypto").generateKeyPairSync("ec", { namedCurve: "P-256" }).privateKey.export({ format: "jwk" }); const b = (s) => Buffer.from(s, "base64url"); console.log(`SPACES_VAPID_PUBLIC_KEY=${Buffer.concat([Buffer.from([4]), b(k.x), b(k.y)]).toString("base64url")}\nSPACES_VAPID_PRIVATE_KEY=${k.d}\nSPACES_VAPID_SUBJECT=mailto:ci@example.com`)' > apps/todo/.dev.vars
           (cd apps/todo && pnpm exec vite --port 5182 --strictPort > /tmp/todo.log 2>&1 &)
           for i in $(seq 1 90); do curl -sf -o /dev/null "http://localhost:5182/" && break; sleep 1; done
           curl -sf -o /dev/null "http://localhost:5182/" || { cat /tmp/todo.log; exit 1; }
