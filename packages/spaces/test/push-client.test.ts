@@ -7,7 +7,7 @@ import { beforeEach, test } from "node:test";
 import { isPresent, RANK, type Op, type PushMessage } from "../src/protocol.ts";
 import { SPACE_DEFAULTS, SpaceDO, generateVapidKeys, type ApplyContext, type Notice, type NotifyContext, type SpaceConfig, type StoredOp } from "../src/server/index.ts";
 import { defaultTag, handlePush, notificationFor, readPush } from "../src/sw.ts";
-import { BASE, device, pushService, serve, setOffline, settled, until, type Device } from "../src/testing/harness.ts";
+import { BASE, device, pushService, serve, setIntercept, setOffline, settled, until, type Device } from "../src/testing/harness.ts";
 import { pushDevice, type PushDevice } from "../src/testing/push.ts";
 import { Sock, key, req, space, type Auth } from "../src/testing/wire.ts";
 
@@ -91,7 +91,20 @@ beforeEach(() => {
   browser.manager.current = null;
   browser.manager.failNext = false;
   setOffline(false);
+  setIntercept(undefined);
 });
+
+/** Counts the PUTs of a subscription to each space from here on (passing them through, or answering with `answer`). */
+function countPuts(answer?: (spaceId: string) => Response | undefined) {
+  const puts = new Map<string, number>();
+  setIntercept((request) => {
+    const m = request.method === "PUT" && new URL(request.url).pathname.match(/^\/api\/spaces\/([^/]+)\/push$/);
+    if (!m) return undefined;
+    puts.set(m[1]!, (puts.get(m[1]!) ?? 0) + 1);
+    return answer?.(m[1]!);
+  });
+  return (spaceId: string) => puts.get(spaceId) ?? 0;
+}
 
 /** The key the browser's current subscription was made for. */
 const keyOfCurrent = () => Buffer.from(browser.manager.current!.options.applicationServerKey).toString("base64url");
@@ -246,6 +259,78 @@ test("syncPush tells every space that wants pushes about a new subscription, not
   await new Promise((r) => setTimeout(r, 5));
   await d.syncPush();
   assert.equal((ns.db(other.id).prepare("SELECT created_at FROM kit_push").get() as { created_at: number }).created_at, at);
+});
+
+test("a new subscription is put to each space once, however many paths notice it at the same moment", async () => {
+  const { id, d, c } = await withDana();
+  const other = await space();
+  await danaJoins(d, other.id, other.owner);
+  await d.preparePush();
+  await d.enablePush(id);
+  await d.enablePush(other.id);
+  c.close();
+  browser.manager.current = null;
+  const puts = countPuts();
+  // Both at once: the new subscription itself and the round over every space.
+  await Promise.all([d.syncPush(), d.syncPush()]);
+  assert.equal(puts(id), 1);
+  assert.equal(puts(other.id), 1);
+  assert.equal(rows(other.id)[0]!.endpoint, browser.manager.current!.endpoint);
+});
+
+test("a space that refuses the subscription (400, 403) isn't asked again in the background while the page is open", async () => {
+  const { id, d, c } = await withDana();
+  const other = await space();
+  await danaJoins(d, other.id, other.owner);
+  await d.preparePush();
+  await d.enablePush(id);
+  await d.enablePush(other.id);
+  c.close();
+  browser.manager.current = null;
+  const puts = countPuts((spaceId) => (spaceId === other.id ? Response.json({ error: "not a push service this server knows" }, { status: 400 }) : undefined));
+  await d.syncPush();
+  await d.syncPush();
+  await d.preparePush();
+  assert.equal(puts(other.id), 1, "asked once");
+  assert.equal(puts(id), 1, "the other space has it");
+});
+
+test("a background put answered 409 push-key: the page forgets its key, and the next round subscribes for the new one", async () => {
+  const { id, d, c } = await withDana();
+  await d.preparePush();
+  await d.enablePush(id);
+  c.close();
+  const env = ns.env as Record<string, unknown>;
+  const saved = { ...env };
+  const next = await generateVapidKeys();
+  Object.assign(env, { SPACES_VAPID_PUBLIC_KEY: next.publicKey, SPACES_VAPID_PRIVATE_KEY: next.privateKey });
+  ns.restart(id);
+  try {
+    browser.manager.current = null;
+    await d.syncPush();
+    assert.notEqual(keyOfCurrent(), next.publicKey, "first with the key the page had: the space says it's old");
+    await d.syncPush();
+    assert.equal(keyOfCurrent(), next.publicKey, "then with the new one");
+    assert.ok(await until(() => rows(id)[0]?.endpoint === browser.manager.current?.endpoint));
+  } finally {
+    Object.assign(env, saved);
+    ns.restart(id);
+  }
+});
+
+test("forgetting a space that already removed this device (403): nothing to stop, so the subscription stays", async () => {
+  const { id, owner, d, c } = await withDana();
+  await d.preparePush();
+  await d.enablePush(id);
+  const before = browser.manager.current!.endpoint;
+  const dana = (await d.store.space(id))!.me!;
+  // Her phone is away: it doesn't hear of it, and still takes the space for one it's in.
+  c.close();
+  const o = (await Sock.open(id, key(owner)))!;
+  assert.ok((await o.push("member.remove", { memberId: dana })).ok);
+  assert.equal(rows(id).length, 0, "the space dropped it with her key");
+  await d.forgetSpace(id);
+  assert.equal(browser.manager.current?.endpoint, before, "not replaced: other spaces keep using it");
 });
 
 test("the server's key couldn't be fetched (offline): failed, not unsupported, and the wish is kept", async () => {

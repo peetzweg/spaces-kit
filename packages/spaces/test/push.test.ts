@@ -11,7 +11,8 @@ import { Sock, join, key, newAuth, req, space, type Auth } from "../src/testing/
 
 /**
  * Notes, where every `note.add` tells everyone else ("tag" notes, carrying the op), and someone joining
- * tells everyone ("tag" members). A note's body can steer it: `to` (only these), `boom` (notify throws).
+ * tells everyone ("tag" members). A note's body can steer it: `to` (only these), `boom` (notify throws),
+ * `tags` (one more notice per tag, so one push per device carries several).
  */
 class NotesSpace extends SpaceDO {
   protected override readonly config: SpaceConfig = { ...SPACE_DEFAULTS, inviteRole: "editor", claimRole: "editor", maxPushesPerBatch: 3, spacePushBurst: 12 };
@@ -26,6 +27,7 @@ class NotesSpace extends SpaceDO {
     if (notes.length) {
       const to = (notes[0]!.body as { to?: string[] }).to ?? everyone;
       out.push({ to, data: { notes: notes.length, space: ctx.space().title }, ops: notes.map((o) => o.id), tag: "notes" });
+      for (const tag of (notes[0]!.body as { tags?: string[] }).tags ?? []) out.push({ to, data: {}, tag });
     }
     for (const j of ops.filter((o) => o.kind === "member.join")) out.push({ to: everyone, data: { joined: j.author }, tag: "members", urgency: "low" });
     return out;
@@ -235,38 +237,69 @@ test("a push service saying gone (404, 410) deletes that subscription; anything 
   assert.equal(rows(id).length, 2, "400: kept");
 });
 
-test("a subscription the push service keeps refusing goes after five refusals in a row; one push it takes starts the count again", async () => {
-  const { id, owner, bob, cd } = await group();
-  // Another device on Carol's push service, which it takes: the refusals are about her subscription, not us.
-  assert.equal((await subscribe(id, bob, await pushDevice("updates.push.services.mozilla.com"))).status, 200);
+test("a subscription the push service keeps refusing goes after five batches in a row spanning three days, even when it's the only push; one it takes starts again", async () => {
+  // Two people: every batch is one push, to Bob's phone, and nothing else in it tells his refusals apart.
+  const { id, owner } = await space();
+  const bob = await join(id, owner, "Bob");
+  const bd = await pushDevice("web.push.apple.com");
+  assert.equal((await subscribe(id, bob, bd)).status, 200);
   let refuse = true;
-  pushService.answer = (p) => (p.endpoint === cd.subscription.endpoint && refuse ? 403 : undefined);
+  pushService.answer = () => (refuse ? 403 : undefined);
   const s = (await Sock.open(id, key(owner)))!;
-  const note = async () => {
-    assert.ok((await s.push("note.add", {})).ok);
+  const note = async (body: object = {}) => {
+    assert.ok((await s.push("note.add", body)).ok);
     await settled();
   };
-  const refusals = () => (ns.db(id).prepare("SELECT refusals FROM kit_push WHERE endpoint = ?").get(cd.subscription.endpoint) as { refusals: number } | undefined)?.refusals;
-  for (let i = 0; i < 4; i++) await note();
-  assert.equal(refusals(), 4);
+  const row = () => ns.db(id).prepare("SELECT refusals, first_refused_at FROM kit_push WHERE endpoint = ?").get(bd.subscription.endpoint) as { refusals: number; first_refused_at: number | null } | undefined;
+  const daysAgo = (n: number) => ns.db(id).prepare("UPDATE kit_push SET first_refused_at = ?").run(Date.now() - n * 24 * 60 * 60 * 1000);
+  // Several pushes in one batch (three tags, so three pushes to the one device): counted once.
+  await note({ tags: ["a", "b"] });
+  assert.equal(row()?.refusals, 1, "once per batch");
+  for (let i = 0; i < 5; i++) await note();
+  assert.equal(row()?.refusals, 6, "six in a row, but all today: kept");
   refuse = false;
   await note();
-  assert.equal(refusals(), 0, "taken: counted from zero again");
+  assert.deepEqual({ ...row() }, { refusals: 0, first_refused_at: null }, "taken: counted from zero again");
   refuse = true;
+  // (Olivia's push budget refilled, as a minute's wait would: this test is about the refusals.)
+  ns.db(id).exec("DELETE FROM kit_push_budget");
   for (let i = 0; i < 4; i++) await note();
-  assert.equal(refusals(), 4, "still there after four");
+  daysAgo(4);
+  assert.equal(row()?.refusals, 4, "four, over four days: still there");
   await note();
-  assert.equal(refusals(), undefined, "the fifth in a row: deleted");
+  assert.equal(row(), undefined, "the fifth, three days and more after the first: deleted");
 });
 
-test("a push service refusing every push (a bad key after a deploy, say): nothing is counted, nobody is unsubscribed", async () => {
+test("every push of a batch refused as unauthorized, on every push service (a bad key after a deploy, say): nothing is counted, nobody is unsubscribed", async () => {
   const { id, owner } = await group();
-  pushService.answer = () => 403;
+  pushService.answer = (p) => (p.endpoint.includes("mozilla") ? 401 : 403);
+  ns.db(id).prepare("UPDATE kit_push SET refusals = 4, first_refused_at = ?").run(Date.now() - 10 * 24 * 60 * 60 * 1000);
   const s = (await Sock.open(id, key(owner)))!;
   for (let i = 0; i < 7; i++) assert.ok((await s.push("note.add", {})).ok);
   await settled();
   assert.equal(rows(id).length, 3);
-  assert.deepEqual(ns.db(id).prepare("SELECT DISTINCT refusals FROM kit_push").all().map((r) => ({ ...r })), [{ refusals: 0 }]);
+  assert.deepEqual(ns.db(id).prepare("SELECT DISTINCT refusals FROM kit_push").all().map((r) => ({ ...r })), [{ refusals: 4 }]);
+});
+
+test("whoever leaves or is removed keeps no push budget row; the space's own row stays", async () => {
+  const { id, owner, bob, carol } = await group();
+  const budget = () => (ns.db(id).prepare("SELECT member_id FROM kit_push_budget").all() as { member_id: string }[]).map((r) => r.member_id);
+  for (const who of [bob, carol]) {
+    const s = (await Sock.open(id, key(who)))!;
+    assert.ok((await s.push("note.add", {})).ok);
+    s.close();
+  }
+  await settled();
+  assert.ok(budget().includes(bob.memberId) && budget().includes(carol.memberId));
+  // Bob leaves: his leave is a batch of its own, charged to him, and still leaves no row.
+  assert.equal((await req("POST", `/api/spaces/${id}/leave`, undefined, bob)).status, 200);
+  await settled();
+  const o = (await Sock.open(id, key(owner)))!;
+  assert.ok((await o.push("member.remove", { memberId: carol.memberId })).ok);
+  await settled();
+  assert.ok(!budget().includes(bob.memberId), "Bob's gone");
+  assert.ok(!budget().includes(carol.memberId), "Carol's gone");
+  assert.ok(budget().includes("*space"), "the space's stays");
 });
 
 test("a notify that throws leaves the ops stored and sends nothing", async () => {

@@ -1,6 +1,6 @@
 {
   "name": "spaces-kit",
-  "version": "1.2.0-beta.0",
+  "version": "1.2.0-beta.1",
   "description": "Experimental. Shared, invite-based spaces for local-first PWAs: a Durable Object per space, member keys instead of accounts, and an offline op-log sync client. The API and the protocol may still change.",
   "author": "peetzweg <phil.czek@gmail.com> (https://github.com/peetzweg)",
   "license": "MIT",
