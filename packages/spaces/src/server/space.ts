@@ -1637,8 +1637,10 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
 
   private async deliver(planned: Parameters<typeof sendPush>[0][], vapid: VapidKeys) {
     const signal = AbortSignal.timeout(PUSH_BATCH_DEADLINE_MS);
-    const refused = new Map<string, { row: PushRow; status: number }>();
-    let delivered = 0;
+    const rowKey = (row: PushRow) => `${row.key_hash} ${row.endpoint}`;
+    // Every refusal of a row in this batch (a device gets one push per tag), and the rows a push reached.
+    const refused = new Map<string, { row: PushRow; statuses: number[] }>();
+    const reached = new Set<string>();
     const ctx = {
       vapid,
       spaceId: this.meta("spaceId") ?? "",
@@ -1649,10 +1651,13 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
       gone: (row: PushRow) => {
         if (this.exists) this.sql.exec("DELETE FROM kit_push WHERE key_hash = ? AND endpoint = ?", row.key_hash, row.endpoint);
       },
-      // Once per row and batch, however many of its pushes were refused.
-      refused: (row: PushRow, status: number) => void refused.set(`${row.key_hash} ${row.endpoint}`, { row, status }),
+      refused: (row: PushRow, status: number) => {
+        const seen = refused.get(rowKey(row));
+        if (seen) seen.statuses.push(status);
+        else refused.set(rowKey(row), { row, statuses: [status] });
+      },
       delivered: (row: PushRow) => {
-        delivered++;
+        reached.add(rowKey(row));
         if (this.exists) this.sql.exec("UPDATE kit_push SET refusals = 0, first_refused_at = NULL WHERE key_hash = ? AND endpoint = ? AND refusals > 0", row.key_hash, row.endpoint);
       },
     };
@@ -1665,9 +1670,12 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
     // anyway comes back by itself, as the next `welcome` tells the device it has none here. And when a
     // batch of several pushes was refused everywhere as unauthorized, the fault is ours, not the devices':
     // nothing is counted.
-    const all = [...refused.values()];
-    if (!delivered && planned.length > 1 && all.length === planned.length && all.every((r) => r.status === 401 || r.status === 403)) {
-      console.error(JSON.stringify({ event: "spaces.push.all-unauthorized", pushes: planned.length, hint: "check SPACES_VAPID_PUBLIC_KEY and SPACES_VAPID_PRIVATE_KEY are one pair" }));
+    // Counted once per row and batch, however many of its pushes were refused; not at all when another of
+    // its pushes got through in the same batch.
+    const all = [...refused.entries()].filter(([key]) => !reached.has(key)).map(([, r]) => r);
+    const rows = new Set(planned.map((p) => rowKey(p.row)));
+    if (!reached.size && rows.size > 1 && all.length === rows.size && all.every((r) => r.statuses.every((s) => s === 401 || s === 403))) {
+      console.error(JSON.stringify({ event: "spaces.push.all-unauthorized", devices: rows.size, hint: "check SPACES_VAPID_PUBLIC_KEY and SPACES_VAPID_PRIVATE_KEY are one pair" }));
       return;
     }
     const now = Date.now();

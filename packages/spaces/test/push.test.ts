@@ -275,7 +275,8 @@ test("every push of a batch refused as unauthorized, on every push service (a ba
   pushService.answer = (p) => (p.endpoint.includes("mozilla") ? 401 : 403);
   ns.db(id).prepare("UPDATE kit_push SET refusals = 4, first_refused_at = ?").run(Date.now() - 10 * 24 * 60 * 60 * 1000);
   const s = (await Sock.open(id, key(owner)))!;
-  for (let i = 0; i < 7; i++) assert.ok((await s.push("note.add", {})).ok);
+  // Some batches carry a second tag: two pushes to each device, still one device each.
+  for (let i = 0; i < 7; i++) assert.ok((await s.push("note.add", i % 2 ? { tags: ["a"] } : {})).ok);
   await settled();
   assert.equal(rows(id).length, 3);
   assert.deepEqual(ns.db(id).prepare("SELECT DISTINCT refusals FROM kit_push").all().map((r) => ({ ...r })), [{ refusals: 4 }]);

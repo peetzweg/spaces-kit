@@ -1276,6 +1276,9 @@ async function putSubscription(spaceId: string, sub: PushSubscription, key: stri
   const already = putting.get(id);
   if (already) return already;
   if (!force && (refusedPuts.has(id) || (await store.space(spaceId))?.pushSent === mark)) return;
+  // Looked at again after the awaits above: another path may have started this put meanwhile.
+  const started = putting.get(id);
+  if (started) return started;
   const put = (async () => {
     const { keys } = sub.toJSON() as { keys?: { p256dh: string; auth: string } };
     if (!keys) throw new Error("the browser's subscription has no keys");
@@ -1306,9 +1309,13 @@ async function putEverywhere(sub: PushSubscription, key: string) {
       try {
         await putSubscription(space.id, sub, key);
       } catch (e) {
-        // The server has another key now: this page asks for it next time (the next welcome brings it too).
-        if ((e as ApiError)?.code === "push-key") forgetKey();
         console.warn("spaces-kit: push subscription not stored yet", e);
+        // The server has another key now: this page asks for it next time (the next welcome brings it too),
+        // and the rest of this round, made for the old key, would only be refused the same way.
+        if ((e as ApiError)?.code === "push-key") {
+          forgetKey();
+          return;
+        }
       }
     }
   } catch (e) {
