@@ -226,8 +226,8 @@ export function checkEndpoint(endpoint: unknown, hosts: readonly string[] = PUSH
 /** Why these subscription keys won't do, or undefined. Checks the shape; `space.ts` also imports the point. */
 export function checkKeys(keys: unknown): string | undefined {
   const k = keys as { p256dh?: unknown; auth?: unknown } | undefined;
-  if (!isPoint(fromB64url(String(k?.p256dh ?? "")))) return "bad push key";
-  if (fromB64url(String(k?.auth ?? ""))?.length !== 16) return "bad push auth secret";
+  if (typeof k?.p256dh !== "string" || !isPoint(fromB64url(k.p256dh))) return "bad push key";
+  if (typeof k.auth !== "string" || fromB64url(k.auth)?.length !== 16) return "bad push auth secret";
 }
 
 /** Whether `p256dh` is a point on the curve, not just 65 bytes that start right. */

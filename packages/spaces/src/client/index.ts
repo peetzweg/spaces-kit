@@ -25,6 +25,8 @@ export { indexedDbStorage, type LocalSpace, type RejectedOp, type SpaceStorage, 
 
 let storage: SpaceStorage = indexedDbStorage;
 let baseUrl = "";
+/** How long push notifications wait for the service worker: `ready` never settles without one (vite dev, a failed registration). */
+let workerWaitMs = 10_000;
 
 /**
  * Where the server is and where this device keeps its data. A browser page served by the app's Worker
@@ -33,12 +35,15 @@ let baseUrl = "";
  * - `baseUrl`: the app's origin, e.g. `https://my-app.example`. Used for API calls, the socket, and the
  *   links this client makes.
  * - `storage`: see `SpaceStorage`. `fileStorage(dir)` from `spaces-kit/node` for Node.
+ * - `serviceWorkerWaitMs`: how long push notifications wait for the page's service worker before giving
+ *   up (`enablePush` then answers `failed`). Default 10 seconds.
  *
  * One configuration per process (or page); call it before anything else.
  */
-export function configure(options: { baseUrl?: string; storage?: SpaceStorage }) {
+export function configure(options: { baseUrl?: string; storage?: SpaceStorage; serviceWorkerWaitMs?: number }) {
   if (options.baseUrl !== undefined) baseUrl = options.baseUrl.replace(/\/+$/, "");
   if (options.storage) storage = options.storage;
+  if (options.serviceWorkerWaitMs !== undefined) workerWaitMs = Math.max(0, options.serviceWorkerWaitMs);
 }
 
 /** This device's storage, whichever is configured. Apps mostly read `store.spaces()`. */
@@ -736,10 +741,11 @@ export async function forgetSpace(spaceId: string) {
   clients.delete(spaceId);
   await store.deleteSpace(spaceId);
   await changed(spaceId);
-  // Couldn't tell it (offline): once forgotten, nothing here could stop those pushes later. So the
-  // browser's subscription goes, and the space's copy of it dies with it (the push service answers 410).
-  // The other spaces get the new one as they next connect; until then they can't reach this device.
-  if (!dropped && space.push && hasPush()) await renewBrowserSubscription().catch(() => {});
+  // Couldn't tell it (offline): once forgotten, nothing here could stop those pushes later, whatever this
+  // device last wanted (a `disablePush` offline may not have reached it either). So the browser's
+  // subscription goes, and the space's copy of it dies with it (the push service answers 410). The spaces
+  // that still want pushes are given the new one (`syncPush`).
+  if (!dropped && hasPush()) await renewBrowserSubscription().catch(() => {});
 }
 
 /** The display name this device used last, to suggest it for the next space. Each space keeps its own. */
@@ -1110,6 +1116,8 @@ function iosOutsideTheApp() {
 
 export function pushAvailability(): PushAvailability {
   if (!hasPush()) return iosOutsideTheApp() ? "install" : "unsupported";
+  // The server said it sends no pushes (501): nothing to ask the person for.
+  if (serverSendsPush === false) return "unsupported";
   return Notification.permission === "granted" ? "granted" : Notification.permission === "denied" ? "denied" : "prompt";
 }
 
@@ -1118,28 +1126,63 @@ export async function pushWanted(spaceId: string) {
   return (await store.space(spaceId))?.push === true;
 }
 
-let keyRequest: { at: number; key: Promise<string | undefined> } | undefined;
+/** What the server said about pushes: true (here's the key), false (501, it sends none), undefined (not asked yet, or no answer). */
+let serverSendsPush: boolean | undefined;
+type KeyAnswer = { key: string } | { none: true } | { failed: true };
+let keyRequest: { at: number; answer: Promise<KeyAnswer> } | undefined;
 /**
- * The key the server signs pushes with, undefined when the server doesn't send pushes (501). Asked once
- * a day per page; a failed ask (offline, a 5xx) is asked again next time.
+ * The key the server signs pushes with; `none` when it doesn't send pushes (501), `failed` when it couldn't
+ * be asked (offline, a 5xx). Asked once a day per page, and told the new one by every `welcome`; a failed
+ * ask is asked again next time.
  */
-function pushKey() {
-  if (keyRequest && Date.now() - keyRequest.at < 24 * 60 * 60 * 1000) return keyRequest.key;
+function keyAnswer(): Promise<KeyAnswer> {
+  if (keyRequest && Date.now() - keyRequest.at < 24 * 60 * 60 * 1000) return keyRequest.answer;
   const request = {
     at: Date.now(),
-    key: fetch(`${origin()}/api/spaces/push`)
-      .then(async (r) => {
-        if (r.ok) return ((await r.json()) as { publicKey?: string }).publicKey;
-        if (r.status !== 501 && keyRequest === request) keyRequest = undefined;
-        return undefined;
+    answer: fetch(`${origin()}/api/spaces/push`)
+      .then(async (r): Promise<KeyAnswer> => {
+        const key = r.ok ? ((await r.json()) as { publicKey?: string }).publicKey : undefined;
+        if (key) return (serverSendsPush = true), { key };
+        if (r.status === 501) return (serverSendsPush = false), { none: true };
+        throw new Error(`push key: ${r.status}`);
       })
-      .catch(() => {
+      .catch((): KeyAnswer => {
         if (keyRequest === request) keyRequest = undefined;
-        return undefined;
+        return { failed: true };
       }),
   };
   keyRequest = request;
-  return request.key;
+  return request.answer;
+}
+const pushKey = async () => {
+  const a = await keyAnswer();
+  return "key" in a ? a.key : undefined;
+};
+/** A key the server just named (a `welcome`): it replaces what this page had, the prepared one too. */
+function knowKey(key: string) {
+  serverSendsPush = true;
+  keyRequest = { at: Date.now(), answer: Promise.resolve({ key }) };
+  if (prepared && prepared.key !== key) prepared = { ...prepared, key };
+}
+/** Forget the key this page has, so the next ask goes to the server (it answered `409 push-key`). */
+function forgetKey() {
+  keyRequest = undefined;
+  prepared = undefined;
+}
+
+async function workerReady(): Promise<ServiceWorkerRegistration | undefined> {
+  let cancel = () => {};
+  try {
+    return await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise<undefined>((r) => {
+        const timer = setTimeout(r, workerWaitMs);
+        cancel = () => clearTimeout(timer);
+      }),
+    ]);
+  } finally {
+    cancel();
+  }
 }
 
 /** What `enablePush` needs at hand before the tap, so the tap goes straight to the browser. */
@@ -1147,13 +1190,15 @@ let prepared: { registration: ServiceWorkerRegistration; key: string } | undefin
 
 /**
  * Gets the service worker and the server's key ready, so that `enablePush` can ask the browser the
- * moment the person taps (iOS only counts a tap until the first `await`). `usePush` calls it; without
- * it, `enablePush` still works where browsers are more lenient.
+ * moment the person taps (iOS only counts a tap until the first `await`), and brings every space that
+ * wants pushes up to date (`syncPush`). `usePush` calls it; without it, `enablePush` still works where
+ * browsers are more lenient.
  */
 export async function preparePush() {
   if (!hasPush()) return;
-  const [registration, key] = await Promise.all([navigator.serviceWorker.ready, pushKey()]);
-  if (key) prepared = { registration, key };
+  const [registration, key] = await Promise.all([workerReady(), pushKey()]);
+  if (registration && key) prepared = { registration, key };
+  await syncPush();
 }
 
 const toB64url = (bytes: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -1165,40 +1210,66 @@ const madeFor = (sub: PushSubscription, key: string) => {
   return k === undefined || k === key;
 };
 const sha256Hex = async (text: string) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+/** `LocalSpace.pushSent` for a subscription. */
+const sentMark = async (endpoint: string, key: string) => (await sha256Hex(`${endpoint} ${key}`)).slice(0, 16);
+
+/**
+ * Changes to the browser's subscription, one at a time: every space's welcome asks at once, and two
+ * replacing an old subscription together would unsubscribe each other's new one. (Per page: two tabs can
+ * still race, which the next welcome heals.)
+ */
+let subscribing: Promise<unknown> = Promise.resolve();
+function serially<T>(fn: () => Promise<T>): Promise<T> {
+  const next = subscribing.then(fn);
+  subscribing = next.catch(() => {});
+  return next;
+}
 
 /**
  * The browser's subscription for `key`. One per site, shared by every space. One made for another key
- * is unsubscribed first (its endpoint then stops working for every space; each puts the new one as its
- * socket welcomes). `create`: make one if there's none (needs the permission already, or a tap).
+ * is unsubscribed first (its endpoint then stops working for every space, and they're all given the new
+ * one: `syncPush`). `create`: make one if there's none (needs the permission already, or a tap).
  */
-let subscribing: Promise<unknown> = Promise.resolve();
 function browserSubscription(registration: ServiceWorkerRegistration, key: string, create: boolean): Promise<PushSubscription | undefined> {
-  // One at a time: every space's welcome asks at once, and two replacing an old subscription together
-  // would unsubscribe each other's new one.
-  const next = subscribing.then(async () => {
+  return serially(async () => {
     let sub = await registration.pushManager.getSubscription();
+    const before = sub?.endpoint;
     if (sub && !madeFor(sub, key)) {
       await sub.unsubscribe();
       sub = null;
     }
     if (!sub && create) sub = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64url(key) });
+    // A new subscription: every space that wants pushes has the old one, which no longer works.
+    if (sub && sub.endpoint !== before) void putEverywhere(sub, key);
     return sub ?? undefined;
   });
-  subscribing = next.catch(() => {});
-  return next;
 }
 
 async function putSubscription(spaceId: string, sub: PushSubscription, key: string) {
   const { keys } = sub.toJSON() as { keys?: { p256dh: string; auth: string } };
   if (!keys) throw new Error("the browser's subscription has no keys");
   await api.setPush(spaceId, { endpoint: sub.endpoint, keys, vapid: key });
+  await store.patchSpace(spaceId, { pushSent: await sentMark(sub.endpoint, key) });
+}
+
+/** Tells every space that wants pushes here about `sub`, over HTTP, unless it has it already: not only the spaces whose sockets are open. */
+async function putEverywhere(sub: PushSubscription, key: string) {
+  try {
+    const mark = await sentMark(sub.endpoint, key);
+    for (const space of await store.spaces()) {
+      if (!space.push || !working(space) || space.pushSent === mark) continue;
+      await putSubscription(space.id, sub, key).catch((e) => console.warn("spaces-kit: push subscription not stored yet", e));
+    }
+  } catch (e) {
+    console.warn("spaces-kit: push subscriptions not settled", e);
+  }
 }
 
 /**
  * Push notifications from this space on this device: asks the browser (call it straight from the tap's
  * handler, as the first thing it does), subscribes, and tells the space. Remembers the wish
- * (`LocalSpace.push`), so a `failed` (the space couldn't be reached) is tried again by itself when the
- * space's socket next connects.
+ * (`LocalSpace.push`), so a `failed` (the space or the server's key couldn't be reached, no service
+ * worker yet) is tried again by itself: when the space's socket next connects, or at `syncPush`.
  */
 export async function enablePush(spaceId: string): Promise<"on" | "denied" | "unsupported" | "install" | "failed"> {
   const availability = pushAvailability();
@@ -1223,16 +1294,35 @@ export async function enablePush(spaceId: string): Promise<"on" | "denied" | "un
   await store.patchSpace(spaceId, { push: true });
   if (refused) return "failed";
   try {
-    const key = ready?.key ?? (await pushKey());
+    let key = ready?.key;
     if (!key) {
-      await store.patchSpace(spaceId, { push: false });
-      return "unsupported";
+      const a = await keyAnswer();
+      if ("none" in a) {
+        // The server sends no pushes: nothing to keep wishing for.
+        await store.patchSpace(spaceId, { push: false });
+        return "unsupported";
+      }
+      if ("failed" in a) return "failed";
+      key = a.key;
     }
-    const registration = ready?.registration ?? (await navigator.serviceWorker.ready);
-    const sub = typeof answer === "object" && answer && madeFor(answer, key) ? answer : await browserSubscription(registration, key, true);
-    if (!sub) return "failed";
-    await putSubscription(spaceId, sub, key);
-    return "on";
+    const registration = ready?.registration ?? (await workerReady());
+    if (!registration) return "failed";
+    for (let attempt = 0; ; attempt++) {
+      const sub = typeof answer === "object" && answer && madeFor(answer, key) ? answer : await browserSubscription(registration, key, true);
+      if (!sub) return "failed";
+      try {
+        await putSubscription(spaceId, sub, key);
+        return "on";
+      } catch (e) {
+        // The key this page had is an old one: ask the server for the new one, and subscribe again, once.
+        if ((e as ApiError)?.code !== "push-key" || attempt > 0) throw e;
+        forgetKey();
+        const fresh = await pushKey();
+        if (!fresh) return "failed";
+        key = fresh;
+        answer = undefined;
+      }
+    }
   } catch (e) {
     console.warn("spaces-kit: push subscription not stored yet", e);
     return "failed";
@@ -1241,32 +1331,42 @@ export async function enablePush(spaceId: string): Promise<"on" | "denied" | "un
 
 /** No more pushes from this space on this device. The browser's subscription goes when no space wants it. */
 export async function disablePush(spaceId: string) {
-  await store.patchSpace(spaceId, { push: false });
+  await store.patchSpace(spaceId, { push: false, pushSent: undefined });
   if (working(await store.space(spaceId))) await api.dropPush(spaceId).catch(() => {});
   if (!hasPush() || (await store.spaces()).some((s) => s.push)) return;
   const registration = await navigator.serviceWorker.getRegistration();
-  await (await registration?.pushManager.getSubscription())?.unsubscribe();
+  if (!registration) return;
+  await serially(async () => {
+    // Asked again in the queue: an enable that came in meanwhile wants it after all.
+    if ((await store.spaces()).some((s) => s.push)) return;
+    await (await registration.pushManager.getSubscription())?.unsubscribe();
+  });
 }
 
 /**
- * At the app's start: if any space wants pushes and the permission is there, makes sure the browser has
- * a subscription for the server's current key (each space is told as its socket welcomes). Revoked
- * permission changes nothing stored: granted again, the pushes come back.
+ * Makes sure, when any space wants pushes and the permission is there, that the browser has a
+ * subscription for the server's current key and that every such space has been told about it (over
+ * HTTP; only those that weren't told this one yet). Call it when the app starts; `preparePush` (and so
+ * `usePush`) calls it too. Revoked permission changes nothing stored: granted again, the pushes come back.
  */
 export async function syncPush() {
   if (!hasPush() || Notification.permission !== "granted") return;
   if (!(await store.spaces()).some((s) => s.push && working(s))) return;
   const key = await pushKey();
   if (!key) return;
-  await browserSubscription(await navigator.serviceWorker.ready, key, true).catch((e) => console.warn("spaces-kit: couldn't renew the push subscription", e));
+  const registration = await workerReady();
+  if (!registration) return;
+  const sub = await browserSubscription(registration, key, true).catch((e) => console.warn("spaces-kit: couldn't renew the push subscription", e));
+  if (sub) await putEverywhere(sub, key);
 }
 
 /** A new browser subscription in place of the one there is (for the spaces that still want pushes). */
 async function renewBrowserSubscription() {
   const registration = await navigator.serviceWorker.getRegistration();
   if (!registration) return;
-  await subscribing;
-  await (await registration.pushManager.getSubscription())?.unsubscribe();
+  await serially(async () => {
+    await (await registration.pushManager.getSubscription())?.unsubscribe();
+  });
   await syncPush();
 }
 
@@ -1274,6 +1374,7 @@ async function renewBrowserSubscription() {
 async function reconcilePush(spaceId: string, state: PushState) {
   try {
     if (!hasPush()) return;
+    knowKey(state.vapid);
     const space = working(await store.space(spaceId));
     if (!space) return;
     if (!space.push) {
@@ -1281,7 +1382,9 @@ async function reconcilePush(spaceId: string, state: PushState) {
       return;
     }
     if (Notification.permission !== "granted") return;
-    const sub = await browserSubscription(await navigator.serviceWorker.ready, state.vapid, true);
+    const registration = await workerReady();
+    if (!registration) return;
+    const sub = await browserSubscription(registration, state.vapid, true);
     if (!sub) return;
     if (state.endpoint !== (await sha256Hex(sub.endpoint)).slice(0, 16)) await putSubscription(spaceId, sub, state.vapid);
   } catch (e) {

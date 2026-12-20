@@ -122,12 +122,16 @@ export interface SendContext {
   /** The space sending, for the `Topic` (see `topicFor`). */
   spaceId: string;
   ttlSeconds: number;
-  /** A cached VAPID token for an audience, or a new one (see `space.ts`, kept in `kit_meta`). */
+  /** A cached VAPID token for an audience, or a new one (see `space.ts`, kept in memory). */
   token(audience: string): Promise<string>;
   /** Is this row still there, for this endpoint, in a space that still exists? Asked right before sending. */
   stillThere(row: PushRow): boolean;
   /** The push service says the subscription is gone (404, 410): delete exactly this row. */
   gone(row: PushRow): void;
+  /** The push service refused this push with another 4xx (not 404, 410 or 429): may be counted, and dropped after a few in a row (see `space.ts`). */
+  refused?(row: PushRow): void;
+  /** The push service took it: the refusal count starts again. */
+  delivered?(row: PushRow): void;
   /** Overall deadline for the batch. */
   signal: AbortSignal;
 }
@@ -136,9 +140,11 @@ export interface SendContext {
 export const PUSH_TIMEOUT_MS = 10_000;
 
 /**
- * Sends one push. A dead subscription (404, 410) is reported to `gone`; anything else that fails is
- * logged and left alone: it may be our own mistake (a bad header, a bad token), and deleting on it would
- * unsubscribe everyone after one bad deploy.
+ * Sends one push. A dead subscription (404, 410) is reported to `gone`. Another 4xx (but 429) is reported
+ * to `refused`, which deletes the row only after several in a row, and only while the same push service
+ * takes other pushes: one may be our own mistake (a bad
+ * header, a bad token), and deleting on it would unsubscribe everyone after one bad deploy. A 429, a 5xx
+ * or a network failure is logged and the push is dropped, not retried.
  */
 export async function sendPush(push: PlannedPush, ctx: SendContext): Promise<void> {
   if (ctx.signal.aborted || !ctx.stillThere(push.row)) return;
@@ -164,11 +170,15 @@ export async function sendPush(push: PlannedPush, ctx: SendContext): Promise<voi
       redirect: "manual",
       signal: AbortSignal.any([AbortSignal.timeout(PUSH_TIMEOUT_MS), ctx.signal]),
     });
-    if (res.ok) return void (await res.body?.cancel());
+    if (res.ok) {
+      ctx.delivered?.(row);
+      return void (await res.body?.cancel());
+    }
     if (res.status === 404 || res.status === 410) {
       ctx.gone(row);
       return void (await res.body?.cancel());
     }
+    if (res.status >= 400 && res.status < 500 && res.status !== 429) ctx.refused?.(row);
     console.warn(JSON.stringify({ event: "spaces.push.refused", status: res.status, host, detail: await readSome(res, 512) }));
   } catch (e) {
     console.warn(JSON.stringify({ event: "spaces.push.failed", host, error: String((e as Error)?.message ?? e) }));

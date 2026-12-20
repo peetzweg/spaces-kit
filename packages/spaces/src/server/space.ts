@@ -105,13 +105,17 @@ export interface SpaceConfig {
    * device that's off (at least 1). `maxPushesPerBatch`: the most pushes one batch of ops sends; the Free
    * plan allows 50 outgoing requests per incoming one, the Paid plan 10,000, so raise it there for big
    * spaces. `pushBurst` and `pushesPerMinute`: how many batches one member's ops may notify others about,
-   * at once and over time; past that their ops still sync, nobody is buzzed.
+   * at once and over time; past that their ops still sync, nobody is buzzed. `spacePushBurst` and
+   * `spacePushesPerMinute`: the same for everyone in the space together, so new members (a multi-use
+   * invite, joined and left over and over) can't each bring a full bucket of their own.
    */
   pushHosts?: readonly string[];
   pushTtlSeconds?: number;
   maxPushesPerBatch?: number;
   pushBurst?: number;
   pushesPerMinute?: number;
+  spacePushBurst?: number;
+  spacePushesPerMinute?: number;
 }
 
 /** What push notifications use when `SpaceConfig` doesn't say. */
@@ -121,7 +125,14 @@ export const PUSH_DEFAULTS = {
   maxPushesPerBatch: 40,
   pushBurst: 10,
   pushesPerMinute: 4,
-} as const satisfies Required<Pick<SpaceConfig, "pushHosts" | "pushTtlSeconds" | "maxPushesPerBatch" | "pushBurst" | "pushesPerMinute">>;
+  spacePushBurst: 30,
+  spacePushesPerMinute: 12,
+} as const satisfies Required<Pick<SpaceConfig, "pushHosts" | "pushTtlSeconds" | "maxPushesPerBatch" | "pushBurst" | "pushesPerMinute" | "spacePushBurst" | "spacePushesPerMinute">>;
+
+/** The space's own row in `kit_push_budget`: not a member id (those never have a `*`). */
+const SPACE_BUDGET = "*space";
+/** Refusals in a row (a 4xx other than 404, 410 or 429) after which a subscription is deleted. */
+export const PUSH_REFUSALS_BEFORE_DROP = 5;
 
 /**
  * The Worker's secrets for push notifications (`generateVapidKeys` makes the pair). Without all three,
@@ -326,7 +337,7 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
   private exists: boolean;
   /** Op rate per member. In memory: a space that's been idle long enough to hibernate starts fresh. */
   private buckets = new Map<string, { tokens: number; at: number }>();
-  /** Batches that notified others, per author: the same kind of bucket (`pushBurst`, `pushesPerMinute`). */
+  /** Signed VAPID tokens, by push service origin (`vapidJwt`). */
   private vapidTokens = new Map<string, { t: string; exp: number; k: string }>();
   /** The VAPID key imported once per wake, for the public key it was made from. */
   private signer?: { publicKey: string; make: Promise<(audience: string, expiresAt: number) => Promise<string>> };
@@ -920,7 +931,10 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
     if (checkAuthShape(auth)) return fail(403, "not a member");
     const keyHash = await sha256(auth.key);
     if (!this.exists) return NO_SPACE;
-    if (!this.memberByKey(auth.memberId, keyHash)) return fail(403, "not a member");
+    if (!this.memberByKey(auth.memberId, keyHash)) {
+      const code = await this.verdict(auth);
+      return { ...fail(403, "not a member"), ...(code ? { code } : {}) };
+    }
     this.sql.exec("DELETE FROM kit_push WHERE key_hash = ?", keyHash);
     return { ok: true };
   }
@@ -1601,7 +1615,7 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
       return;
     }
     if (!planned.length) return;
-    if (!this.takePushToken(author.id)) {
+    if (!this.takePushTokens(author.id)) {
       console.warn(JSON.stringify({ event: "spaces.push.over-budget", author: author.id, pushes: planned.length }));
       return;
     }
@@ -1620,6 +1634,9 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
 
   private async deliver(planned: Parameters<typeof sendPush>[0][], vapid: VapidKeys) {
     const signal = AbortSignal.timeout(PUSH_BATCH_DEADLINE_MS);
+    const refused: PushRow[] = [];
+    const tookOne = new Set<string>();
+    const hostOf = (row: PushRow) => new URL(row.endpoint).host;
     const ctx = {
       vapid,
       spaceId: this.meta("spaceId") ?? "",
@@ -1630,8 +1647,23 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
       gone: (row: PushRow) => {
         if (this.exists) this.sql.exec("DELETE FROM kit_push WHERE key_hash = ? AND endpoint = ?", row.key_hash, row.endpoint);
       },
+      refused: (row: PushRow) => void refused.push(row),
+      delivered: (row: PushRow) => {
+        tookOne.add(hostOf(row));
+        if (this.exists) this.sql.exec("UPDATE kit_push SET refusals = 0 WHERE key_hash = ? AND endpoint = ? AND refusals > 0", row.key_hash, row.endpoint);
+      },
     };
     await pool(planned, PUSH_CONNECTIONS, (p) => sendPush(p, ctx));
+    // A subscription its push service keeps refusing (made for another key, say) is counted, and after
+    // PUSH_REFUSALS_BEFORE_DROP in a row it's deleted. Only when that push service took another push in
+    // the same batch, though: when it refuses them all, the fault is likely ours (a bad key after a deploy),
+    // and counting would unsubscribe everyone.
+    if (!this.exists) return;
+    for (const row of refused) {
+      if (!tookOne.has(hostOf(row))) continue;
+      this.sql.exec("UPDATE kit_push SET refusals = refusals + 1 WHERE key_hash = ? AND endpoint = ?", row.key_hash, row.endpoint);
+      this.sql.exec("DELETE FROM kit_push WHERE key_hash = ? AND endpoint = ? AND refusals >= ?", row.key_hash, row.endpoint, PUSH_REFUSALS_BEFORE_DROP);
+    }
   }
 
   /**
@@ -1652,18 +1684,22 @@ export abstract class SpaceDO<E = unknown> extends DurableObject<E> {
   }
 
   /**
-   * One batch that notifies others, from this author's bucket. False: over their budget; nobody is buzzed.
-   * Kept in `kit_push_budget`, so a space that hibernates between bursts doesn't give a full bucket back.
+   * One batch that notifies others, from this author's bucket and the space's. False: over either budget;
+   * nobody is buzzed, and neither bucket is charged. Kept in `kit_push_budget`, so a space that hibernates
+   * between bursts doesn't give a full bucket back.
    */
-  private takePushToken(memberId: string) {
-    const burst = this.pushSetting("pushBurst");
-    const perMinute = this.pushSetting("pushesPerMinute");
+  private takePushTokens(memberId: string) {
     const now = Date.now();
-    const row = this.sql.exec<{ tokens: number; at: number }>("SELECT tokens, at FROM kit_push_budget WHERE member_id = ?", memberId).toArray()[0];
-    let tokens = Math.min(burst, row ? row.tokens + (Math.max(0, now - row.at) / 60_000) * perMinute : burst);
-    const ok = tokens >= 1;
-    if (ok) tokens -= 1;
-    this.sql.exec("INSERT OR REPLACE INTO kit_push_budget (member_id, tokens, at) VALUES (?, ?, ?)", memberId, tokens, now);
+    const level = (id: string, burst: number, perMinute: number) => {
+      const row = this.sql.exec<{ tokens: number; at: number }>("SELECT tokens, at FROM kit_push_budget WHERE member_id = ?", id).toArray()[0];
+      return Math.min(burst, row ? row.tokens + (Math.max(0, now - row.at) / 60_000) * perMinute : burst);
+    };
+    const mine = level(memberId, this.pushSetting("pushBurst"), this.pushSetting("pushesPerMinute"));
+    const space = level(SPACE_BUDGET, this.pushSetting("spacePushBurst"), this.pushSetting("spacePushesPerMinute"));
+    const ok = mine >= 1 && space >= 1;
+    const write = (id: string, tokens: number) => this.sql.exec("INSERT OR REPLACE INTO kit_push_budget (member_id, tokens, at) VALUES (?, ?, ?)", id, tokens, now);
+    write(memberId, ok ? mine - 1 : mine);
+    write(SPACE_BUDGET, ok ? space - 1 : space);
     return ok;
   }
 
@@ -1723,8 +1759,10 @@ const KIT_MIGRATIONS = [
   "CREATE TABLE IF NOT EXISTS kit_renames (member_id TEXT PRIMARY KEY, period INTEGER NOT NULL, n INTEGER NOT NULL)",
   // 4: push subscriptions, one per device key (`key_hash`, in kit_keys) and one per browser (`endpoint`).
   // `endpoint_hash`: what `welcome` tells the device it has here. `vapid`: the public key it was made for.
-  // `kit_push_budget`: how many batches each member may still notify others about (`pushBurst`), so the count survives hibernation.
-  "CREATE TABLE IF NOT EXISTS kit_push (key_hash TEXT PRIMARY KEY, endpoint TEXT NOT NULL UNIQUE, endpoint_hash TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, vapid TEXT NOT NULL, created_at INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS kit_push_budget (member_id TEXT PRIMARY KEY, tokens REAL NOT NULL, at INTEGER NOT NULL)",
+  // `refusals`: the push service's refusals in a row (`PUSH_REFUSALS_BEFORE_DROP`).
+  // `kit_push_budget`: how many batches each member, and the space ("*space"), may still notify others about
+  // (`pushBurst`, `spacePushBurst`), so the count survives hibernation.
+  "CREATE TABLE IF NOT EXISTS kit_push (key_hash TEXT PRIMARY KEY, endpoint TEXT NOT NULL UNIQUE, endpoint_hash TEXT NOT NULL, p256dh TEXT NOT NULL, auth TEXT NOT NULL, vapid TEXT NOT NULL, created_at INTEGER NOT NULL, refusals INTEGER NOT NULL DEFAULT 0); CREATE TABLE IF NOT EXISTS kit_push_budget (member_id TEXT PRIMARY KEY, tokens REAL NOT NULL, at INTEGER NOT NULL)",
 ];
 
 /** A refusal a client can tell apart from any other 403 or 404: JSON, with a `code` when it's a verdict. */

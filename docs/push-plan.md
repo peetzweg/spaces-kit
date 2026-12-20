@@ -252,3 +252,50 @@ Fixed after the review of the code:
 - The VAPID env is validated (`vapidFromEnv`): an unusable key or a subject that isn't `mailto:`/`https:` means 501.
 
 Not changed: Chrome endpoints on hosts outside `PUSH_HOSTS` (one was mentioned but couldn't be confirmed; an app adds hosts with `pushHosts`). Not tested yet: device trimming deleting the row, a view-link credential on the push routes.
+
+## PR review (2026-12-20)
+
+Two independent reviews of the pull request (server, client), each by a fresh reviewer that hadn't seen
+this plan. Fixed:
+
+- **Release workflow.** `install-guide-v0.2.0` matched the prerelease pattern and would have gone out as
+  `beta`; the prefix is now stripped before the check.
+- **A space-wide push budget** (`spacePushBurst` 30, `spacePushesPerMinute` 12, in `kit_push_budget`
+  under `*space`): members who keep joining and leaving through a multi-use invite each had a full
+  bucket of their own. A batch is sent only when both buckets have a token.
+- **Refused subscriptions are dropped**: five `4xx` in a row (not `404`, `410`, `429`), counted in
+  `kit_push.refusals` and reset by a push that's taken. Before, a subscription for another key (the
+  client's `vapid` can't be verified) was retried forever. Counted only when the same push service took
+  another push in that batch: one refusing everything (a wrong private key after a deploy) unsubscribes
+  nobody.
+- **`checkKeys`** requires strings: `auth: ["…"]` passed the check and failed in SQL.
+- **`dropPush`** answers a key that no longer works with the same `code` as `setPush`.
+- **`syncPush`** tells every space that wants pushes about the browser's subscription over HTTP (only
+  those not told it yet, `LocalSpace.pushSent`), not only the space whose socket connects. It runs
+  whenever the browser's subscription is replaced, and from `preparePush`; apps call it at start.
+- **`enablePush`** answers `failed` (wish kept) when the key couldn't be fetched, and `unsupported` only
+  for a `501`; after a `409 push-key` it fetches the new key and subscribes again, once. A `welcome`
+  refreshes the key the page holds. It no longer hangs without a service worker
+  (`configure({ serviceWorkerWaitMs })`, 10 s).
+- **`forgetSpace` offline** replaces the browser's subscription whenever the space couldn't be told,
+  whatever the stored wish (a `disablePush` offline may not have reached it either).
+- **Service worker.** The plain fallback carries only the kit's `{ url, spacesKit }`, not the app's data
+  that may have made the first notification fail; a `getNotifications` that throws synchronously counts
+  as none; the badge counts only the kit's notifications.
+- **`pushAvailability`** answers `unsupported` once the server has said `501`, so `usePush` doesn't offer
+  the switch; `usePush` resets `wanted` when the space changes and catches a rejected `enable`.
+- Docs: DELETE works without keys; a removed member isn't told of their own removal; `429` and `5xx`
+  drop the push; `syncPush` in the README and the site.
+
+Left:
+
+- `android.googleapis.com` stays in `PUSH_HOSTS`: not confirmed dead, and old Chrome subscriptions may
+  still use it. No Samsung Internet host: not confirmed.
+- `vapidFromEnv` doesn't check that the private key belongs to the public one (every push is refused,
+  logged, and nothing is deleted; a startup check would say so sooner). A space with a single device on
+  a push service never counts that device's refusals.
+- Tabs still serialize subscription changes per page only (`navigator.locks` would cover all tabs);
+  the next welcome heals a race. `notificationclick` ignores `event.action`.
+- No `Retry-After` handling for `429`.
+- Subscribing without a gesture once permission is granted (the welcome and `syncPush` paths) needs
+  confirming on an iOS Home Screen app.

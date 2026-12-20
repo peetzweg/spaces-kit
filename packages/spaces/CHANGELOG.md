@@ -18,22 +18,27 @@ without VAPID keys sends nothing and answers the new routes with `501`. README, 
   sends at most six at a time after the batch is stored. The author is never notified. New secrets
   `SPACES_VAPID_PUBLIC_KEY`, `SPACES_VAPID_PRIVATE_KEY`, `SPACES_VAPID_SUBJECT` (`generateVapidKeys`,
   also from `spaces-kit/node`). New `SpaceConfig` fields with `PUSH_DEFAULTS`: `pushHosts`,
-  `pushTtlSeconds`, `maxPushesPerBatch` (40), `pushBurst` (10), `pushesPerMinute` (4).
+  `pushTtlSeconds`, `maxPushesPerBatch` (40), `pushBurst` (10), `pushesPerMinute` (4), and for the
+  whole space `spacePushBurst` (30), `spacePushesPerMinute` (12). A subscription the push service
+  refuses five times in a row (a `4xx` other than `404`, `410`, `429`), while taking other pushes, is
+  deleted.
 - **Routes.** `GET /api/spaces/push` (the public key), `PUT` and `DELETE /api/spaces/:id/push` (this
   device's subscription). `welcome` carries `push: { endpoint, vapid }` for a member's socket, so a
   client puts or deletes only when its subscription is out of date.
 - **Client.** `pushAvailability`, `enablePush` (call it from the click: iOS asks for that),
-  `disablePush`, `preparePush`, `syncPush`, `onPushOpen`, `clearPushNotifications`; React `usePush`.
-  What a device wants is stored with the space (`LocalSpace.push`), and leaving or forgetting a space
-  deletes its subscription.
+  `disablePush`, `preparePush`, `syncPush` (call it at start: it tells every space that wants pushes
+  about the browser's current subscription, over HTTP), `onPushOpen`, `clearPushNotifications`; React
+  `usePush`. What a device wants is stored with the space (`LocalSpace.push`, `LocalSpace.pushSent`),
+  and leaving or forgetting a space deletes its subscription. `configure({ serviceWorkerWaitMs })`: how
+  long push calls wait for the service worker (10 s).
 - **Service worker.** New entry `spaces-kit/sw`: `handlePush({ render })` shows the app's notification
   (or a plain one, so iOS keeps the permission), routes a tap to an open window, and keeps the badge.
 - **Testing.** The harness takes `serve(Class, { env })`, keeps `ctx.waitUntil` work (`settled()`),
   and answers push services in memory (`pushService`); `pushDevice()` subscribes and decrypts what
   arrives.
 
-Stored data: one new table per space, `kit_push` (one row per subscribed device key), made when a
-space next wakes (kit schema 4). A subscription is deleted with its key. Existing spaces need nothing.
+Stored data: two new tables per space, `kit_push` (one row per subscribed device key) and
+`kit_push_budget` (the push rate limits), made when a space next wakes (kit schema 4). A subscription is deleted with its key. Existing spaces need nothing.
 
 ## 1.1.0
 

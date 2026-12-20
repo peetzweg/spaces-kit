@@ -387,25 +387,26 @@ handlePush({
 });
 ```
 
-`render` may be async and must cope with `data` it doesn't know (a worker can be older or newer than the Worker). Nothing returned, or a throw: a plain notification with the space's title is shown, because iOS takes the permission away from an app whose push shows nothing. `shown` holds the notifications of this space and tag still on screen, to merge into ("Anna added 3 todos"). Tapping one focuses an open window and hands it the url (`onPushOpen`, below) instead of reloading the app; with no window open it opens the url. The app badge counts the notifications on screen.
+`render` may be async and must cope with `data` it doesn't know (a worker can be older or newer than the Worker). Nothing returned, or a throw: a plain notification with the space's title is shown, because iOS takes the permission away from an app whose push shows nothing. `shown` holds the notifications of this space and tag still on screen, to merge into ("Anna added 3 todos"). Tapping one focuses an open window and hands it the url (`onPushOpen`, below) instead of reloading the app; with no window open it opens the url. The app badge counts the kit's notifications on screen. Note that `handlePush` shows something for every push, the kit's or not (a generic "New activity" for others), since iOS requires it: an app with a push source of its own handles those in `render`'s `fallback` or before the kit's listener.
 
 **4. The client.** Push is per space and per device, and asked for by the person:
 
 | | |
 | --- | --- |
-| `pushAvailability()` | `unsupported`, `install` (iOS in a Safari tab: add to Home Screen first), `denied`, `prompt` or `granted` |
-| `enablePush(spaceId)` | Asks for permission if needed, subscribes and tells the space. **Call it straight from the click handler**, before any `await`: iOS refuses a permission prompt that isn't. → `on`, `denied`, `install`, `unsupported` or `failed` |
+| `pushAvailability()` | `unsupported` (no Web Push here, or the server has said it sends none), `install` (iOS in a Safari tab: add to Home Screen first), `denied`, `prompt` or `granted` |
+| `enablePush(spaceId)` | Asks for permission if needed, subscribes and tells the space. **Call it straight from the click handler**, before any `await`: iOS refuses a permission prompt that isn't. → `on`, `denied`, `install`, `unsupported` (also: the server sends no pushes) or `failed` (the space, the key or the service worker couldn't be reached: the wish is kept and tried again at the next connect or `syncPush`) |
 | `disablePush(spaceId)` | Stops this space's pushes to this device; the last one unsubscribes the browser |
-| `preparePush()` | Fetches the key and waits for the service worker ahead of the click, so `enablePush` has nothing to wait for |
-| `onPushOpen(fn)` | A notification was tapped while the app was open: `{ spaceId, url }`. Route there |
+| `preparePush()` | Fetches the key and waits for the service worker ahead of the click, so `enablePush` has nothing to wait for; then `syncPush` |
+| `syncPush()` | **Call it when the app starts.** If any space wants pushes and the permission is there: makes sure the browser has a subscription for the server's key, and tells every such space about it over HTTP (only those not told yet), not just the ones whose socket is open |
+| `onPushOpen(fn)` | A notification was tapped while the app was open: `{ spaceId, url }`. Route there (without it, a tap only focuses the open window) |
 | `clearPushNotifications(spaceId?)` | Take a space's notifications off the screen, when its screen opens |
 | `usePush(spaceId)` | React: `{ availability, wanted, enable, disable }`, and `preparePush` on mount |
 
-What the device wants is kept with the space. On every connect the space says which subscription it has for this device (in `welcome`), and the client puts or deletes it only when that's out of date: a new push key, a browser that dropped its subscription, a second device. Leaving or forgetting a space deletes it.
+What the device wants is kept with the space. On every connect the space says which subscription it has for this device (in `welcome`), and the client puts or deletes it only when that's out of date: a new push key, a browser that dropped its subscription. When the browser's subscription is replaced, every space that wants pushes is told (`syncPush`). Leaving a space deletes it; so does forgetting one, and when the space can't be reached then (offline), the browser's subscription is replaced instead, so the copy the space keeps stops working.
 
 **What the push services see.** The message is encrypted for the device (RFC 8291) and padded to one size, so Google, Apple and Mozilla see neither what happened nor how much was said. They do see that a device gets a push, when, and from which server. The space keeps each device's endpoint next to its key; it goes when the key goes (removed, left, claimed elsewhere) or when the push service says the subscription is gone (`404`, `410`). `notify` runs on the server, so it can't survive end-to-end encryption as it is; carrying the ops in the push can, which is why it's there.
 
-**Limits.** At most 40 pushes per batch (`maxPushesPerBatch`: the Free plan allows 50 outgoing requests per incoming one, the Paid plan 10,000, so raise it there for big spaces), six at a time, 10 seconds each. One member's ops buzz others at most 10 times at once and 4 times a minute after that (`pushBurst`, `pushesPerMinute`); past it their ops still sync, nobody is buzzed. A push waits at the push service for a device that's off for up to a day (`pushTtlSeconds`). Subscriptions may point only at known push services (`PUSH_HOSTS`, `pushHosts`).
+**Limits.** At most 40 pushes per batch (`maxPushesPerBatch`: the Free plan allows 50 outgoing requests per incoming one, the Paid plan 10,000, so raise it there for big spaces), six at a time, 10 seconds each. One member's ops buzz others at most 10 times at once and 4 times a minute after that (`pushBurst`, `pushesPerMinute`); past it their ops still sync, nobody is buzzed. The whole space's ops buzz at most 30 times at once and 12 a minute (`spacePushBurst`, `spacePushesPerMinute`), so people who keep joining can't each bring a budget of their own. A push waits at the push service for a device that's off for up to a day (`pushTtlSeconds`); one the push service refuses with a `429` or a `5xx` is dropped, not retried, and a subscription it refuses five times in a row, while taking other pushes, is deleted. Subscriptions may point only at known push services (`PUSH_HOSTS`, `pushHosts`).
 
 ## Other clients: a CLI, a bot, someone else's app
 

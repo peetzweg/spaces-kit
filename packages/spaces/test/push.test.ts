@@ -14,7 +14,7 @@ import { Sock, join, key, newAuth, req, space, type Auth } from "../src/testing/
  * tells everyone ("tag" members). A note's body can steer it: `to` (only these), `boom` (notify throws).
  */
 class NotesSpace extends SpaceDO {
-  protected override readonly config: SpaceConfig = { ...SPACE_DEFAULTS, inviteRole: "editor", claimRole: "editor", maxPushesPerBatch: 3 };
+  protected override readonly config: SpaceConfig = { ...SPACE_DEFAULTS, inviteRole: "editor", claimRole: "editor", maxPushesPerBatch: 3, spacePushBurst: 12 };
   protected canApply(op: Op, ctx: ApplyContext) {
     return RANK[ctx.author.role] >= RANK.editor && op.kind.startsWith("note.");
   }
@@ -138,6 +138,9 @@ test("subscribing: a member's key only, the right push key, a real push service,
   const offCurve = new Uint8Array(65);
   offCurve[0] = 4;
   assert.equal((await subscribe(id, owner, d, { keys: { ...d.subscription.keys, p256dh: Buffer.from(offCurve).toString("base64url") } })).status, 400);
+  // A one-element array stringifies to its element: still not a string.
+  assert.equal((await subscribe(id, owner, d, { keys: { ...d.subscription.keys, auth: [d.subscription.keys.auth] } })).status, 400, "auth as an array");
+  assert.equal((await subscribe(id, owner, d, { keys: { ...d.subscription.keys, p256dh: [d.subscription.keys.p256dh] } })).status, 400, "p256dh as an array");
   assert.equal(rows(id).length, 0);
   assert.equal((await subscribe(id, owner, d)).status, 200);
   assert.equal((await subscribe(id, owner, d)).status, 200, "again: the same row");
@@ -179,6 +182,10 @@ test("leaving, being removed and being claimed on another device each end that d
   // Bob leaves.
   assert.equal((await req("POST", `/api/spaces/${id}/leave`, undefined, bob)).status, 200);
   assert.equal(rows(id).length, 3);
+  // Its DELETE afterwards says why, like its PUT would.
+  const late = await req("DELETE", `/api/spaces/${id}/push`, undefined, bob);
+  assert.equal(late.status, 403);
+  assert.ok(late.data.code, "a verdict code");
   // Carol is removed.
   const s = (await Sock.open(id, key(owner)))!;
   assert.ok((await s.push("member.remove", { memberId: carol.memberId })).ok);
@@ -228,6 +235,40 @@ test("a push service saying gone (404, 410) deletes that subscription; anything 
   assert.equal(rows(id).length, 2, "400: kept");
 });
 
+test("a subscription the push service keeps refusing goes after five refusals in a row; one push it takes starts the count again", async () => {
+  const { id, owner, bob, cd } = await group();
+  // Another device on Carol's push service, which it takes: the refusals are about her subscription, not us.
+  assert.equal((await subscribe(id, bob, await pushDevice("updates.push.services.mozilla.com"))).status, 200);
+  let refuse = true;
+  pushService.answer = (p) => (p.endpoint === cd.subscription.endpoint && refuse ? 403 : undefined);
+  const s = (await Sock.open(id, key(owner)))!;
+  const note = async () => {
+    assert.ok((await s.push("note.add", {})).ok);
+    await settled();
+  };
+  const refusals = () => (ns.db(id).prepare("SELECT refusals FROM kit_push WHERE endpoint = ?").get(cd.subscription.endpoint) as { refusals: number } | undefined)?.refusals;
+  for (let i = 0; i < 4; i++) await note();
+  assert.equal(refusals(), 4);
+  refuse = false;
+  await note();
+  assert.equal(refusals(), 0, "taken: counted from zero again");
+  refuse = true;
+  for (let i = 0; i < 4; i++) await note();
+  assert.equal(refusals(), 4, "still there after four");
+  await note();
+  assert.equal(refusals(), undefined, "the fifth in a row: deleted");
+});
+
+test("a push service refusing every push (a bad key after a deploy, say): nothing is counted, nobody is unsubscribed", async () => {
+  const { id, owner } = await group();
+  pushService.answer = () => 403;
+  const s = (await Sock.open(id, key(owner)))!;
+  for (let i = 0; i < 7; i++) assert.ok((await s.push("note.add", {})).ok);
+  await settled();
+  assert.equal(rows(id).length, 3);
+  assert.deepEqual(ns.db(id).prepare("SELECT DISTINCT refusals FROM kit_push").all().map((r) => ({ ...r })), [{ refusals: 0 }]);
+});
+
 test("a notify that throws leaves the ops stored and sends nothing", async () => {
   const { id, owner } = await group();
   const s = (await Sock.open(id, key(owner)))!;
@@ -251,6 +292,19 @@ test("one author can't buzz everyone: past their budget, ops still sync and nobo
   assert.ok((await again.push("note.add", { i: 14 })).ok);
   await settled();
   assert.equal(to(bd).length, 10, "still over budget after the space slept");
+});
+
+test("the space has a budget too: members who keep joining (each with a bucket of their own) stop buzzing once it's spent", async () => {
+  const { id, owner, od } = await group();
+  for (let i = 0; i < 16; i++) await join(id, owner, `Guest ${i}`);
+  await settled();
+  assert.equal(to(od).length, 12, "spacePushBurst: 12 in this test's config");
+  // Spent, ops by someone with a full bucket of their own buzz nobody either.
+  pushService.reset();
+  const s = (await Sock.open(id, key(owner)))!;
+  assert.ok((await s.push("note.add", {})).ok);
+  await settled();
+  assert.equal(pushService.pushes.length, 0, "nobody heard the note");
 });
 
 test("at most maxPushesPerBatch pushes per batch", async () => {
@@ -306,6 +360,7 @@ test("without the push keys: 501, and spaces work as before", async () => {
   try {
     assert.equal((await req("GET", "/api/spaces/push")).status, 501);
     assert.equal((await subscribe(id, owner, await pushDevice())).status, 501);
+    assert.equal((await req("DELETE", `/api/spaces/${id}/push`, undefined, owner)).status, 200, "stopping works without keys");
     const s = (await Sock.open(id, key(owner)))!;
     assert.equal(s.msgs.find((m) => m.t === "welcome").push, undefined);
     assert.ok((await s.push("note.add", {})).ok);

@@ -256,9 +256,9 @@ Optional: a server with VAPID keys set sends Web Push (RFC 8030, encrypted per R
 | --- | --- | --- | --- |
 | `GET /api/spaces/push` | none | | `{ publicKey }`: the VAPID public key (base64url, uncompressed P-256 point) to subscribe with. `501` when the server doesn't send pushes (no keys, or keys or a subject it can't use) |
 | `PUT /api/spaces/:id/push` | member | `{ endpoint, keys: { p256dh, auth }, vapid }`: the browser's `PushSubscription.toJSON()` plus the key it was made with | `{ ok }`. Replaces this device's subscription in the space (one per member key), and takes the endpoint away from any other key that had it. `400` an endpoint that isn't https on a known push service, at most 2048 bytes, or keys that aren't a P-256 point and 16 bytes; `409` with `code: "push-key"`: made for another key, subscribe again with the current one; `501` not set up |
-| `DELETE /api/spaces/:id/push` | member | | `{ ok }`, also when there was nothing to delete |
+| `DELETE /api/spaces/:id/push` | member | | `{ ok }`, also when there was nothing to delete, and also on a server that answers the other two with `501`. A key that no longer works gets `403` with the same `code` as any other request would (`removed`, `left`, …) |
 
-A subscription belongs to the member key that saved it, and goes with it: a removal, leaving, a claim on another device or the oldest key being trimmed deletes it. The push service saying it's gone (`404`, `410`) does too; nothing else does.
+A subscription belongs to the member key that saved it, and goes with it: a removal, leaving, a claim on another device or the oldest key being trimmed deletes it. The push service saying it's gone (`404`, `410`) does too, and so do five refusals in a row (any other `4xx` but `429`) while the same push service takes other pushes in those batches; a push it takes starts that count again. A `429`, a `5xx` or no answer drops that push, which isn't retried.
 
 **In `welcome`**, on a member's socket when the server sends pushes: `push: { endpoint, vapid }`. `endpoint` is the first 16 hex digits of the SHA-256 of the endpoint the space has for this key, or `null` for none (also when it was made for an older key); `vapid` is the current public key. A client that wants pushes compares its own subscription and `PUT`s only when they differ; one that doesn't want them `DELETE`s only when `endpoint` isn't `null`.
 
@@ -279,7 +279,7 @@ A subscription belongs to the member key that saved it, and goes with it: a remo
 
 What the app's `notify` asked for decides `notices`. When they don't fit, the carried ops go first, then notices from the end (`truncated`), then the title and name. `space.title` and `author.name` are hints: a later, end-to-end encrypted version may leave them out, so a client must manage without them. A client must ignore keys it doesn't know, here and at the top level.
 
-The author of a batch is never pushed to. One push goes to each device per batch and tag. A member's batches push to others at most 10 at once, then 4 a minute; past that their ops are stored and synced as usual, without pushes.
+The author of a batch is never pushed to, and neither is a member removed in it (their keys are gone before anyone is told). One push goes to each device per batch and tag. A member's batches push to others at most 10 at once, then 4 a minute, and the whole space's at most 30 at once, then 12 a minute; past either their ops are stored and synced as usual, without pushes.
 
 ## Calling from a web page
 

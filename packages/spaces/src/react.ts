@@ -70,17 +70,21 @@ export function useInvite(spaceId: string | undefined, token: string | undefined
 }
 
 /**
- * Push notifications for one space on this device: whether they can be had (`availability`), whether the
- * person asked for them (`wanted`, undefined while loading), and `enable`/`disable`. Call `enable`
- * directly in a button's `onClick`, as the first thing it does: iOS only lets a tap ask for permission.
+ * Push notifications for one space on this device: whether they can be had (`availability`: once the
+ * server has said it sends none, `unsupported`), whether the person asked for them (`wanted`, undefined
+ * while loading), and `enable`/`disable`. Call `enable` directly in a button's `onClick`, as the first
+ * thing it does: iOS only lets a tap ask for permission.
  */
 export function usePush(spaceId: string) {
   const [availability, setAvailability] = useState<PushAvailability>(() => pushAvailability());
   const [wanted, setWanted] = useState<boolean>();
   useEffect(() => {
     let live = true;
-    // The service worker and the server's key, ready before the tap.
-    void preparePush();
+    setWanted(undefined);
+    // The service worker and the server's key, ready before the tap; and whether the server sends pushes at all.
+    void preparePush()
+      .catch(() => {})
+      .then(() => live && setAvailability(pushAvailability()));
     void pushWanted(spaceId).then((w) => live && setWanted(w));
     return () => {
       live = false;
@@ -88,10 +92,14 @@ export function usePush(spaceId: string) {
   }, [spaceId]);
   const enable = useCallback(() => {
     const result = enablePush(spaceId);
-    void result.then((r) => {
-      setAvailability(pushAvailability());
-      if (r === "on" || r === "failed") setWanted(true);
-    });
+    result.then(
+      (r) => {
+        setAvailability(pushAvailability());
+        if (r === "on" || r === "failed") setWanted(true);
+        if (r === "unsupported") setWanted(false);
+      },
+      () => setAvailability(pushAvailability()),
+    );
     return result;
   }, [spaceId]);
   const disable = useCallback(async () => {

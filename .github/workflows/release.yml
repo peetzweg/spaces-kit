@@ -119,11 +119,12 @@ jobs:
           path: pack
       - name: Publish
         # With "./": npm reads a bare "pack/x.tgz" as the GitHub repository pack/x.tgz.
-        # A prerelease (v1.2.0-beta.0) goes out under the dist-tag "beta", so `npm install spaces-kit` keeps
-        # getting the last stable version.
+        # A prerelease (v1.2.0-beta.0, install-guide-v0.2.0-beta.1) goes out under the dist-tag "beta", so
+        # `npm install` keeps getting the last stable version. The install guide's prefix has a hyphen of its
+        # own: only the version after it decides.
         run: |
-          case "$GITHUB_REF_NAME" in
-            *-*) tag=beta ;;
+          case "${GITHUB_REF_NAME#install-guide-}" in
+            v*-*) tag=beta ;;
             *) tag=latest ;;
           esac
           npm publish ./pack/*.tgz --access public --provenance --tag "$tag"

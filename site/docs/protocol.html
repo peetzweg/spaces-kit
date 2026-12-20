@@ -502,7 +502,7 @@ blob  = base64url(iv_12_bytes || AES-GCM-Encrypt(key, iv, transferLink))</code><
         <tbody>
           <tr><td><code>GET /api/spaces/push</code><br>no auth</td><td><code>{ publicKey }</code>: the VAPID public key to subscribe with. <code>501</code> when the server doesn't send pushes.</td></tr>
           <tr><td><code>PUT /api/spaces/:id/push</code><br>member</td><td>Body <code>{ endpoint, keys: { p256dh, auth }, vapid }</code>. Replaces this device's subscription (one per member key) and takes the endpoint away from any other key. <code>400</code> not https on a known push service, or bad keys; <code>409</code> with <code>code: "push-key"</code>: made for another key, subscribe again; <code>501</code> not set up.</td></tr>
-          <tr><td><code>DELETE /api/spaces/:id/push</code><br>member</td><td><code>{ ok }</code>, also when there was nothing to delete.</td></tr>
+          <tr><td><code>DELETE /api/spaces/:id/push</code><br>member</td><td><code>{ ok }</code>, also when there was nothing to delete, and on a server that answers the other two with <code>501</code>. A key that no longer works: <code>403</code> with the same <code>code</code> as any other request.</td></tr>
         </tbody>
       </table>
     </div>
@@ -510,7 +510,8 @@ blob  = base64url(iv_12_bytes || AES-GCM-Encrypt(key, iv, transferLink))</code><
       <li><span><strong>In <code>welcome</code>:</strong> <span class="more">on a member's socket, when the server sends pushes, <code>push: { endpoint, vapid }</code>. <code>endpoint</code> is the first 16 hex digits of the SHA-256 of the endpoint the space has for this key, or <code>null</code>. A client puts or deletes only when that differs from what it wants.</span></span></li>
       <li><span><strong>The push:</strong> <span class="more">aes128gcm, one record, always 4000 bytes. Headers <code>TTL</code>, <code>Urgency</code> when not <code>normal</code>, and <code>Topic</code>, an HMAC of the space id and the app's tag with the subscription's <code>auth</code> secret. The plaintext is <code>{ spacesKit: { v: 1, space: { id, title? }, to, author: { id, name? }, tag?, seq, notices: [{ data?, ops? }], truncated? } }</code>.</span></span></li>
       <li><span><strong>Hints:</strong> <span class="more"><code>space.title</code> and <code>author.name</code> may be left out (a full push, or a later end-to-end encrypted version), so a client must manage without. Ignore keys you don't know.</span></span></li>
-      <li><span><strong>Lifetime:</strong> <span class="more">a subscription goes with its member key (removed, left, claimed on another device, oldest key trimmed), or when the push service answers <code>404</code> or <code>410</code>.</span></span></li>
+      <li><span><strong>Lifetime:</strong> <span class="more">a subscription goes with its member key (removed, left, claimed on another device, oldest key trimmed), or when the push service answers <code>404</code> or <code>410</code>, or refuses it five times in a row (another <code>4xx</code> but <code>429</code>). A <code>429</code> or <code>5xx</code> drops that push, unretried.</span></span></li>
+      <li><span><strong>Who is told:</strong> <span class="more">never the batch's author, nor a member removed in it. A member's batches push at most 10 at once then 4 a minute, the whole space's at most 30 then 12 a minute.</span></span></li>
     </ul>
 
     <h2 id="cors">Calling from a web page (CORS)</h2>

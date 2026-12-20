@@ -7,9 +7,9 @@ import { beforeEach, test } from "node:test";
 import { isPresent, RANK, type Op, type PushMessage } from "../src/protocol.ts";
 import { SPACE_DEFAULTS, SpaceDO, generateVapidKeys, type ApplyContext, type Notice, type NotifyContext, type SpaceConfig, type StoredOp } from "../src/server/index.ts";
 import { defaultTag, handlePush, notificationFor, readPush } from "../src/sw.ts";
-import { BASE, device, pushService, serve, setOffline, settled, until } from "../src/testing/harness.ts";
+import { BASE, device, pushService, serve, setOffline, settled, until, type Device } from "../src/testing/harness.ts";
 import { pushDevice, type PushDevice } from "../src/testing/push.ts";
-import { Sock, key, req, space } from "../src/testing/wire.ts";
+import { Sock, key, req, space, type Auth } from "../src/testing/wire.ts";
 
 class NotesSpace extends SpaceDO {
   protected override readonly config: SpaceConfig = { ...SPACE_DEFAULTS, inviteRole: "editor" };
@@ -92,6 +92,9 @@ beforeEach(() => {
   browser.manager.failNext = false;
   setOffline(false);
 });
+
+/** The key the browser's current subscription was made for. */
+const keyOfCurrent = () => Buffer.from(browser.manager.current!.options.applicationServerKey).toString("base64url");
 
 /** Connects afresh, so the space welcomes the device again. */
 async function reconnect(c: { close(): void; open(): Promise<unknown>; view: { status: string } }) {
@@ -217,6 +220,120 @@ test("the server's key changed: the old subscription is replaced and the space g
   assert.equal(rows(id)[0]!.key_hash, hash((await d.store.space(id))!.key!));
 });
 
+/** Dana's device in a space of Olivia's, joined over HTTP; no socket opened, so no welcome has told it anything. */
+async function danaJoins(d: Device, id: string, owner: Auth) {
+  const link = await req("POST", `/api/spaces/${id}/invites`, { kind: "group", role: "editor" }, owner);
+  await d.joinSpace(`${BASE}/join/${id}#${link.data.token}`, "Dana");
+}
+
+test("syncPush tells every space that wants pushes about a new subscription, not only those with a socket open", async () => {
+  const { id, d, c } = await withDana();
+  const other = await space();
+  await danaJoins(d, other.id, other.owner);
+  await d.preparePush();
+  assert.equal(await d.enablePush(id), "on");
+  assert.equal(await d.enablePush(other.id), "on");
+  c.close();
+  // The browser lost its subscription (cleared site data, the push service expired it).
+  browser.manager.current = null;
+  await d.syncPush();
+  const now = browser.manager.current!.endpoint;
+  assert.ok(now);
+  assert.equal(rows(id)[0]!.endpoint, now);
+  assert.equal(rows(other.id)[0]!.endpoint, now, "the space whose socket isn't open has it too");
+  // Told already: nothing put again.
+  const at = (ns.db(other.id).prepare("SELECT created_at FROM kit_push").get() as { created_at: number }).created_at;
+  await new Promise((r) => setTimeout(r, 5));
+  await d.syncPush();
+  assert.equal((ns.db(other.id).prepare("SELECT created_at FROM kit_push").get() as { created_at: number }).created_at, at);
+});
+
+test("the server's key couldn't be fetched (offline): failed, not unsupported, and the wish is kept", async () => {
+  const { id, owner } = await space();
+  const d = await device();
+  await danaJoins(d, id, owner);
+  setOffline(true);
+  assert.equal(await d.enablePush(id), "failed");
+  assert.equal(await d.pushWanted(id), true);
+  assert.equal(d.pushAvailability(), "granted", "nothing says the server can't");
+  setOffline(false);
+  await d.syncPush();
+  assert.equal(rows(id).length, 1, "stored once the server could be reached");
+});
+
+test("a key the page had from before a rotation: the 409 is answered by subscribing for the new key, once", async () => {
+  const { id, d, c } = await withDana();
+  await d.preparePush();
+  c.close();
+  const env = ns.env as Record<string, unknown>;
+  const saved = { ...env };
+  const next = await generateVapidKeys();
+  Object.assign(env, { SPACES_VAPID_PUBLIC_KEY: next.publicKey, SPACES_VAPID_PRIVATE_KEY: next.privateKey });
+  ns.restart(id);
+  try {
+    assert.equal(await d.enablePush(id), "on");
+    assert.equal(keyOfCurrent(), next.publicKey, "subscribed for the new key");
+    assert.equal(rows(id)[0]!.endpoint, browser.manager.current!.endpoint);
+  } finally {
+    Object.assign(env, saved);
+    ns.restart(id);
+  }
+});
+
+test("no service worker (vite dev, a failed registration): enable doesn't hang, it fails and keeps the wish", async () => {
+  const { id, owner } = await space();
+  const d = await device();
+  d.configure({ serviceWorkerWaitMs: 30 });
+  await danaJoins(d, id, owner);
+  const sw = (globalThis.navigator as unknown as { serviceWorker: { ready: Promise<unknown> } }).serviceWorker;
+  const ready = sw.ready;
+  sw.ready = new Promise(() => {});
+  try {
+    assert.equal(await d.enablePush(id), "failed");
+    assert.equal(await d.pushWanted(id), true);
+  } finally {
+    sw.ready = ready;
+  }
+});
+
+test("disabled offline, then forgotten offline, while another space still wants pushes: the subscription is replaced anyway", async () => {
+  const { id, d, c } = await withDana();
+  const other = await space();
+  await danaJoins(d, other.id, other.owner);
+  await d.preparePush();
+  await d.enablePush(id);
+  await d.enablePush(other.id);
+  c.close();
+  const before = browser.manager.current!.endpoint;
+  setOffline(true);
+  await d.disablePush(id);
+  assert.equal(browser.manager.current?.endpoint, before, "kept: the other space wants it");
+  await d.forgetSpace(id);
+  setOffline(false);
+  assert.equal(rows(id)[0]?.endpoint, before, "the space couldn't be told");
+  assert.notEqual(browser.manager.current?.endpoint, before, "but what it has is dead now");
+  await d.syncPush();
+  assert.equal(rows(other.id)[0]!.endpoint, browser.manager.current!.endpoint, "the other space has the new one");
+});
+
+test("a server without push keys: once it has said so, push is unsupported and the switch isn't offered", async () => {
+  const env = ns.env as Record<string, unknown>;
+  const saved = { ...env };
+  delete env.SPACES_VAPID_PRIVATE_KEY;
+  try {
+    const { id, owner } = await space();
+    const d = await device();
+    await danaJoins(d, id, owner);
+    assert.equal(d.pushAvailability(), "prompt", "not asked yet");
+    await d.preparePush();
+    assert.equal(d.pushAvailability(), "unsupported");
+    assert.equal(await d.enablePush(id), "unsupported");
+    assert.equal(browser.permission, "default", "nobody was asked");
+  } finally {
+    Object.assign(env, saved);
+  }
+});
+
 test("in Node, without a browser's Push API: unsupported, and nothing breaks", async () => {
   const saved = (globalThis as { PushManager?: unknown }).PushManager;
   delete (globalThis as { PushManager?: unknown }).PushManager;
@@ -260,6 +377,8 @@ test("handlePush: a push always shows a notification and sets the badge; a tap f
   const opened: string[] = [];
   let badge: number | undefined;
   const window = { focused: true, focus: async () => {}, postMessage: (m: unknown) => posted.push(m) };
+  // The app's own notification, already on screen: not counted in the badge.
+  shown.push({ title: "the app's own", options: {}, data: { mine: true }, close() {} });
   const windows: (typeof window)[] = [];
   const scope = {
     registration: {
@@ -279,8 +398,8 @@ test("handlePush: a push always shows a notification and sets the badge; a tap f
     listeners.push!({ data: { json: () => ({ spacesKit: message }) }, waitUntil: (p: Promise<unknown>) => wait.push(p) });
     listeners.push!({ data: { json: () => { throw new SyntaxError("not json"); } }, waitUntil: (p: Promise<unknown>) => wait.push(p) });
     await Promise.all(wait);
-    assert.deepEqual(shown.map((s) => s.title).sort(), ["Anna added something", "New activity"]);
-    assert.equal(badge, 2);
+    assert.deepEqual(shown.map((s) => s.title).sort(), ["Anna added something", "New activity", "the app's own"]);
+    assert.equal(badge, 2, "the kit's notifications only");
     // Tapped with no window open: one opens at the url.
     listeners.notificationclick!({ notification: shown.find((s) => s.title.startsWith("Anna")), waitUntil: (p: Promise<unknown>) => wait.push(p) });
     await Promise.all(wait);
@@ -308,7 +427,8 @@ test("handlePush: options the browser refuses still show something; the app's ow
         if ((options as { actions?: unknown[] }).actions) throw new TypeError("too many actions");
         shown.push({ title, options });
       },
-      getNotifications: async () => {
+      // Throws rather than rejects.
+      getNotifications: () => {
         throw new Error("not now");
       },
     },
@@ -316,12 +436,12 @@ test("handlePush: options the browser refuses still show something; the app's ow
     addEventListener: (type: string, fn: (e: any) => void) => (listeners[type] = fn),
   };
   Object.assign(globalThis, { registration: scope.registration, clients: scope.clients, addEventListener: scope.addEventListener });
-  handlePush({ render: () => ({ title: "Fancy", actions: [{ action: "a", title: "A" }] } as never), badge: false });
+  handlePush({ render: () => ({ title: "Fancy", actions: [{ action: "a", title: "A" }], data: { app: "maybe the trouble" } } as never), badge: false });
   const wait: Promise<unknown>[] = [];
   listeners.push!({ data: { json: () => ({ spacesKit: message }) }, waitUntil: (p: Promise<unknown>) => wait.push(p) });
   await Promise.all(wait);
   assert.deepEqual(shown.map((n) => n.title), ["Lisbon trip"], "the plain one, after the fancy one was refused");
-  assert.equal((shown[0]!.options.data as { url: string }).url, "https://app.example/app/");
+  assert.deepEqual(shown[0]!.options.data, { url: "https://app.example/app/", spacesKit: { space: { id: "s1" }, tag: "expenses" } }, "only the kit's own data");
   // The app's own notification: not the kit's to handle.
   let closed = false;
   listeners.notificationclick!({ notification: { data: { url: "/mine" }, close: () => (closed = true) }, waitUntil: (p: Promise<unknown>) => wait.push(p) });

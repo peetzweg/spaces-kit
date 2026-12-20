@@ -124,19 +124,22 @@ export function handlePush(options: PushHandlerOptions) {
         }
         const message = readPush(json);
         // Whatever fails below, something is shown: iOS takes the permission away from a push that shows nothing.
+        // (`attempt`: a method that throws rather than rejects, or is missing, counts as an empty answer.)
         const [shown, windows] = await Promise.all([
-          message ? sw.registration.getNotifications({ tag: defaultTag(message) }).catch(() => []) : [],
-          sw.clients.matchAll({ type: "window", includeUncontrolled: true }).catch(() => []),
+          message ? attempt(() => sw.registration.getNotifications({ tag: defaultTag(message) })) : [],
+          attempt(() => sw.clients.matchAll({ type: "window", includeUncontrolled: true })),
         ]);
         const focused = windows.some((w) => w.focused || w.visibilityState === "visible");
         const n = await notificationFor(message, { shown, focused }, options, sw.registration.scope);
         try {
           await sw.registration.showNotification(n.title, n.options);
         } catch (e) {
-          // Options the browser won't take (too many actions, say): the plain one, with where it goes.
+          // Options the browser won't take (too many actions, data it can't keep): the plain one, with only
+          // the kit's own data (where it goes, which space), never the app's that may have been the trouble.
           console.error("spaces-kit: notification refused, showing the plain one", e);
           const plain = fallbackFor(message, options);
-          await sw.registration.showNotification(plain.title, { tag: n.options.tag, data: n.options.data });
+          const { url, spacesKit } = n.options.data as { url: string; spacesKit: unknown };
+          await sw.registration.showNotification(plain.title, { tag: n.options.tag, data: { url, spacesKit } });
         }
         if (badge) await setBadge(sw).catch(() => {});
       })(),
@@ -170,9 +173,19 @@ export function handlePush(options: PushHandlerOptions) {
   });
 }
 
+/** What `fn` gives, or an empty list when it throws or rejects. */
+async function attempt<T>(fn: () => Promise<T[]>): Promise<T[]> {
+  try {
+    return await fn();
+  } catch {
+    return [];
+  }
+}
+
+/** The app badge: how many of the kit's notifications are on screen (the same count as `clearPushNotifications`). */
 async function setBadge(sw: WorkerScope) {
   const nav = (globalThis as { navigator?: { setAppBadge?(n?: number): Promise<void>; clearAppBadge?(): Promise<void> } }).navigator;
   if (!nav?.setAppBadge) return;
-  const count = (await sw.registration.getNotifications()).length;
+  const count = (await sw.registration.getNotifications()).filter((n) => (n.data as { spacesKit?: unknown } | null)?.spacesKit).length;
   await (count ? nav.setAppBadge(count) : nav.clearAppBadge?.())?.catch(() => {});
 }

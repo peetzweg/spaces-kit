@@ -229,5 +229,6 @@ test("a space made by an older kit gets the new tables when it wakes", async () 
   // And push subscriptions (schema 4).
   assert.ok(ns.db(id).prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'kit_push'").get());
   assert.ok(ns.db(id).prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'kit_push_budget'").get());
+  assert.ok((ns.db(id).prepare("PRAGMA table_info(kit_push)").all() as { name: string }[]).some((c) => c.name === "refusals"), "kit_push counts refusals");
   assert.equal((ns.db(id).prepare("SELECT value FROM kit_meta WHERE key = 'schema'").get() as { value: string }).value, "4");
 });
